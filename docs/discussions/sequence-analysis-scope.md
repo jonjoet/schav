@@ -408,3 +408,32 @@ repository decisions updated here. SCHAV is now the maintained home. The origina
 quickalign documents retain their historical contents under superseded notices.
 Keep user directions distinct from proposals when updating this record, and preserve
 the reasoning when a decision changes.
+
+## Draw.io discussion starter — 2026-10-12
+
+Recorded by GPT-6.1 Sol (`gpt-6.1-sol`), starting from SCHAV
+`615ce3cf4f11f4e9d17638429405befe32fc56a7`.
+
+The user chose the draw.io desktop app because the HTML worksheet impeded
+simplification, and requested a small native editable starter grounded in the
+conversation rather than the HTML. Their notation preference is data files and
+output tracks as nodes, processes as edges, with metadata files possibly acting
+as grouping boxes or further associations. The assistant proposed labelled
+metadata containers and small junctions for operations that need multiple inputs;
+the dots are connectors, not process boxes. Track data files remain separate
+from browser configuration.
+
+The [starter](../diagrams/architecture-start.drawio) and
+[guide](../diagrams/README.md) illustrate parent versus observed with donor
+placements, synteny, native-frame differences and optional GFF association. The
+second page is optional and shows independent calculated/supplied per-base
+evidence plus a JBrowse grouping idea. Both donor alignments default on when
+donors are supplied, while remaining independently selectable; expected-frame
+defaults remain open. Metadata groups express associations and coordinate
+ownership, not required folders or settled schemas. Multiple samples are shown
+by a repetition note to keep the template small.
+
+This authorizes a discussion aid only. Notation and template choices add no new
+scientific requirements, caller selections, output-format contracts or mandatory
+run branches. Existing role/grouping and coordinate questions remain open. The
+HTML worksheet and any user edits are preserved untouched.

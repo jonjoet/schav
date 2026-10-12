@@ -2,18 +2,19 @@
 
 Prepared 2026-10-12 by GPT-6 Astra (`gpt-6-astra`).
 
-Updated after the architecture discussion and worksheet delivery, before the user's
-requested compaction. **Resume from the worksheet stage below; the original opening
-assessment has already been completed.**
+Updated after the architecture discussion and worksheet delivery, then the user's
+choice of draw.io. **Resume from the draw.io starter below; the original opening
+assessment and worksheet experiment have already been completed.**
 
 ## Task
 
 Continue the user's design/architecture discussion in
 `/home/qbk/qbk-code/schav`. **Discuss first; do not implement a pipeline.**
-Read the existing record before proposing architecture. The user is trying the
-local worksheet and may next supply feedback or an exported JSON file. Discuss that
-feedback rather than repeating the opening assessment or asking again which use
-case to start with. Keep decisions, alternatives and reasoning durable in the existing docs;
+Read the existing record before proposing architecture. The user chose the draw.io
+desktop app and requested a small starter built from the conversation, rather than
+the HTML worksheet. Discuss the edited diagram or other feedback rather than repeating
+the opening assessment or asking again which use case to start with.
+Keep decisions, alternatives and reasoning durable in the existing docs;
 distinguish user decisions from your proposals.
 
 The repository is private: [jonjoet/schav](https://github.com/jonjoet/schav).
@@ -21,7 +22,29 @@ Keep it private. SCHAV means **Sequence comparison, heterogeneity analysis, and
 validation**. The user wants to bring Opus in for second opinions later, but has not
 requested a new advisor yet. Start one-to-one; use Paseo if later asked to delegate.
 
-## Resume here: worksheet delivered
+## Resume here: editable draw.io starter
+
+The user chose draw.io because the HTML worksheet impeded simplification. The
+starter uses files as nodes (including track data files), processes on arrows,
+metadata associations as containers and small shared-input connector dots.
+Containers do not establish a folder layout or metadata schema. The parent agent
+explained this notation before delegating creation through Paseo.
+
+- `/home/qbk/qbk-code/schav/docs/diagrams/architecture-start.drawio` — uncompressed
+  native editable XML. Main page: parent/observed, optional donor placements,
+  synteny, native-frame differences and optional observed GFF association. A second
+  optional page shows independent calculated/supplied per-base tracks and the
+  separation of JBrowse data files from browser configuration.
+- `/home/qbk/qbk-code/schav/docs/diagrams/README.md` — notation, open choices,
+  source documents and local opening/editing/saving instructions.
+
+Prepared by GPT-6.1 Sol (`gpt-6.1-sol`) from the discussion records at starting HEAD
+`615ce3cf4f11f4e9d17638429405befe32fc56a7`. It was not based on the HTML's schema
+or rows. Parent/expected/both and observed-only grouping, formats, schemas and
+callers remain unresolved. These templates add no scientific requirements and
+do not authorize implementation. Preserve the historical worksheet and its edits.
+
+### Historical worksheet delivery and recovery
 
 Working branch: `docs/design-handoff-2026-10-12`. Worksheet delivery
 commit: `6acb0cd0c6a298aa8a66980f0ca683d1a9a4b254`. At compaction preparation the
@@ -171,7 +194,9 @@ Paths relative to `/home/qbk/qbk-code/schav`:
 5. `docs/research/2026-10-10-circular-reference-findings.md` — findings, limitations
    and exact paths to the original reports.
 6. This file: `docs/handoffs/2026-10-12-design-continuation.md`.
-7. `docs/worksheets/README.md` and the data in `docs/worksheets/architecture.html`.
+7. `docs/diagrams/README.md` and `docs/diagrams/architecture-start.drawio` — current
+   editable discussion aid. The worksheet files remain historical context; do not
+   base a replacement diagram on their schema or reset user drafts.
 8. `docs/discussions/2026-10-12-user-architecture-notes.md` — primary conversation
    excerpts from this continuation; especially useful if a summarized choice is ambiguous.
 

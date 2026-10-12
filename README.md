@@ -20,6 +20,8 @@ pipeline yet. Creating this repository does not authorize pipeline implementatio
 
 ## Start here
 
+- [Draw.io architecture starter](docs/diagrams/architecture-start.drawio) — current
+  editable discussion aid; [notation and editing guide](docs/diagrams/README.md).
 - [Local architecture worksheet](docs/worksheets/architecture.html) — open in a browser
   to edit inputs, operations, outputs and relationships; [usage notes](docs/worksheets/README.md).
 - [Scope and responsibilities](docs/discussions/sequence-analysis-scope.md)

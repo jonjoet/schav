@@ -4,7 +4,7 @@ Start with [the project README](../README.md) for SCHAV's purpose and planning s
 Historical quickalign implementation specifications remain in the quickalign repository.
 
 Continue with the [design discussion handoff](handoffs/2026-10-12-design-continuation.md),
-which now resumes at the delivered worksheet and includes current decisions, exact
+which now resumes at the editable draw.io starter and includes current decisions, exact
 artifact paths, verification provenance and historical quickalign context.
 
 The [handoff context audit](reviews/2026-10-12-handoff-context-audit.md) checks these
@@ -13,6 +13,10 @@ repairs and the current local-versus-published documentation state.
 
 The sequence-analysis suite is being reconsidered before further implementation:
 
+- [Draw.io architecture starter](diagrams/architecture-start.drawio): small native
+  editable diagram for the current discussion. [Instructions](diagrams/README.md).
+  Files are nodes, processes label arrows, and metadata groups are containers.
+  The user chose draw.io to simplify freely; this draft adds no scientific requirements.
 - [Architecture worksheet](worksheets/architecture.html): local interactive discussion
   aid with editable mappings and JSON export/import. [Instructions](worksheets/README.md).
   Worksheet proposals and annotations are not automatically settled requirements.
