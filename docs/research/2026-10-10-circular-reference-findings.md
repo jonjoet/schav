@@ -102,8 +102,14 @@ The exact tested 4,096-base case used shift 2,048 and native zero-based half-ope
 interval `[1023,3071)` in each frame. Do not generalize that arithmetic without proof.
 
 The useful architectural lesson is to keep alignment representation, count policy,
-variant inference and evidence display distinguishable. Circular support can matter
-to quickalign's coverage and viewing even if calling moves to the gcev successor.
+variant inference and evidence display distinguishable. Circular support was initially
+considered for quickalign because it affects coverage and viewing as well as calling.
+
+**Later user decision, 2026-10-12:** omit circular-reference support from quickalign.
+Some origin alignment artifacts are acceptable for its quick-visualization purpose.
+Retain the separate Illumina mapper correction to minimap2 `-x sr -B4` and optional
+display-BAM skipping, excluding mixed analysis. SCHAV's circular evidence/coordinate
+requirements remain open; the visualization tolerance does not settle them.
 
 ## Source snapshots and original evidence locations
 

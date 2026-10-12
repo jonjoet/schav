@@ -8,6 +8,10 @@ These are documented deliverables, not unconditional sequencing-success guarante
 No complete example result ZIP was inspected. A format absent from a public inventory
 is not proven unavailable. Service descriptions may change after the research date.
 
+The [complete original research response](sources/2026-10-11-plasmidsaurus-research-agent.md)
+preserves the detailed inventory and dated software/service descriptions. Its early
+package recommendations are historical; the scope record governs current boundaries.
+
 ## Service comparison
 
 | Service | Documented sequence and supporting outputs | Consequence for analysis |
@@ -46,6 +50,13 @@ with unadjusted per-base observations. Exact thresholds need clarification befor
 using them as a contract. This service was discovered during research, not selected
 for pipeline support.
 [Genotyping FAQ](https://plasmidsaurus.com/faq/genotyping-analysis)
+
+A related 2026-10-12 side discussion found that the genotyping pipeline reports
+PCR recombinant chimeras as ordinary alleles rather than flagging them as artifacts.
+If this separate service is later supported, reported alleles alone should not be
+treated as proof of pre-PCR sample components. This is a preserved research finding,
+not a newly verified service contract.
+[PCR-recombination technical note](https://plasmidsaurus.com/technical-note/pcr-mediated-recombination)
 
 ## Vendor counts and disclosed methods
 

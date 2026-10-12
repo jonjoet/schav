@@ -6,6 +6,10 @@ Historical quickalign implementation specifications remain in the quickalign rep
 Continue with the [design discussion handoff](handoffs/2026-10-12-design-continuation.md),
 which records the current task, preserved PR17 branch and parallel quickalign work.
 
+The [handoff context audit](reviews/2026-10-12-handoff-context-audit.md) checks these
+records against the pre-compaction conversation and original research, and records
+repairs and the current local-versus-published documentation state.
+
 The sequence-analysis suite is being reconsidered before further implementation:
 
 - [Scope and responsibility record](discussions/sequence-analysis-scope.md): user
