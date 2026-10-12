@@ -107,6 +107,33 @@ in SLS or an automation repo above SLS and this Nextflow pipeline.** This pipeli
 receives explicitly declared files. It does not acquire an automated vendor importer.
 See the [scope record](../discussions/sequence-analysis-scope.md).
 
+## General evidence categories — design discussion, 2026-10-12
+
+The user subsequently clarified that **Plasmidsaurus must not be built into SCHAV's
+core**. Its deliverables should inform general evidence categories. Vendor-specific
+imports should probably live elsewhere or in a changeable example configuration;
+the precise adapter location and file schemas remain open. This narrows the earlier
+possibility of service-specific parsing inside the core without changing the
+independence of supplied vendor evidence and SCHAV's own calculations.
+
+The following mapping is a proposal by GPT-6 Astra (`gpt-6-astra`), derived from
+the dated inventory above, not a new vendor check or an approved support list:
+
+| Supplied material | General category proposed for SCHAV | Meaning to preserve |
+| --- | --- | --- |
+| Consensus/assembly FASTA; sequence and features in GenBank/GFF | Observed sequences and sequence-owned annotations | Which exact sequence owns the features; topology where known. |
+| FASTQ | Read sets | Technology, sample association and known selection/preparation history; unknown filtering remains unknown. |
+| Per-base TSV | Externally supplied positional numerical evidence | Owning consensus, counts/fractions/indel definitions and denominators where supplied; retain original data and unknowns. |
+| Reference-comparison TSV or other difference outputs | Externally supplied comparison evidence | Both compared sequences, direction, coordinates and method where known. |
+| Summary tables, QC metrics, plots and HTML reports | Supporting metrics and attachments | Source and scope; availability does not imply an obligation to parse every report into the core. |
+
+An adapter could map an external format to a supported generic representation;
+example configuration might suffice where column mapping is simple. Neither
+approach authorizes guessing missing count semantics or projecting coordinates
+without a defined correspondence. Externally supplied numerical evidence remains
+usable alone, alongside calculated evidence, or omitted independently. Actual
+schemas require representative files before specification.
+
 ## Delivery details for the upstream automation discussion
 
 Larger eukaryotic runs can deliver reads before assemblies. Failed genome runs can

@@ -22,10 +22,13 @@ authorize SCHAV implementation or a PR17 merge. Earlier circular implementation 
 | --- | --- |
 | quickalign | Simple read alignment, basic tracks and quick visualization. Retain optional display-BAM skipping; correct Illumina mapping with minimap2 `-x sr -B4`. Exclude mixed analysis and circular-reference support; some origin alignment artifacts are acceptable for this purpose. Variant calling belongs in SCHAV. |
 | Successor purpose | Determine how reads and/or assemblies match a reference or intended sequence. Comparison methods should be flexible. |
+| Initial priority | Recreate the currently used gcev subset: parent versus observed with optional donor sequences. Start with generic reference versus observed; add the parent/expected distinction later. Exact functionality still needs discussion before implementation. |
+| Evidence presentation | Validation and heterogeneity analysis are overlapping uses of general sequence analysis tasks. Prioritize clear evidence, especially JBrowse bundles, over automated verdicts. The backronym does not define requirements. |
 | Population assumptions | Support assumed-clonal analysis, assumed-mixed analysis, or both, to help the user judge whether a sample is actually clonal. |
-| Sequence types | Consider genome, plasmid and amplicon modes under a more general name. A separate plasmid verifier was considered, but the user leans toward the common purpose. |
+| Sequence types | Build around general sequence analysis tasks. Genome/plasmid/amplicon modes were considered earlier; whether such modes belong in the pipeline or a planned higher-level interface remains open. |
 | Execution interface | Remain a Nextflow pipeline with input files explicitly specified. |
 | External automation | Plasmidsaurus detection/import and Benchling interaction belong in SLS or a new automation repo built on SLS and this pipeline. |
+| Vendor-specific adaptation | Do not build Plasmidsaurus into the core. Assign its deliverables to general evidence categories. Vendor-specific imports should probably live elsewhere, or in changeable example configuration; exact placement is unresolved. |
 | splicemid | Treat its existing approach as an unsuccessful attempt, with potentially useful code and lessons. Revisit later with an approach drawn from mitochondrial genome analysis. Its specific goal of mixed structural plasmid populations does not belong in the gcev successor. |
 | Vendor numerical evidence | Prefer Plasmidsaurus per-base TSVs over extracting numbers from AB1. The user generally trusts their bioinformatics and numbers; undocumented internals alone are not a reason to reject their evidence. |
 | Independent per-base calculations | Retain our own calculation capability for samples without vendor TSVs and for use alongside vendor data. Vendor TSV inclusion and our calculations are independently controlled options; both can be output side by side with their sources identified. |
@@ -63,9 +66,12 @@ That removes a major reason to split the scientific analysis by vendor service.
 
 The current working preference is therefore one analysis pipeline, with separate
 internal workflows where evidence or assumptions differ. SCHAV is the selected
-repository; its eventual internal package structure remains open. Service-specific files may require explicit parsers inside the
-pipeline if we decide to consume them; that is distinct from detecting services,
-discovering downloads or managing vendor orders.
+repository; its eventual internal package structure remains open. Earlier discussion
+left service-specific parsers inside the pipeline as an option. The later user
+clarification narrows this: build the core around general evidence categories, with
+Plasmidsaurus-specific adaptation elsewhere or in changeable example configuration.
+This also remains distinct from detecting services, discovering downloads or managing
+vendor orders; the precise adapter location has not been selected.
 
 The following are design proposals to carry forward, rather than approved contracts:
 
@@ -144,8 +150,9 @@ Neither recorded the mitochondrial-analysis direction; no issue was created.
 4. Beyond the established independent vendor-TSV and per-base-calculation options,
    which vendor outputs should be consumed and how should they influence the report?
    Parameter names, defaults and the exact side-by-side presentation remain open.
-5. What do genome, plasmid and amplicon modes actually change? Which population and
-   ploidy assumptions are configurable independently?
+5. Which general operations and independently configurable assumptions are needed?
+   Should any genome/plasmid/amplicon convenience modes live in the pipeline or in
+   the planned higher-level interface?
 6. How should circular references, indel/complex representations, counts and coordinate
    transforms be handled in analysis and display?
 7. Which current implementations can be reused with confidence? A shared library,
@@ -221,6 +228,81 @@ an engineered isolate compared with intended and parent sequences, a plasmid or
 amplicon checked against its intended sequence, or assessment of heterogeneity?
 Choosing an example would set discussion order, not remove the other workflows
 from the broader scope.
+
+### User response: current gcev subset first
+
+The user answered the four opening choices on 2026-10-12. These directions supersede
+any conflicting emphasis in the preceding assessment; its proposals remain recorded
+to preserve the reasoning history.
+
+- **First useful scope:** parent versus observed with optional donor sequences is
+  the part of gcev currently being used. Recreate that subset first, after further
+  discussion. Start with generic reference versus observed; the parent/expected
+  distinction can follow. gcev remains a useful, if overly complicated, model.
+- **Scientific purposes:** validation asks whether the intended construct/organism
+  was made; heterogeneity analysis compares reads expected to be mixed against a
+  relevant reference. Their constituent operations overlap enough to share a
+  package. Validation may include a heterogeneity component.
+- **Presentation before verdicts:** convenient, clear evidence is the immediate
+  goal, building on successful JBrowse bundles. The user is not eager for automated
+  verdicts yet. The package name is a backronym, not a source of requirements.
+- **Parallel interpretations:** a caller used under a clonality assumption (Clair3
+  was the user's example) can coexist with composition analysis so the user can
+  assess effective clonality. This does not select a caller, model, threshold or
+  implementation order. Clonal and mixed analyses need not be mutually exclusive
+  top-level modes.
+- **General evidence inputs:** the user agreed with preserving source meaning and
+  provenance. Categorize Plasmidsaurus data into general evidence types; do not
+  build its service model into the core. External imports or changeable example
+  configuration are candidate homes for vendor-specific handling.
+- **General operations first:** avoid centering the pipeline on organism/product
+  modes. Decide later whether convenience modes belong here or in the higher-level
+  interface the user envisages. Coordinate handling should be discussed soon.
+
+### Incremental construction: preliminary assessment, not an implementation plan
+
+Read-only inspection of gcev at `002b0aa33199058f212de172afe1ae3855ae1049`
+confirmed a useful separation in `subworkflows/local/structural_comparison.nf`,
+`donor_placement.nf`, `donor_read_reporting.nf`, `read_evidence.nf`,
+`jbrowse_bundle.nf` and their wiring in `workflows/gcev.nf`:
+
+- Assembly comparison retains query- and target-frame differences separately.
+- Donors are aligned independently against parent and query assemblies, with
+  full and focused placement evidence. They do not construct an expected genome
+  or translate coordinates between assemblies.
+- Mapping reads against the donor reference is a separate optional operation from
+  donor-to-assembly placement and from reads mapped to the observed assembly.
+- The JBrowse workflow packages frame-specific assets, donor placements and
+  tables. This assessment reads code; it does not revalidate its outputs.
+
+These separations support an incremental SCHAV approach. My proposed early
+conventions are deliberately smaller than the eventual feature set:
+
+| Establish before producing durable outputs | Reason |
+| --- | --- |
+| Identify sequence content separately from its role in a comparison; identify contigs within that sequence set. | A generic reference can later be called parent or expected without changing which sequence owns existing evidence. |
+| Associate every coordinate-bearing artifact with its owning sequence and coordinate convention; make comparison direction explicit. | A donor insertion may exist only in observed coordinates. A query-frame VCF can describe the reverse operation from a reference-frame VCF. Neither can safely be relabelled. |
+| Preserve evidence type, source, analysis assumptions and processing/counting policy as each capability is added. | Assembly differences, read-based calls and per-base composition can coexist without being mistaken for the same measurement. No need to finalize unused caller schemas now. |
+| Separate retained analysis evidence from browser selection and presentation. | Focused displays should not erase complete evidence, and adding a track should not require changing an unrelated analysis. |
+| Treat optional analyses as independent operations over explicitly assigned files. | New callers, supplied numerical evidence and later comparison roles can be added without a vendor or organism mode becoming the central dependency. |
+
+Capabilities that appear addable later include expected-sequence comparisons and
+three-way interpretation, read-based variant callers, composition calculation,
+external per-base evidence adapters, richer summaries, and higher-level presets.
+This is an assessment of likely separability, not a release order or a guarantee
+that arbitrary existing gcev modules can be copied unchanged.
+
+Circular-aware analysis and general cross-assembly coordinate projection need not
+be solved before an explicitly limited first workflow. However, once evidence is
+presented quantitatively across an origin or projected into another sequence's
+coordinates, the relevant correctness rules cannot be deferred. Explicit sequence
+identity, topology and transformation provenance would keep that limitation visible.
+No circular scope or algorithm has been selected.
+
+The next donor-scope distinction to discuss is between (a) placing donor sequences
+against reference and observed assemblies and (b) also mapping reads to donor
+sequences. Both exist in gcev, but the user's request for the donor option does not
+yet decide which exact outputs must be present in SCHAV's first useful subset.
 
 ## Discussion history and provenance
 

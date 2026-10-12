@@ -2,8 +2,15 @@
 
 SCHAV is a planned Nextflow pipeline for comparing sequencing reads and/or
 consensus assemblies against reference or intended sequences and reporting
-supported differences. Genome, plasmid and amplicon workflows are under discussion,
-with clonal and mixed-population analysis options.
+supported differences. Validation and heterogeneity analysis share general sequence
+analysis tasks, with clonal and mixed-population analysis options. Specific biological
+modes and their placement in the pipeline or a higher-level interface remain open.
+
+The initial priority is the currently used gcev subset: parent versus observed
+sequence, with optional donor sequences, expressed initially as generic reference
+versus observed comparison. Clear evidence presentation, particularly JBrowse bundles,
+comes first; automated validation verdicts are not an initial goal. The exact subset
+and coordinate handling still need discussion before implementation.
 
 **Status: planning and research only.** This private repository currently holds
 the discussion and evidence inherited from quickalign. It contains no runnable
@@ -23,6 +30,9 @@ pipeline yet. Creating this repository does not authorize pipeline implementatio
   above SLS and SCHAV.
 - Vendor per-base TSV inclusion and SCHAV's own per-base calculations are independently
   controlled capabilities. Either source can be used alone, or both shown side by side.
+- The core should consume general evidence categories, not encode Plasmidsaurus
+  services. Vendor-specific adaptation belongs outside the core; its location in
+  external tooling or changeable example configuration remains to be decided.
 - quickalign retains its simple alignment and basic-track purpose. Existing gcev and
   quickalign implementations are candidates for reuse; the migration is not designed yet.
 - Reconstructing mixed structural plasmid populations remains outside SCHAV's intended
