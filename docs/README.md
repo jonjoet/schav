@@ -12,6 +12,9 @@ repairs and the current local-versus-published documentation state.
 
 The sequence-analysis suite is being reconsidered before further implementation:
 
+- [Architecture worksheet](worksheets/architecture.html): local interactive discussion
+  aid with editable mappings and JSON export/import. [Instructions](worksheets/README.md).
+  Worksheet proposals and annotations are not automatically settled requirements.
 - [Scope and responsibility record](discussions/sequence-analysis-scope.md): user
   directions, reasoning, repository boundaries, open questions and discussion history.
 - [Plasmidsaurus deliverables](research/2026-10-11-plasmidsaurus-deliverables.md):

@@ -134,6 +134,22 @@ without a defined correspondence. Externally supplied numerical evidence remains
 usable alone, alongside calculated evidence, or omitted independently. Actual
 schemas require representative files before specification.
 
+### Later user priorities for the worksheet
+
+These are user directions and user-reported observations, not a fresh vendor survey:
+
+- Treat ASAT FASTA/GFF as replacements for the corresponding vendor files in the
+  current workflow; no current need for side-by-side versions of those assemblies.
+- Make plasmid/amplicon per-base TSV evidence into tracks. Inspect real tables before
+  selecting fields or deciding whether their depth supplies a coverage track.
+- For genomes, concentrate on FASTA/GFF; BUSCO and similar summaries have no current
+  use. This narrows the earlier candidate metrics/attachments category above.
+- The user reports topology in a delivery YAML. Its availability in GFF is still
+  an open question. Always permit explicit per-contig topology overrides.
+- Illumina-polished genome deliveries appear to contain a polisher per-base TSV.
+  Its producer/schema are unverified; support is outside v1, with a possible future
+  issue rather than an implementation or issue-creation request now.
+
 ## Delivery details for the upstream automation discussion
 
 Larger eukaryotic runs can deliver reads before assemblies. Failed genome runs can

@@ -22,11 +22,15 @@ authorize SCHAV implementation or a PR17 merge. Earlier circular implementation 
 | --- | --- |
 | quickalign | Simple read alignment, basic tracks and quick visualization. Retain optional display-BAM skipping; correct Illumina mapping with minimap2 `-x sr -B4`. Exclude mixed analysis and circular-reference support; some origin alignment artifacts are acceptable for this purpose. Variant calling belongs in SCHAV. |
 | Successor purpose | Determine how reads and/or assemblies match a reference or intended sequence. Comparison methods should be flexible. |
-| Initial priority | Recreate the currently used gcev subset: parent versus observed with optional donor sequences. Start with generic reference versus observed; add the parent/expected distinction later. Exact functionality still needs discussion before implementation. |
+| Initial priority | Recreate the currently used gcev subset: parent versus observed with optional donor sequences. Generic comparison remains useful, but the user subsequently reopened parent/expected roles from the beginning, combined runs and possibly observed-only runs. Exact functionality still needs discussion before implementation. |
 | Evidence presentation | Validation and heterogeneity analysis are overlapping uses of general sequence analysis tasks. Prioritize clear evidence, especially JBrowse bundles, over automated verdicts. The backronym does not define requirements. |
 | Population assumptions | Support assumed-clonal analysis, assumed-mixed analysis, or both, to help the user judge whether a sample is actually clonal. |
 | Sequence types | Build around general sequence analysis tasks. Genome/plasmid/amplicon modes were considered earlier; whether such modes belong in the pipeline or a planned higher-level interface remains open. |
 | Execution interface | Remain a Nextflow pipeline with input files explicitly specified. |
+| Multiple samples and input style | Support multiple samples per reference. Prefer YAML pointing to tables for each input type, following quickalign's broad design. Exact schemas are open. |
+| Browser scope | Preserve gcev's central JBrowse synteny view and difference tracks, with additional tracks and tables. Leave IGV reports and general HTML summaries out for now. |
+| Donor defaults | Align donors to both parent and observed by default when available; make the operations independently selectable. Expected-frame defaults and read-to-donor support remain open. |
+| Topology | Always allow per-contig topology overrides. Vendor topology YAML/GFF interpretation remains to be investigated. |
 | External automation | Plasmidsaurus detection/import and Benchling interaction belong in SLS or a new automation repo built on SLS and this pipeline. |
 | Vendor-specific adaptation | Do not build Plasmidsaurus into the core. Assign its deliverables to general evidence categories. Vendor-specific imports should probably live elsewhere, or in changeable example configuration; exact placement is unresolved. |
 | splicemid | Treat its existing approach as an unsuccessful attempt, with potentially useful code and lessons. Revisit later with an approach drawn from mitochondrial genome analysis. Its specific goal of mixed structural plasmid populations does not belong in the gcev successor. |
@@ -303,6 +307,55 @@ The next donor-scope distinction to discuss is between (a) placing donor sequenc
 against reference and observed assemblies and (b) also mapping reads to donor
 sequences. Both exist in gcev, but the user's request for the donor option does not
 yet decide which exact outputs must be present in SCHAV's first useful subset.
+
+### Worksheet scope and latest clarifications — 2026-10-12
+
+The user requested an annotatable mapping of inputs to operations and outputs, then
+authorized trying a local HTML worksheet. This authorizes the discussion aid, not
+pipeline implementation. The [worksheet](../worksheets/architecture.html) and
+[usage guide](../worksheets/README.md) preserve candidate mappings with discussion
+statuses and original rationale. Editing a row does not automatically adopt it as
+a requirement; exported edits will be reconciled through the conversation.
+
+Latest user directions and preferences:
+
+- Preserve gcev's central synteny and difference tracks while adding tracks/tables.
+  Omit IGV reports and general HTML summaries for now. The design worksheet is
+  separate from these excluded pipeline products.
+- Donor alignment to both parent and observed makes sense as the default because
+  it is inexpensive, but each should be individually choosable. This does not yet
+  settle expected-frame donor defaults or reads-to-donor alignment.
+- Multiple samples per reference are required. Prefer quickalign's YAML pointing
+  to separate input tables. One bundle per parent or expected is a working
+  preference; combined parent+expected and possible observed-only runs need design.
+  This reopens the earlier idea of deferring the parent/expected distinction.
+- A FASTA multi-align track relative to parent/expected seems useful, especially
+  for amplicons/plasmids, while remaining a generic operation. Its precise meaning
+  (stacked pairwise alignments versus a multiple-sequence alignment) is unresolved.
+- ASAT FASTA/GFF replace the corresponding Plasmidsaurus files in the current
+  workflow; the user sees no current need to display both sources side by side.
+- Supplied plasmid/amplicon per-base TSVs should become tracks. Start from actual
+  tables when designing a general representation. Which fields to display,
+  including whether their depth supplies coverage, remains open.
+- Genome deliveries are mainly useful for FASTA/GFF; BUSCO and similar summary
+  outputs have no current use. The user reports a YAML containing topology;
+  whether equivalent information is in GFF is unverified. Always allow per-contig
+  overrides.
+- Illumina-polished genome per-base TSVs are outside v1. Retain the idea for a
+  later issue; no issue has been created and the producing tool/schema is unverified.
+
+The worksheet's additional candidates (for example pre-aligned BAM inputs and
+externally supplied variant calls) are explicitly assistant proposals. Its connection
+checkboxes describe relevant categories, not mandatory conjunctions of all inputs or
+an executable Nextflow graph. Notes describe alternatives and optional consumers.
+Browser storage and exported JSON hold draft feedback; the scope record remains the
+maintained decision record.
+
+Source inspection for the worksheet: SCHAV `78251251b1542f39afe309348e8604a449f45aab`
+plus the conversation; gcev findings above at `002b0aa33199058f212de172afe1ae3855ae1049`;
+quickalign `7e66592af3f8e4d2b56799f0a3e3e93622888437`, specifically
+`assets/params.example.yaml`, `assets/samplesheets/references.csv` and
+`assets/samplesheets/reads.csv`. No other checkout was edited or tested.
 
 ## Discussion history and provenance
 

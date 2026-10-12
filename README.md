@@ -9,8 +9,10 @@ modes and their placement in the pipeline or a higher-level interface remain ope
 The initial priority is the currently used gcev subset: parent versus observed
 sequence, with optional donor sequences, expressed initially as generic reference
 versus observed comparison. Clear evidence presentation, particularly JBrowse bundles,
-comes first; automated validation verdicts are not an initial goal. The exact subset
-and coordinate handling still need discussion before implementation.
+comes first; automated validation verdicts are not an initial goal. Multiple samples
+per reference are required. Parent/expected roles, combined runs and possible
+observed-only runs are now being considered together. The exact subset, bundle
+grouping and coordinate handling still need discussion before implementation.
 
 **Status: planning and research only.** This private repository currently holds
 the discussion and evidence inherited from quickalign. It contains no runnable
@@ -18,6 +20,8 @@ pipeline yet. Creating this repository does not authorize pipeline implementatio
 
 ## Start here
 
+- [Local architecture worksheet](docs/worksheets/architecture.html) — open in a browser
+  to edit inputs, operations, outputs and relationships; [usage notes](docs/worksheets/README.md).
 - [Scope and responsibilities](docs/discussions/sequence-analysis-scope.md)
 - [Plasmidsaurus evidence and deliverables](docs/research/2026-10-11-plasmidsaurus-deliverables.md)
 - [Circular-reference findings](docs/research/2026-10-10-circular-reference-findings.md)
