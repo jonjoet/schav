@@ -153,6 +153,75 @@ Neither recorded the mitochondrial-analysis direction; no issue was created.
 8. What evidence and reporting are sufficient to help assess clonality without
    implying structural-population reconstruction or calibrated clone abundance?
 
+## Architecture continuation — 2026-10-12
+
+Assessment by GPT-6 Astra (`gpt-6-astra`), based on SCHAV documentation at
+`0df2f2065b15195ad0184c519b18793acaf11e9a`, including both research notes and
+the preserved vendor research response. This is a design interpretation of those
+records, not new vendor research or experimental validation.
+
+**User direction reaffirmed:** continue discussion and documentation one-to-one;
+Opus may join later. Keep SCHAV private, retain the explicit-file Nextflow boundary,
+independent vendor-TSV and calculated per-base options, and external automation
+separation. No implementation is authorized. The assessment below contains
+proposals and open choices; no new architecture decision has been made.
+
+### Most consequential choices, in proposed discussion order
+
+1. **What should the first useful report let the user conclude?** Comparing an
+   observed sequence with an intended sequence, checking an engineered change
+   against a parent, and assessing evidence of heterogeneity overlap but need
+   different inputs and explanations. Proposed starting point: choose one concrete
+   user workflow and sketch its report before selecting callers or file schemas.
+   Separately report sequence agreement and evidence relevant to clonality. An
+   assembly match alone cannot settle both. Agreement, disagreement and insufficient
+   evidence are candidate report states, not an approved pass/fail policy. Whether
+   conclusions apply to specified loci, a construct or an entire genome also needs
+   deciding; a successful local check should not imply whole-sequence validation.
+
+2. **How should different evidence sources support a common comparison?** The
+   independent vendor/calculated switches are settled; reconciling their outputs
+   is not. Proposal: retain each source's sequence, coordinates, read-selection
+   history and stated count denominator, with explicit unknowns where necessary.
+   Compare corresponding observations where justified and expose disagreement
+   without automatically pooling counts or treating recalculation as the arbiter.
+   Independent computation does not necessarily mean independent underlying data.
+   This permits vendor-only use without requiring undocumented methods to be known.
+   Exact metadata requirements and handling of incomplete metadata remain open.
+
+3. **Which sequence owns each comparison and its coordinates?** Intended, parent
+   and observed sequences have different roles; a single generic reference field
+   may obscure the biological question. Proposal: preserve these roles where
+   relevant without making all three mandatory. Keep source coordinates even if
+   a report offers an intended-reference view. Insertions, repeated regions and
+   rearrangements can prevent a simple one-to-one projection; unavailable or
+   ambiguous correspondence should remain distinguishable from zero support.
+   Circular rotation/orientation and origin-spanning events belong in this design
+   before a specific alignment strategy is selected. The saved dual-frame count
+   experiment is a candidate approach, not a validated general BAM/VCF contract.
+
+4. **What do modes assume about the biology?** Genome/plasmid/amplicon could be
+   comprehensive workflows or convenient presets over explicit evidence,
+   topology, population and ploidy settings. The latter remains my preference:
+   it makes assumptions inspectable without forcing every user to configure every
+   detail. In particular, a clonal interpretation should not silently mean that
+   only one allele is biologically expected at every position. The meaning of
+   running clonal and mixed analyses together, how their conclusions are compared,
+   and the evidence needed to question either interpretation are still open.
+   Allele fractions remain observations under counting rules, not calibrated
+   clone abundances. Mixed structural-population reconstruction remains excluded.
+
+Code reuse follows these choices. gcev and PR17 can supply candidates, but choosing
+their existing interfaces first could silently import entry requirements or
+scientific assumptions. Copied modules, a shared library and direct dependencies
+remain alternatives; none is selected here.
+
+**Opening discussion question:** which real use case should anchor the first report:
+an engineered isolate compared with intended and parent sequences, a plasmid or
+amplicon checked against its intended sequence, or assessment of heterogeneity?
+Choosing an example would set discussion order, not remove the other workflows
+from the broader scope.
+
 ## Discussion history and provenance
 
 - **2026-10-11:** user replaced the implementation handoff with a read-only scope
