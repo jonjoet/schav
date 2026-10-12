@@ -437,3 +437,15 @@ This authorizes a discussion aid only. Notation and template choices add no new
 scientific requirements, caller selections, output-format contracts or mandatory
 run branches. Existing role/grouping and coordinate questions remain open. The
 HTML worksheet and any user edits are preserved untouched.
+
+## Return to direct discussion — 2026-10-12
+
+Recorded by GPT-6 Astra (`gpt-6-astra`) after the draw.io delivery at `8dd430e`.
+The user said the starter was not working for them and requested an updated
+reference document, another compaction, and the chance to describe what they want
+directly. The HTML worksheet and draw.io diagram are now historical drafts rather
+than the active discussion method. Preserve them, but do not require edits or
+exports or make another structured aid without a request. Let the user's description
+lead the next discussion. This changes the discussion method, not the established
+scientific scope; neither template's assistant-chosen structure is an approved
+architecture. The latest message is quoted in the continuation handoff.

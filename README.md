@@ -20,10 +20,12 @@ pipeline yet. Creating this repository does not authorize pipeline implementatio
 
 ## Start here
 
-- [Draw.io architecture starter](docs/diagrams/architecture-start.drawio) — current
-  editable discussion aid; [notation and editing guide](docs/diagrams/README.md).
-- [Local architecture worksheet](docs/worksheets/architecture.html) — open in a browser
-  to edit inputs, operations, outputs and relationships; [usage notes](docs/worksheets/README.md).
+- [Continuation handoff](docs/handoffs/2026-10-12-design-continuation.md) — resume
+  direct discussion from the user's description; both structured aids are set aside.
+- [Draw.io architecture starter](docs/diagrams/architecture-start.drawio) — historical
+  draft; [notation and editing guide](docs/diagrams/README.md).
+- [Local architecture worksheet](docs/worksheets/architecture.html) — historical
+  draft; [usage notes](docs/worksheets/README.md).
 - [Scope and responsibilities](docs/discussions/sequence-analysis-scope.md)
 - [Plasmidsaurus evidence and deliverables](docs/research/2026-10-11-plasmidsaurus-deliverables.md)
 - [Circular-reference findings](docs/research/2026-10-10-circular-reference-findings.md)

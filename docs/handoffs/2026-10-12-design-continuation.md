@@ -2,18 +2,18 @@
 
 Prepared 2026-10-12 by GPT-6 Astra (`gpt-6-astra`).
 
-Updated after the architecture discussion and worksheet delivery, then the user's
-choice of draw.io. **Resume from the draw.io starter below; the original opening
-assessment and worksheet experiment have already been completed.**
+Updated after the user tried the HTML worksheet and draw.io starter and chose to
+set both aside. **Resume by listening to the user's own description. Do not start
+another template, diagram or questionnaire unless requested.**
 
 ## Task
 
 Continue the user's design/architecture discussion in
 `/home/qbk/qbk-code/schav`. **Discuss first; do not implement a pipeline.**
-Read the existing record before proposing architecture. The user chose the draw.io
-desktop app and requested a small starter built from the conversation, rather than
-the HTML worksheet. Discuss the edited diagram or other feedback rather than repeating
-the opening assessment or asking again which use case to start with.
+Read the existing record before proposing architecture. The user wants to describe
+what they want directly after compaction. Let their description lead; do not require
+an edited diagram or worksheet export, or repeat the opening assessment. Clarify
+specific ambiguities as they arise and record decisions separately from proposals.
 Keep decisions, alternatives and reasoning durable in the existing docs;
 distinguish user decisions from your proposals.
 
@@ -22,7 +22,32 @@ Keep it private. SCHAV means **Sequence comparison, heterogeneity analysis, and
 validation**. The user wants to bring Opus in for second opinions later, but has not
 requested a new advisor yet. Start one-to-one; use Paseo if later asked to delegate.
 
-## Resume here: editable draw.io starter
+## Resume here: user describes the design directly
+
+Latest user message, preserved verbatim:
+
+> sorry, this isn't working for me. i think we should probably update your reference document, compact again, and let me just describe what i want. i apologize for wasting your effort
+
+Both aids are set aside as the active discussion method. The HTML worksheet was
+too constraining for simplification; the draw.io starter also did not work for the
+user. No more specific diagnosis of the diagram was supplied. Do not infer that
+this rejects the previously established scientific scope, or that the contents of
+either assistant-generated aid were approved requirements. Preserve those files
+as historical drafts without asking the user to repair or annotate them.
+
+Continue one-to-one in plain conversation. No additional delegation is needed to
+resume listening. The earlier template delegation was completed; coordination
+messages surfaced in the user's chat and confused them, so avoid exposing internal
+worker handoffs as user instructions. No Opus advisor has been requested.
+
+At this recovery update, the starting checkout was clean at
+`8dd430e8fbd55cd4ccf85fcd0d706f0c299827c7` on
+`docs/design-handoff-2026-10-12`, five commits ahead of its tracked remote.
+This update adds a documentation commit. Nothing has been pushed or implemented.
+The scope record and primary user excerpts remain authoritative discussion context;
+the earlier decisions and open questions below are preserved.
+
+### Historical draw.io starter
 
 The user chose draw.io because the HTML worksheet impeded simplification. The
 starter uses files as nodes (including track data files), processes on arrows,
@@ -194,9 +219,9 @@ Paths relative to `/home/qbk/qbk-code/schav`:
 5. `docs/research/2026-10-10-circular-reference-findings.md` — findings, limitations
    and exact paths to the original reports.
 6. This file: `docs/handoffs/2026-10-12-design-continuation.md`.
-7. `docs/diagrams/README.md` and `docs/diagrams/architecture-start.drawio` — current
-   editable discussion aid. The worksheet files remain historical context; do not
-   base a replacement diagram on their schema or reset user drafts.
+7. `docs/diagrams/README.md` and `docs/diagrams/architecture-start.drawio` — historical
+   discussion aid, now set aside along with the HTML worksheet. Reading their full
+   contents is unnecessary to resume the conversation. Do not reset user drafts.
 8. `docs/discussions/2026-10-12-user-architecture-notes.md` — primary conversation
    excerpts from this continuation; especially useful if a summarized choice is ambiguous.
 
