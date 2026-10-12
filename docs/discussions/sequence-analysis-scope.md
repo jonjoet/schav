@@ -10,9 +10,11 @@ quickalign PR17 circular implementation, rather than starting it.
 
 **Status:** discussion record, not an implementation specification. The user has
 authorized the private `jonjoet/schav` repository and migration of these records.
-Pipeline implementation remains outside the current task. There is no decision here
-to merge PR17, revert or extract code, or change an existing pipeline. Earlier
-handoff instructions to begin implementation do not govern this discussion.
+SCHAV pipeline implementation remains outside the current discussion. The user
+separately requested a handoff to extract improvements already implemented in PR17
+onto a new quickalign branch, excluding its feature additions and new circular/mapper
+work. That separate assignment does not authorize SCHAV implementation or a PR17
+merge. Earlier circular implementation instructions do not govern either task.
 
 ## User directions
 
@@ -87,8 +89,17 @@ The following are design proposals to carry forward, rather than approved contra
 quickalign main already has the simpler alignment-and-tracks scope. Mixed calling,
 composition and independent display skipping are implemented on PR17's branch.
 Consequently, reconsidering their destination does not itself require a functional
-rollback on main. No decision has been made about PR17's eventual disposition or
-about separating its independently useful display control.
+rollback on main. The user requested a separate improvements-only branch from
+main, limited to improvements already in PR17. New circular-reference alignment and
+Illumina mapper changes are excluded. The exact independent extractions still need
+an audit; display skipping is a feature and has not been explicitly included.
+
+The full PR17 snapshot is preserved remotely in quickalign on
+`preserve/pr17-mixed-population-for-schav` at
+`426a4fd8e8a72556868fd9bb67f3999ab9c55cdb`, in addition to the original feature
+branch. Keep this code for later SCHAV reuse. PR17 remains an open draft; its eventual
+closure/merge disposition has not been decided. The exact quickalign task is in
+`/home/qbk/qbk-code/quickalign/docs/handoffs/2026-10-12-pr17-improvements.md`.
 
 The [circular-reference research note](../research/2026-10-10-circular-reference-findings.md)
 preserves the important scientific findings and limits. Mapper/circular-coordinate
@@ -158,6 +169,11 @@ Neither recorded the mitochondrial-analysis direction; no issue was created.
 
 - **2026-10-12:** user chose SCHAV, authorized creating private `jonjoet/schav`,
   copying these documents there, and marking the quickalign copies superseded.
+
+- **2026-10-12:** user requested two handoffs: continue SCHAV design discussion,
+  and create a quickalign improvements-only branch while preserving PR17 features.
+  User explicitly limited the latter to improvements already in PR17. A dedicated
+  remote preservation branch was created and verified at the original PR17 SHA.
 
 Repository snapshots examined for this discussion:
 

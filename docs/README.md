@@ -3,6 +3,9 @@
 Start with [the project README](../README.md) for SCHAV's purpose and planning status.
 Historical quickalign implementation specifications remain in the quickalign repository.
 
+Continue with the [design discussion handoff](handoffs/2026-10-12-design-continuation.md),
+which records the current task, preserved PR17 branch and parallel quickalign work.
+
 The sequence-analysis suite is being reconsidered before further implementation:
 
 - [Scope and responsibility record](discussions/sequence-analysis-scope.md): user

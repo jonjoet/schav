@@ -8,6 +8,49 @@ This is a summary of saved research, not a new experiment or verification of new
 product code. Its scope implications are recorded in the
 [suite discussion](../discussions/sequence-analysis-scope.md).
 
+## Separate linear-placement defect and selected mapper direction
+
+The earlier investigation diagnosed incorrect coordinates in the pinned BWA-MEM2
+2.3 binary, independently of circular-origin clipping. Exact forward reads from
+true one-based starts 2–11 could be placed at POS 1 with `150M`, AS 150 and MAPQ 60
+despite NM 109–123. The retained linear panel recorded 10/92 single-read and 21/96
+paired-read records at wrong positions. These are fixture-specific counts, not an
+estimated error rate for arbitrary datasets.
+
+The saved diagnosis attributes this to loss of accumulated suffix-array walk offset
+at a sentinel in the compressed lookup. Index validation, source replay and installed
+binary disassembly agreed; fresh indexing reproduced the failure. Changing reference
+length changed the affected positions, so masking a fixed edge interval is not a fix.
+The binary's printed 2.2.1 banner was stale; package provenance identified 2.3.
+
+Minimap2 2.31 `sr` recovered the frozen 92 single and 96 paired records at their correct
+positions. The 2026-10-09 circle-test handoff explicitly records the user's Illumina
+switch to minimap2 as settled in direction. The later selected setting was
+`-x sr -B4` (uppercase B); ONT remains `-x map-ont`. This is a supported pipeline
+choice in response to a diagnosed defect, not a claim of universal superiority.
+The linear recovery comparison used `sr`; do not misattribute it to a completed
+production acceptance test of the final `sr -B4` route.
+
+Neither main nor PR17 implements that switch at the recorded SHAs. Replacing the
+Illumina mapper and adding circular topology/dual-frame behavior are separate changes.
+Original BWA-MEM is a distinct implementation and did not show the BWA-MEM2 placement
+defect in the later comparator panel.
+
+Exact saved sources for this distinction:
+
+- `/home/qbk/qbk-code/quickalign/.polly/mixed-population-handoff-2026-10-07.md`
+  — mechanism and initial raw-SAM reproduction.
+- `/home/qbk/qbk-code/quickalign/.polly/mapping-research-paused-handoff-2026-10-07.md`
+  — minimap2 layout checks, including explicit `--frag=no` for declared single input.
+- `/home/qbk/qbk-code/quickalign/.polly/circular-mapping-round2-2026-10-08/REPORT.md`
+  and `SOURCES.md` in the same directory — synthesis and exact evidence provenance.
+- `/home/qbk/qbk-code/quickalign/.polly/circle-only-test-handoff-2026-10-09.md`
+  — prior decision to switch Illumina mapping.
+- `/home/qbk/qbk-code/quickalign/.polly/pr17-circular-implementation-handoff-2026-10-11.txt`
+  — selected `sr -B4` direction and implementation coupling.
+
+These are historical findings re-read on 2026-10-12, not fresh execution results.
+
 ## Findings and limits
 
 The fixture used one error-free, repeat-free 4,096-base circle, one seed and planted
