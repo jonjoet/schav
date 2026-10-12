@@ -71,10 +71,11 @@ Still intentionally open: SCHAV's exact evidence/file contracts, callers, mode
 behavior, circular-coordinate representation, reporting, code-sharing strategy and
 migration sequence. These are discussion questions, not context lost in compaction.
 
-The documentation updates after SCHAV's initial `1b1d1f8` publication remain on
-the local `docs/design-handoff-2026-10-12` branch. quickalign handoffs are on local
-`docs/sequence-analysis-scope-2026-10-12`. Start the next sessions in these existing
-checkouts; GitHub main does not yet contain these later handoffs. PR17 preservation
-is remote. Original ignored circular reproduction files remain host-local; their
+At audit completion, the documentation updates after SCHAV's initial `1b1d1f8`
+publication were local on `docs/design-handoff-2026-10-12`; quickalign handoffs were
+local on `docs/sequence-analysis-scope-2026-10-12`. The user subsequently authorized
+pushing both documentation branches. Start the next sessions in these existing
+checkouts, or check out those branches in a fresh clone. Publishing the branches does
+not put the handoffs on main. PR17 preservation is on its separate remote branch. Original ignored circular reproduction files remain host-local; their
 exact locations and the limits of their portability are documented in the research
 note. Nothing in this audit merges, publishes or implements pipeline changes.
