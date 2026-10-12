@@ -2,19 +2,161 @@
 
 Prepared 2026-10-12 by GPT-6 Astra (`gpt-6-astra`).
 
+Updated after the architecture discussion and worksheet delivery, before the user's
+requested compaction. **Resume from the worksheet stage below; the original opening
+assessment has already been completed.**
+
 ## Task
 
 Continue the user's design/architecture discussion in
 `/home/qbk/qbk-code/schav`. **Discuss first; do not implement a pipeline.**
-Read the existing record before proposing architecture. Begin with a concise
-assessment of the most consequential remaining choices and discuss them with the
-user. Keep decisions, alternatives and reasoning durable in the existing docs;
+Read the existing record before proposing architecture. The user is trying the
+local worksheet and may next supply feedback or an exported JSON file. Discuss that
+feedback rather than repeating the opening assessment or asking again which use
+case to start with. Keep decisions, alternatives and reasoning durable in the existing docs;
 distinguish user decisions from your proposals.
 
 The repository is private: [jonjoet/schav](https://github.com/jonjoet/schav).
 Keep it private. SCHAV means **Sequence comparison, heterogeneity analysis, and
 validation**. The user wants to bring Opus in for second opinions later, but has not
 requested a new advisor yet. Start one-to-one; use Paseo if later asked to delegate.
+
+## Resume here: worksheet delivered
+
+Working branch: `docs/design-handoff-2026-10-12`. Worksheet delivery
+commit: `6acb0cd0c6a298aa8a66980f0ca683d1a9a4b254`. At compaction preparation the
+checkout was clean, with three local commits beyond the tracked remote branch;
+this handoff update adds a documentation commit. This continuation has not pushed,
+merged, changed visibility, run scientific experiments or implemented a pipeline.
+Recheck current Git state; do not assume the latest work is published remotely.
+
+Paseo conversation/agent ID: `a6e02ab5-4666-4418-bab5-e6c42579f7bf`.
+If a nuance is still missing, its available activity history is an additional
+read-only recovery source. The files below are intended to be sufficient without it.
+
+Exact durable paths:
+
+- `/home/qbk/qbk-code/schav/docs/worksheets/architecture.html` — self-contained local
+  worksheet. The user has been given this exact path and agreed to try it.
+- `/home/qbk/qbk-code/schav/docs/worksheets/README.md` — opening, editing,
+  browser-storage limits, JSON exchange and reproducible verification instructions.
+- `/home/qbk/qbk-code/schav/docs/worksheets/verify.cjs` — browser verification recipe.
+- `/home/qbk/qbk-code/schav/docs/discussions/sequence-analysis-scope.md` — maintained
+  decisions, reasons, proposals and latest scope; read the later continuation sections.
+- `/home/qbk/qbk-code/schav/docs/discussions/2026-10-12-user-architecture-notes.md`
+  — verbatim substantive user messages from this continuation, to recover nuances
+  or check whether the summarized requirements overstate a preference.
+
+The worksheet has editable inputs, operations, outputs and relationships, operation
+flow diagrams, a relationship map, per-row notes, general notes and status filters.
+Statuses are Established / Proposed / Open / Later / Excluded. Each row retains its
+starting rationale. A row's established broad purpose does not settle every detail
+in its notes. Connections describe categories, not an executable task graph or a
+requirement that all connected inputs be supplied. Diagram entity types are fixed
+in this first version; the user can suggest new ones in notes.
+
+Edits autosave in the browser if storage permits and can be exported/imported as
+JSON. Format `schav-design-worksheet`, version `1`, seed `2026-10-12-a`;
+`baseCommit` is the pre-worksheet discussion snapshot `78251251b1542f39afe309348e8604a449f45aab`,
+not the browser verification commit. Stable row IDs connect inventories. Preserve
+them when reconciling feedback. Do not change the seed/import schema casually while
+the user may be editing a copy. Imports replace a browser draft after confirmation;
+they do not merge exports or write back to the repository.
+
+**No user-edited export has been received yet.** Browser-only edits are not in Git
+and are not recoverable from this conversation. When the user provides an export,
+read the entire JSON, compare it with the HTML's embedded seed, discuss ambiguities,
+and record actual decisions with their reasoning. Never treat the test export below
+as user feedback. Do not reset or replace the user's browser draft.
+
+The user requested the worksheet before further design work. The assistant built
+it locally using the Sites local-only and host Playwright workflows. No site was
+registered or hosted, no server remains running, no external assets are required,
+and no packages were installed for this work. Keep the file private/local.
+
+### Most important latest directions
+
+- First useful scope is the currently used gcev subset: parent versus observed,
+  optional donor sequences. Evidence presentation comes before verdicts. Preserve
+  central JBrowse synteny and difference tracks, adding tracks/tables. Omit IGV
+  reports and gcev's general HTML summaries for now. The worksheet is a separate
+  discussion aid, not a requested pipeline HTML report.
+- Validation and heterogeneity analysis share operations. Validation can include
+  clonal-assumption calls alongside composition evidence for human interpretation.
+  Clair3 was an example, not a selected caller. The package name is a backronym,
+  not a requirement to produce automated verdicts.
+- Multiple samples per reference are required. Prefer YAML pointing to tables by
+  input type, following quickalign's broad pattern. Exact schemas remain open.
+- The user first suggested deferring parent/expected roles, then reconsidered in
+  light of bundle grouping: likely include the distinction from the beginning and
+  think through both-role runs, possibly observed-only runs. One bundle per parent
+  or expected is a working preference, not a complete contract.
+- Donors should default to alignment against both parent and observed when supplied,
+  with each operation independently selectable. Donor-to-expected defaults and
+  reads-to-donor support are not yet settled. Excluding IGV is not by itself a
+  decision to exclude reads-to-donor alignment.
+- A FASTA multi-align track against parent/expected is a user suggestion; distinguish
+  stacked pairwise alignments from a true multiple-sequence alignment before design.
+- ASAT FASTA/GFF replace vendor FASTA/GFF in the current workflow. No current need
+  to display both versions alongside each other.
+- Per-base vendor TSVs should become tracks via general evidence categories. Whether
+  to use their depth as coverage and which columns to expose remains open. They
+  remain independently optional alongside our calculated per-base evidence.
+- Genome evidence priorities are FASTA/GFF, not BUSCO and similar summaries. The
+  user reports topology in a vendor YAML; presence in GFF is unverified. Always
+  allow per-contig topology overrides.
+- Illumina-polisher per-base TSV support is outside v1; preserve the possibility
+  for a later issue. No issue has been created and no producer/schema verified.
+- General sequence-analysis tasks should organize the pipeline. Specific biological
+  modes may belong in a future upper interface. Keep vendor-specific conversion
+  outside the core or in changeable example configuration; location remains open.
+
+### Incremental-design reasoning to retain
+
+The user wants to know what can be built piece by piece and what needs early
+architecture. The assistant's proposal was to establish sequence identity separately
+from biological role, coordinate ownership/conventions and comparison direction,
+evidence provenance/assumptions, and separation of retained evidence from browser
+presentation. These are design suggestions, not a selected schema or module plan.
+Callers, composition, richer interpretation and adapters can likely be added later;
+do not assume parent/expected can still be wholly deferred after the latest correction.
+General coordinate projection and circular algorithms remain unresolved. Native-frame
+display can avoid premature projection, but quantitative transformed evidence will
+need correctness rules before being presented as such.
+
+Read-only gcev inspection at `002b0aa33199058f212de172afe1ae3855ae1049` confirmed
+separate assembly comparison, independent donor-to-parent/query placement,
+reads-to-donor alignment, ordinary observed-frame read evidence and browser packaging.
+Relevant files are listed in the scope record; this was not a fresh runtime test.
+quickalign input examples were read at `7e66592af3f8e4d2b56799f0a3e3e93622888437`:
+`assets/params.example.yaml`, `assets/samplesheets/references.csv`, and
+`assets/samplesheets/reads.csv`. No other checkout was edited.
+
+### Exact worksheet verification evidence
+
+Browser verification passed at clean commit
+`6acb0cd0c6a298aa8a66980f0ca683d1a9a4b254`. This is evidence for that worksheet
+snapshot only, not a scientific pipeline acceptance result or a test of later edits.
+The present compaction update changes documentation only. No rerun was needed.
+
+- `/home/qbk/qbk-code/tmp/schav-worksheet-browser-20261012-01/RUN.txt`
+- `/home/qbk/qbk-code/tmp/schav-worksheet-browser-20261012-01/verification.json`
+- `/home/qbk/qbk-code/tmp/schav-worksheet-browser-20261012-01/check.log`
+- `/home/qbk/qbk-code/tmp/schav-worksheet-browser-20261012-01/desktop.png`
+- `/home/qbk/qbk-code/tmp/schav-worksheet-browser-20261012-01/relationships.png`
+- `/home/qbk/qbk-code/tmp/schav-worksheet-browser-20261012-01/mobile.png`
+- `/home/qbk/qbk-code/tmp/schav-worksheet-browser-20261012-01/exported-worksheet.json`
+  — **synthetic test annotations, not user feedback**; the relationships screenshot
+  also shows a deliberately edited test relationship, not a settled architecture.
+- `/home/qbk/qbk-code/tmp/schav-worksheet-browser-20261012-01/storage-unavailable-export.json`
+  — also synthetic test data.
+
+Checks covered offline file opening, editable connections and diagram updates,
+reload persistence, literal annotation text, lossless export/import, confirmation
+on reset/import, invalid version/reference/duplicate-ID rejection without data loss,
+deferred/excluded filtering, narrow layout, storage-disabled export and absence of
+JavaScript errors or HTTP requests. Screenshots were visually inspected. Tmp may
+eventually be swept; `verify.cjs` and its README preserve the recipe.
 
 ## Read these exact files first
 
@@ -29,6 +171,9 @@ Paths relative to `/home/qbk/qbk-code/schav`:
 5. `docs/research/2026-10-10-circular-reference-findings.md` — findings, limitations
    and exact paths to the original reports.
 6. This file: `docs/handoffs/2026-10-12-design-continuation.md`.
+7. `docs/worksheets/README.md` and the data in `docs/worksheets/architecture.html`.
+8. `docs/discussions/2026-10-12-user-architecture-notes.md` — primary conversation
+   excerpts from this continuation; especially useful if a summarized choice is ambiguous.
 
 Useful external local context:
 
@@ -50,8 +195,10 @@ Do not change these other repositories during this discussion.
   preference is one Nextflow analysis pipeline. Internal architecture remains open.
 - Inputs are explicitly declared files. Automated Plasmidsaurus detection, download
   discovery/import and Benchling interaction belong in SLS or a layer above SLS
-  and SCHAV. Explicit parsing of supplied vendor evidence can still belong here.
-- Consider genome, plasmid and amplicon modes, with clonal, mixed or both analysis
+  and SCHAV. The core consumes general evidence categories; vendor-specific
+  conversion belongs elsewhere or in changeable example configuration.
+- Build around general analysis tasks; genome/plasmid/amplicon modes and whether
+  they belong in an upper interface remain open. Support clonal, mixed or both analysis
   assumptions. The user wants help judging whether a sample is actually clonal.
   Do not equate a reported allele fraction with calibrated clone abundance.
 - Vendor per-base TSV inclusion and our own per-base calculation are independent
@@ -76,7 +223,11 @@ research for service-specific deliverables and uncertainties before generalizing
 These differences motivate explicit evidence contracts, not necessarily separate
 top-level packages. Recheck official sources when resolving time-sensitive details.
 
-## Current state and parallel work
+## Historical repository setup and separate quickalign assignment
+
+The following records the earlier handoff's snapshots and authorized quickalign task,
+not a fresh statement of its current implementation status. Recheck its checkout
+before drawing conclusions; later SCHAV worksheet inspection used the SHA above.
 
 SCHAV was created with planning documentation only. Its initial main commit is
 `1b1d1f88786af5fc41322eb7bab7c79cba4f4861`. The prior discussion/research copies
@@ -100,7 +251,7 @@ The complete PR17 code and history are preserved in quickalign on the remote bra
 `426a4fd8e8a72556868fd9bb67f3999ab9c55cdb`.
 The original `qbk-polly/feature/mixed-population` branch and draft
 [PR17](https://github.com/jonjoet/quickalign/pull/17) also remain.
-quickalign main is `a2863b5d0aa40b66bff768b80437be6f173d09a6`;
+At the original handoff, quickalign main was `a2863b5d0aa40b66bff768b80437be6f173d09a6`;
 mixed analysis was never merged into it. Preserve the archived feature ref.
 
 ## What was tried and what remains open
@@ -114,7 +265,7 @@ error-free 4096-base fixture. It did not run FreeBayes, stitch BAMs, establish g
 boundary rules, or validate real-world sensitivity. Historical artifacts are not
 acceptance evidence for new code.
 
-Useful next discussion topics, without turning them into a preselected design:
+Earlier opening topics (now partly answered above), retained for context:
 
 - Which user questions and outputs should define the first useful SCHAV workflow?
 - Which evidence combinations should be first-class: reads, assembly, vendor tables,
