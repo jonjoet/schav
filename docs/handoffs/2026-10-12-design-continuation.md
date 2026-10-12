@@ -82,10 +82,18 @@ SCHAV was created with planning documentation only. Its initial main commit is
 `1b1d1f88786af5fc41322eb7bab7c79cba4f4861`. The prior discussion/research copies
 in quickalign are marked superseded. SCHAV is their maintained home.
 
-The user separately requested an improvements-only quickalign branch based on main,
-and explicitly limited it to improvements **already implemented in PR17**. New
-circular-reference alignment and Illumina mapper work are excluded from that task.
-It is not authorization to implement SCHAV or port the mixed-analysis features now.
+The user separately requested a quickalign branch based on main that retains
+independent PR17 improvements and the ability to skip display BAMs entirely, adds
+the selected Illumina minimap2 `-x sr -B4` correction, and excludes mixed-analysis
+features. ONT retains `-x map-ont`. This final clarification supersedes the earlier
+restriction to changes already implemented in PR17.
+
+Circular-reference support is excluded from quickalign: the user accepts some
+alignment artifacts at the origin for quick visualization. Keep that product decision
+distinct from SCHAV's still-open requirements for quantitative evidence and circular
+coordinates. The BWA-MEM2 linear-placement defect is a separate correction and is
+included in the quickalign task. No reconfirmation of these choices is needed.
+This parallel assignment does not authorize SCHAV implementation or a feature port.
 
 The complete PR17 code and history are preserved in quickalign on the remote branch
 `preserve/pr17-mixed-population-for-schav` at

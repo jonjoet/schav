@@ -11,16 +11,16 @@ quickalign PR17 circular implementation, rather than starting it.
 **Status:** discussion record, not an implementation specification. The user has
 authorized the private `jonjoet/schav` repository and migration of these records.
 SCHAV pipeline implementation remains outside the current discussion. The user
-separately requested a handoff to extract improvements already implemented in PR17
-onto a new quickalign branch, excluding its feature additions and new circular/mapper
-work. That separate assignment does not authorize SCHAV implementation or a PR17
-merge. Earlier circular implementation instructions do not govern either task.
+separately requested a quickalign handoff that retains independent PR17 improvements
+and display-BAM skipping, adds the selected Illumina mapper correction, and excludes
+mixed analysis and circular-reference support. That separate assignment does not
+authorize SCHAV implementation or a PR17 merge. Earlier circular implementation instructions do not govern either task.
 
 ## User directions
 
 | Topic | Direction established in the conversation |
 | --- | --- |
-| quickalign | Return its intended scope to simple read alignment against references with basic calculated tracks. Variant calling belongs in gcev or its successor. |
+| quickalign | Simple read alignment, basic tracks and quick visualization. Retain optional display-BAM skipping; correct Illumina mapping with minimap2 `-x sr -B4`. Exclude mixed analysis and circular-reference support; some origin alignment artifacts are acceptable for this purpose. Variant calling belongs in SCHAV. |
 | Successor purpose | Determine how reads and/or assemblies match a reference or intended sequence. Comparison methods should be flexible. |
 | Population assumptions | Support assumed-clonal analysis, assumed-mixed analysis, or both, to help the user judge whether a sample is actually clonal. |
 | Sequence types | Consider genome, plasmid and amplicon modes under a more general name. A separate plasmid verifier was considered, but the user leans toward the common purpose. |
@@ -39,7 +39,7 @@ quickalign code to reuse or redesign remains open.
 
 | Component | Intended responsibility | Boundary or unresolved detail |
 | --- | --- | --- |
-| quickalign | Explicit read/reference assignments, alignment, basic calculated tracks and inspectable browser bundles. | Exact basic-track scope, including composition, remains open. Circular alignment can matter here independently of calling. |
+| quickalign | Explicit read/reference assignments, alignment, basic calculated tracks and inspectable browser bundles. | Retain display-BAM skipping and correct Illumina mapping. Mixed-analysis composition is excluded from this branch. Circular-origin artifacts are accepted for quick visualization; no circular correction is planned here. |
 | gcev successor | Reference/expected-sequence comparison using reads, consensus/assemblies, or both; differences and supporting evidence under explicit population assumptions. | File schemas, callers, modes, outputs and the extent of optional vendor-evidence support are not designed yet. |
 | SLS or an automation repo above SLS and the pipeline | Automated vendor detection/import, result-file discovery and coordination with Benchling. | This discussion did not inspect SLS or decide whether that automation is inside SLS or a new repo. Generating pipeline input declarations is a plausible integration, not a settled interface. |
 | asat | Assembly scaffolding/improvement and annotation transfer. | Remains a separate concern; not a mandatory prerequisite for every future verifier input. |
@@ -89,10 +89,17 @@ The following are design proposals to carry forward, rather than approved contra
 quickalign main already has the simpler alignment-and-tracks scope. Mixed calling,
 composition and independent display skipping are implemented on PR17's branch.
 Consequently, reconsidering their destination does not itself require a functional
-rollback on main. The user requested a separate improvements-only branch from
-main, limited to improvements already in PR17. New circular-reference alignment and
-Illumina mapper changes are excluded. The exact independent extractions still need
-an audit; display skipping is a feature and has not been explicitly included.
+rollback on main. The user's final clarification requests a separate branch from
+main that retains independent PR17 improvements and `--skip_display_tracks`, adds
+the Illumina switch to minimap2 `-x sr -B4`, and excludes mixed-analysis features.
+ONT remains `-x map-ont`. This supersedes the earlier limit to changes already in PR17.
+Other independent extractions still need an audit.
+
+Circular-reference support is excluded. The user accepts some alignment errors at
+the origin for quickalign's purpose of quick visualization. This is a product-scope
+decision, not a claim that those artifacts are scientifically harmless for SCHAV's
+quantitative comparisons. The diagnosed BWA-MEM2 linear-placement defect is distinct
+and is to be corrected through the mapper switch.
 
 The full PR17 snapshot is preserved remotely in quickalign on
 `preserve/pr17-mixed-population-for-schav` at
@@ -174,6 +181,12 @@ Neither recorded the mitochondrial-analysis direction; no issue was created.
   and create a quickalign improvements-only branch while preserving PR17 features.
   User explicitly limited the latter to improvements already in PR17. A dedicated
   remote preservation branch was created and verified at the original PR17 SHA.
+
+- **2026-10-12, final handoff clarification:** user explicitly included the selected
+  Illumina mapper correction and retained skipping display BAMs entirely, while
+  excluding mixed analysis. Circular-reference support is not needed for quickalign:
+  some origin alignment artifacts are tolerable for quick visualization. This
+  supersedes the earlier restriction to improvements already implemented in PR17.
 
 Repository snapshots examined for this discussion:
 
