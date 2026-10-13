@@ -2,9 +2,24 @@
 
 Prepared 2026-10-12 by GPT-6 Astra (`gpt-6-astra`).
 
-Updated after the user tried the HTML worksheet and draw.io starter and chose to
-set both aside. **Resume by listening to the user's own description. Do not start
-another template, diagram or questionnaire unless requested.**
+Updated 2026-10-13 after the user supplied detailed feedback on the simpler Opus
+HTML sketch, informed by their own paper notes. **Start with the concise
+[architecture record](../discussions/2026-10-13-architecture-record.md) and
+[verbatim feedback](../discussions/2026-10-13-user-architecture-feedback.md).**
+These supersede conflicting older scope summaries below. No pipeline implementation
+is authorized; do not create another aid unless requested.
+
+The same Opus 5.5 HTML author completed the requested read-only review through
+Paseo agent `f2b6325d-0f14-4c76-8b69-bc3a4e83d80c`. Its
+[findings and dispositions](../reviews/2026-10-13-opus-record-review.md) are saved;
+clarifications are incorporated. Next: the user reviews the record. Preserve the
+HTML drafts unchanged; no further agent work is pending.
+
+Key changes: donors define the reference group; user favors samples mapping to multiple groups;
+expected comparisons are first-version scope; Clair3 ONT, FreeBayes and independent
+composition are wanted without a global population mode. Reads-to-donor are skipped.
+TSV conversion, effect annotation and three-way comparison are future issue requests.
+Per-contig topology and read-to-observed timing remain discussion points.
 
 ## Task
 
@@ -19,12 +34,12 @@ distinguish user decisions from your proposals.
 
 The repository is private: [jonjoet/schav](https://github.com/jonjoet/schav).
 Keep it private. SCHAV means **Sequence comparison, heterogeneity analysis, and
-validation**. The user wants to bring Opus in for second opinions later, but has not
-requested a new advisor yet. Start one-to-one; use Paseo if later asked to delegate.
+validation**. Continue one-to-one after the specifically requested Opus completeness
+review. Use Paseo for authorized delegation.
 
-## Resume here: user describes the design directly
+## Historical recovery point: return to direct discussion — 2026-10-12
 
-Latest user message, preserved verbatim:
+User message at that recovery point, preserved verbatim:
 
 > sorry, this isn't working for me. i think we should probably update your reference document, compact again, and let me just describe what i want. i apologize for wasting your effort
 
@@ -46,6 +61,45 @@ At this recovery update, the starting checkout was clean at
 This update adds a documentation commit. Nothing has been pushed or implemented.
 The scope record and primary user excerpts remain authoritative discussion context;
 the earlier decisions and open questions below are preserved.
+
+### Subsequent request: simpler Opus HTML attempt — 2026-10-12
+
+Added by Opus 5.5 (`claude-opus-5-5`, high effort), delegated through Paseo by the
+parent agent, starting from clean HEAD `e1423848d1d68f0f43e4910c97d2addbbc329b51`.
+After the direction above ("do not start another template... unless requested"),
+the user made this new request, which supersedes it for this one aid only:
+
+> Hey, as an exercise to help me explore differences between models, can you dispatch an opus 5.5 high subagent to try its hand at the original HTML idea. Tell it to make it simpler than last time. There are two parts---how plasmidsaurus files (including fasta gff fastq etc), samples, refs, ref and donor files relate, and then how the files combine via various processes to produce output components. Don't worry about the jbrowse bundle this time. If this doesn't work, I'll just tell you what I want. Thanks for bearing with me 🙂.
+
+- `/home/qbk/qbk-code/schav/docs/worksheets/architecture-opus.html` — the page to open.
+- `/home/qbk/qbk-code/schav/docs/worksheets/architecture-opus.md` — opening,
+  annotation and limitations.
+
+It is a model-comparison exercise and a discussion aid. Its boxes, lines, defaults
+and "not drawn" list are assistant drawings, not requirements; it decides no
+schema, format, caller or mandatory step, and leaves browser packaging out. It was
+designed from the two parts of the request, not from the earlier worksheet's schema.
+The earlier worksheet, draw.io starter and any browser drafts are untouched. If the
+user says this does not work either, return to their direct description.
+
+**User feedback received 2026-10-13:** the actual pasted export and paper-informed
+comments are preserved in the new verbatim-feedback file linked at the top.
+Browser-only marks are not in Git. The page was uncommitted when originally delivered;
+check current `git status`.
+
+Browser check of the uncommitted page (hashes in `RUN.txt`), headless Chromium via
+the host's existing `playwright-core`, no installs:
+
+- `/home/qbk/qbk-code/tmp/schav-opus-html-20261012-03/RUN.txt`
+- `/home/qbk/qbk-code/tmp/schav-opus-html-20261012-03/verify.cjs`
+- `/home/qbk/qbk-code/tmp/schav-opus-html-20261012-03/verify.log`
+- `/home/qbk/qbk-code/tmp/schav-opus-html-20261012-03/verification.json`
+- `/home/qbk/qbk-code/tmp/schav-opus-html-20261012-03/desktop-full.png`,
+  `part1.png`, `part2.png`, `selected.png`, `marked.png`, `narrow.png`
+- `/home/qbk/qbk-code/tmp/schav-opus-html-20261012-03/feedback-download.txt` —
+  **synthetic test marks, not user feedback**; `marked.png` shows the same test marks.
+
+That evidence applies only to the file hashes it records. Tmp may be swept later.
 
 ### Historical draw.io starter
 

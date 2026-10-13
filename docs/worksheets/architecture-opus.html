@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCHAV: which files, and what they turn into</title>
+<!--
+  Discussion aid only. Not pipeline code, not a pipeline report, not a decision record.
+  One self-contained file: no network, no external assets, no build step.
+  Draft by Opus 5.5 (claude-opus-5-5), 2026-10-12, from schav e142384.
+  To change the picture: edit ITEMS and LINKS in the script, and the box placement in the two <section>s.
+-->
+<style>
+:root{
+  --ink:#1c2630; --muted:#55606c; --line:#d3d9e0; --wash:#f3f5f8;
+  --ref:#2a5c9a; --ref-t:#e3ecf7;
+  --obs:#2b7a57; --obs-t:#e0f0e7;
+  --don:#96610c; --don-t:#f6ead0;
+  --src:#66717d; --src-t:#eceff2;
+  --proc:#1f2d3a;
+  --keep:#1f7a4d; --drop:#b3261e; --unsure:#8a5a00;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans","Liberation Sans",Arial,sans-serif;
+  padding:0 0 150px}
+main{max-width:1180px;margin:0 auto;padding:28px 24px}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",P052,Georgia,serif;
+  font-weight:600;line-height:1.15;margin:0}
+h1{font-size:2.1rem;letter-spacing:-.01em}
+h2{font-size:1.5rem;margin-top:56px}
+h3{font-size:.95rem;margin:0 0 2px}
+p{margin:.5em 0;max-width:72ch}
+.lede{font-size:1.1rem;margin-top:10px}
+.small{font-size:.85rem;color:var(--muted)}
+.how{background:var(--wash);border-left:4px solid var(--ink);padding:10px 16px;margin:18px 0 0;max-width:80ch}
+.how p{margin:.25em 0}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:16px 0 0;font-size:.85rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:14px;height:14px;border-left:4px solid var(--c);background:var(--t)}
+.ln{width:34px;height:0;border-top:2px solid var(--ink)}
+.ln.maybe{border-top-style:dashed}
+.pill{width:26px;height:14px;border-radius:7px;background:var(--proc)}
+
+/* diagrams */
+.scroll{overflow-x:auto;margin-top:18px}
+.flow{position:relative;min-width:980px;display:grid;align-items:stretch}
+#part1 .flow{grid-template-columns:minmax(0,5fr) 110px minmax(0,8fr)}
+#part2 .flow{grid-template-columns:minmax(0,1fr) 100px minmax(0,1fr) 100px minmax(0,1fr)}
+.col{display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+.colhead{margin-bottom:6px}
+.colhead p{margin:0}
+.gap{position:relative}
+.gap.boundary::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed var(--line)}
+.gap.boundary span{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#fff;
+  font-size:.75rem;color:var(--muted);text-align:center;width:96px;line-height:1.25;padding-bottom:4px}
+svg.wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+svg.wires path{fill:none;stroke-width:1.8;opacity:.75;transition:opacity .15s}
+svg.wires path.maybe{stroke-dasharray:6 5}
+.selecting svg.wires path{opacity:.07}
+.selecting svg.wires path.lit{opacity:1;stroke-width:2.6}
+
+.group{border:1.5px solid var(--line);border-radius:10px;padding:12px 26px 16px 0}
+.group > .colhead{padding-left:16px}
+.card{display:grid;grid-template-columns:minmax(230px,5fr) minmax(0,4fr);gap:4px 16px;align-items:center;
+  padding:8px 12px 10px 0;margin-top:12px}
+.card > h3{grid-column:1/-1;padding-left:16px}
+.card .slots{display:flex;flex-direction:column;gap:7px}
+.card.sample{border:1.5px solid var(--line);border-left:0;border-radius:0 8px 8px 0;background:#fff;
+  box-shadow:7px 7px 0 -1.5px #fff,7px 7px 0 0 var(--line),14px 14px 0 -1.5px #fff,14px 14px 0 0 var(--line);
+  margin-bottom:22px}
+.subhead{font-size:.8rem;font-weight:600;color:var(--muted);margin:10px 0 0}
+
+/* boxes */
+.box{position:relative;display:block;width:100%;text-align:left;font:inherit;font-size:.9rem;line-height:1.3;
+  color:var(--ink);cursor:pointer;border:0;border-left:5px solid var(--c);background:var(--t);
+  padding:7px 18px 7px 9px;border-radius:1px;transition:opacity .15s}
+.box::after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 12px 12px 0;
+  border-color:transparent #fff rgba(0,0,0,.16) transparent}
+.box .id{font-weight:700;font-size:.78rem;color:var(--c);margin-right:6px}
+.box .t{font-weight:600}
+.box .s{display:block;font-size:.8rem;color:var(--muted);margin-top:1px}
+.box .tag,.box .mk{display:inline-block;font-size:.7rem;line-height:1.35;border:1px solid currentColor;
+  border-radius:99px;padding:0 6px;margin-left:6px;vertical-align:1px;color:var(--muted);white-space:nowrap}
+.box[data-own=ref]{--c:var(--ref);--t:var(--ref-t)}
+.box[data-own=obs]{--c:var(--obs);--t:var(--obs-t)}
+.box[data-own=don]{--c:var(--don);--t:var(--don-t)}
+.box[data-own=none]{--c:var(--src);--t:var(--src-t)}
+.box[data-own=both]{--c:var(--ref);--t:linear-gradient(90deg,var(--ref-t),var(--obs-t));
+  border-image:linear-gradient(var(--ref),var(--obs)) 1}
+.box[data-kind=process]{--c:#fff;background:var(--proc);color:#fff;border-left:0;border-radius:14px;padding:9px 14px}
+.box[data-kind=process]::after{display:none}
+.box[data-kind=process] .s,.box[data-kind=process] .tag{color:#c9d3dc}
+.box[data-kind=later]{--c:var(--src);--t:#fff;border:1.5px dashed var(--line);border-left:5px solid var(--src)}
+.box[data-kind=later]::after{display:none}
+.box:focus-visible{outline:3px solid #f0a000;outline-offset:2px}
+.box.sel{box-shadow:0 0 0 2.5px var(--ink)}
+.box[data-kind=process].sel{box-shadow:0 0 0 2.5px #fff,0 0 0 5px var(--ink)}
+.selecting .box:not(.lit){opacity:.28}
+.box .mk{font-weight:700;background:#fff}
+.box .mk.keep{color:var(--keep)} .box .mk.drop{color:var(--drop)} .box .mk.unsure{color:var(--unsure)}
+.box .mk.note{color:var(--ink);font-weight:400}
+.box.dropped .t{text-decoration:line-through;text-decoration-thickness:2px}
+.box.dropped{background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(179,38,30,.13) 7px 9px)}
+
+.later{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:9px;margin-top:10px}
+textarea,input[type=text]{font:inherit;font-size:.92rem;color:var(--ink);border:1.5px solid var(--line);
+  border-radius:6px;padding:8px 10px;width:100%;background:#fff}
+textarea{min-height:76px;resize:vertical}
+label.notes{display:block;margin-top:22px;font-weight:600;max-width:900px}
+label.notes textarea{margin-top:6px;font-weight:400}
+#out{min-height:190px;font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.82rem;
+  background:var(--wash);max-width:900px}
+.btn{font:inherit;font-size:.9rem;font-weight:600;border:1.5px solid var(--ink);background:#fff;color:var(--ink);
+  border-radius:6px;padding:6px 13px;cursor:pointer}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.quiet{border-color:var(--line);font-weight:400}
+.btn[aria-pressed=true]{background:var(--ink);color:#fff}
+.btn:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #f0a000;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--ink);
+  padding:10px 24px 12px;box-shadow:0 -6px 18px rgba(28,38,48,.08);z-index:5}
+#bar > div{max-width:1132px;margin:0 auto}
+#bar p{margin:0;max-width:none;font-size:.92rem}
+#bar .row{margin-top:8px}
+#bar input{flex:1 1 260px;width:auto}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:12px}
+@media print{#bar{display:none}body{padding-bottom:0}.scroll{overflow:visible}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>SCHAV: which files, and what they turn into</h1>
+<p class="lede">A sketch to disagree with. First, how the files relate to samples, references and donors.
+Then, how those files combine into output files.</p>
+<p>Everything drawn here is a draft for discussion. None of it is a decision, a file format or a required step.</p>
+
+<div class="how">
+  <p><strong>Using it.</strong> Every box has a short ID. Select a box to see what it connects to, then mark it
+  Keep, Drop or Not sure, and add a note if you like.</p>
+  <p>When you are done, copy the feedback text at the bottom into the chat. Or skip the marking and just say it:
+  &ldquo;drop P4, merge O2 and O3, F3 should connect to P1.&rdquo;</p>
+</div>
+
+<div class="legend" aria-label="Legend">
+  <span><i class="sw" style="--c:var(--ref);--t:var(--ref-t)"></i>reference (parent, expected)</span>
+  <span><i class="sw" style="--c:var(--obs);--t:var(--obs-t)"></i>observed (the sample)</span>
+  <span><i class="sw" style="--c:var(--don);--t:var(--don-t)"></i>donor</span>
+  <span><i class="sw" style="--c:var(--src);--t:var(--src-t)"></i>not tied to one sequence</span>
+  <span><i class="pill"></i>process</span>
+  <span><i class="ln"></i>drawn from the discussion so far</span>
+  <span><i class="ln maybe"></i>my guess, or still open</span>
+</div>
+
+<!-- ============================ PART 1 ============================ -->
+<section id="part1">
+<h2>Part 1. Which file belongs to what</h2>
+<p>Left: where a file comes from. Right: what it is once SCHAV is handed it. Everything in a Plasmidsaurus
+delivery lands on the sample side; references and donors are yours.</p>
+
+<div class="scroll"><div class="flow">
+  <div class="col">
+    <div class="colhead"><h3>Where a file comes from</h3>
+      <p class="small">Outside SCHAV. Any vendor-specific renaming or conversion happens on this side;
+      where that lives is open.</p></div>
+    <p class="subhead">Files you already have</p>
+    <button class="box" data-id="U1"></button>
+    <button class="box" data-id="U2"></button>
+    <p class="subhead">ASAT, when you run it</p>
+    <button class="box" data-id="A1"></button>
+    <p class="subhead">A Plasmidsaurus delivery</p>
+    <button class="box" data-id="V1"></button>
+    <button class="box" data-id="V2"></button>
+    <button class="box" data-id="V3"></button>
+    <button class="box" data-id="V4"></button>
+    <button class="box" data-id="V5"></button>
+    <button class="box" data-id="V6"></button>
+  </div>
+
+  <div class="gap boundary"><span>files are named explicitly here</span></div>
+
+  <div class="group">
+    <div class="colhead"><h3>What SCHAV is handed: one comparison group</h3>
+      <p class="small">Explicit files, each with a role. No vendor names on this side. Working preference:
+      one group per parent or expected sequence. That is not a settled contract.</p></div>
+
+    <div class="card">
+      <h3>Reference, one per group</h3>
+      <div class="slots">
+        <button class="box" data-id="F1"></button>
+        <button class="box" data-id="F2"></button>
+        <button class="box" data-id="F3"></button>
+      </div>
+      <p class="small">Parent and expected are different roles. A group might have one, the other, or both.
+      How that is declared is open.</p>
+    </div>
+
+    <div class="card">
+      <h3>Donors, optional</h3>
+      <div class="slots"><button class="box" data-id="F8"></button></div>
+      <p class="small">Whether a donor set belongs to the whole group or to single samples is open.</p>
+    </div>
+
+    <div class="card sample">
+      <h3>Sample, many per reference</h3>
+      <div class="slots">
+        <button class="box" data-id="F4"></button>
+        <button class="box" data-id="F5"></button>
+        <button class="box" data-id="F6"></button>
+        <button class="box" data-id="F7"></button>
+      </div>
+      <p class="small">Every sample brings its own set of these. For the first scope a sample needs its observed
+      sequence; the rest are optional.</p>
+    </div>
+
+    <div class="card">
+      <h3>Applies to every sequence above</h3>
+      <div class="slots"><button class="box" data-id="F9"></button></div>
+      <p class="small">Stated per contig, for reference and observed sequences alike.</p>
+    </div>
+  </div>
+  <svg class="wires" aria-hidden="true"></svg>
+</div></div>
+
+<label class="notes">Anything else about Part 1
+  <textarea id="note-p1" placeholder="Missing files, wrong groupings, things to merge or rename&hellip;"></textarea></label>
+</section>
+
+<!-- ============================ PART 2 ============================ -->
+<section id="part2">
+<h2>Part 2. How the files combine</h2>
+<p>Same file IDs as Part 1. Each process stands alone and runs only when its inputs are present and it is
+switched on. Each output keeps the coordinates of the sequence it was made on; colour and wording say which.</p>
+
+<div class="scroll"><div class="flow">
+  <div class="col">
+    <div class="colhead"><h3>Files going in</h3></div>
+    <button class="box" data-id="F1"></button>
+    <button class="box" data-id="F4"></button>
+    <button class="box" data-id="F8"></button>
+    <button class="box" data-id="F2"></button>
+    <button class="box" data-id="F5"></button>
+    <button class="box" data-id="F7"></button>
+    <button class="box" data-id="F6"></button>
+    <p class="subhead">Not wired to anything yet</p>
+    <button class="box" data-id="F3"></button>
+    <button class="box" data-id="F9"></button>
+  </div>
+  <div class="gap"></div>
+  <div class="col">
+    <div class="colhead"><h3>Processes</h3></div>
+    <button class="box" data-id="P1"></button>
+    <button class="box" data-id="P2"></button>
+    <button class="box" data-id="P3"></button>
+    <button class="box" data-id="P4"></button>
+    <button class="box" data-id="P5"></button>
+    <button class="box" data-id="P6"></button>
+  </div>
+  <div class="gap"></div>
+  <div class="col">
+    <div class="colhead"><h3>Output files</h3></div>
+    <button class="box" data-id="O1"></button>
+    <button class="box" data-id="O2"></button>
+    <button class="box" data-id="O3"></button>
+    <button class="box" data-id="O4"></button>
+    <button class="box" data-id="O5"></button>
+    <button class="box" data-id="O6"></button>
+    <button class="box" data-id="O7"></button>
+    <button class="box" data-id="O8"></button>
+    <button class="box" data-id="O9"></button>
+  </div>
+  <svg class="wires" aria-hidden="true"></svg>
+</div></div>
+
+<p class="subhead" style="margin-top:30px">Not drawn: later, or undecided. Mark one Keep to pull it into the picture.</p>
+<div class="later">
+  <button class="box" data-id="X1"></button>
+  <button class="box" data-id="X2"></button>
+  <button class="box" data-id="X3"></button>
+  <button class="box" data-id="X4"></button>
+  <button class="box" data-id="X5"></button>
+  <button class="box" data-id="X6"></button>
+</div>
+<p class="small">Left out on purpose for now: IGV reports, pipeline HTML summaries, and how the outputs get
+packaged for a browser.</p>
+
+<label class="notes">Anything else about Part 2
+  <textarea id="note-p2" placeholder="Missing processes or outputs, things that should be one step, defaults&hellip;"></textarea></label>
+</section>
+
+<!-- ============================ FEEDBACK ============================ -->
+<section id="feedback">
+<h2>Your feedback, as text</h2>
+<p>This updates as you mark boxes and write notes. Paste it into the chat, or save it as a file and give the
+agent its path. It is feedback for discussion, not a decision record.</p>
+<textarea id="out" readonly aria-label="Feedback text"></textarea>
+<div class="row">
+  <button class="btn primary" id="copy">Copy feedback text</button>
+  <button class="btn" id="download">Save as a text file</button>
+  <button class="btn quiet" id="clear">Clear my marks and notes</button>
+  <span class="small" id="status" role="status"></span>
+</div>
+</section>
+
+<footer class="small">
+  Draft <span id="draft"></span> by Opus 5.5 (claude-opus-5-5), 2026-10-12, read from the SCHAV discussion records at
+  commit e142384. A discussion aid only: not pipeline code and not a pipeline report. Works offline; nothing leaves this page.
+</footer>
+</main>
+
+<aside id="bar" aria-label="Selected box">
+  <div id="bar-empty"><p class="small">Select any box to see what it connects to and to mark it.</p></div>
+  <div id="bar-item" hidden>
+    <p><strong id="bar-title"></strong> <span id="bar-more"></span></p>
+    <div class="row">
+      <button class="btn" data-mark="keep" aria-pressed="false">Keep</button>
+      <button class="btn" data-mark="drop" aria-pressed="false">Drop</button>
+      <button class="btn" data-mark="unsure" aria-pressed="false">Not sure</button>
+      <input type="text" id="bar-note" placeholder="Note about this box (optional)" aria-label="Note about this box">
+      <button class="btn quiet" id="bar-close">Done</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+"use strict";
+const DRAFT = "opus-2026-10-12-1";
+const STORE = "schav-architecture-" + DRAFT;
+
+/* id: [title, short line, owner (ref|obs|don|both|none), kind (source|file|process|output|later), tag, longer text] */
+const ITEMS = {
+  U1:["Your reference sequences","Parent and/or expected. Not from the vendor.","ref","source","",
+      "The sequences you compare against. They come from your own records, not from a sequencing delivery."],
+  U2:["Your donor sequences","Optional. Not from the vendor.","don","source","",
+      "Sequences you expect to find inserted or carried, such as a cassette."],
+  A1:["ASAT FASTA and GFF","When used, these take the place of V1 and V2.","obs","source","",
+      "You said ASAT outputs replace the Plasmidsaurus FASTA and GFF, with no current need to show both side by side."],
+  V1:["Consensus or assembly FASTA","","obs","source","",
+      "The vendor's sequence for the sample: a consensus for plasmid and amplicon orders, contigs for genome orders."],
+  V2:["GFF annotation","Listed for genome services; plasmid and amplicon list GenBank.","obs","source","",
+      "From the 2026-10-11 vendor research. No real delivery ZIP has been inspected yet."],
+  V3:["FASTQ reads","Plasmid and standard amplicon FASTQ can hold only consensus-matching reads.","obs","source","",
+      "Worth remembering which reads were supplied: reads the vendor filtered out cannot be recovered by re-analysis."],
+  V4:["Per-base TSV","Plasmid and amplicon services.","obs","source","",
+      "Depth, base calls and indel information per position of the vendor's consensus. Which columns to use is open; real tables need inspecting first."],
+  V5:["Topology in a delivery YAML","Genome deliveries, as you reported. Whether the GFF also has it is unchecked.","none","source","",
+      "Circular or linear, per contig. Not verified against a real delivery."],
+  V6:["Everything else in the delivery","BUSCO-type summaries, reports, plots, AB1. Not used for now.","none","source","not used",
+      "You saw no current use for these. The Illumina-polisher per-base table is listed separately as X6."],
+
+  F1:["Parent sequence, FASTA","What you started from.","ref","file","",
+      "Reference role: parent. The first scope compares this with each sample's observed sequence."],
+  F2:["Parent annotation, GFF","","ref","file","optional",
+      "Features on the parent sequence, in parent coordinates."],
+  F3:["Expected sequence, FASTA","What you meant to make. A separate role from parent.","ref","file","open",
+      "You leaned towards having the parent/expected distinction from the start. How a run with expected, with both, or with neither works is not settled, so it is not wired to a process here."],
+  F4:["Observed sequence, FASTA","What was actually sequenced. One per sample.","obs","file","",
+      "The sample's assembly or consensus, whoever produced it (vendor or ASAT)."],
+  F5:["Observed annotation, GFF","","obs","file","optional",
+      "Features on the observed sequence, in observed coordinates."],
+  F6:["Reads, FASTQ","","obs","file","optional",
+      "The sample's reads. Needed only by processes that count or call from reads."],
+  F7:["Supplied per-base table","Its positions belong to the sequence it was computed on.","obs","file","optional",
+      "Numbers someone else computed, such as the vendor per-base TSV. It describes the exact sequence it was made from (the vendor consensus) and cannot be relabelled onto another sequence. If ASAT replaces that sequence, what this table attaches to is an open question."],
+  F8:["Donor sequences, FASTA","","don","file","optional",
+      "When supplied, donors are placed on both parent and observed by default (P2, P3)."],
+  F9:["Topology per contig","Circular or linear. Your own setting always wins.","none","file","",
+      "Delivered metadata can fill it in when trusted; a per-contig override is always allowed. Which processes use it is open."],
+
+  P1:["Compare parent with observed","Whole-sequence alignment. The core of the first scope.","none","process","",
+      "The gcev subset you use today. One alignment gives the synteny view and the differences, described once in each sequence's own coordinates."],
+  P2:["Place donors on parent","On by default when donors are given. Switches off on its own.","none","process","",
+      "Shows where donor sequence already matches the parent."],
+  P3:["Place donors on observed","On by default when donors are given. Switches off on its own.","none","process","",
+      "Shows where donor sequence ended up in the sample."],
+  P4:["Carry annotations through","Only when a GFF is given.","none","process","optional",
+      "No analysis: makes supplied features available as tracks next to the comparison."],
+  P5:["Convert the supplied per-base table","Independent of P6.","none","process","optional",
+      "Turns a supplied table into track data without recomputing it. Can run alone, alongside P6, or not at all."],
+  P6:["Count bases from reads","Independent of P5. Which sequence the reads are counted against is open.","none","process","optional",
+      "SCHAV's own per-base calculation, also for samples that have no supplied table. Drawn against the observed sequence as a guess."],
+
+  O1:["Synteny data","Links parent and observed coordinates.","both","output","track",
+      "The central parent-versus-observed view carried over from gcev."],
+  O2:["Differences, in parent coordinates","","ref","output","track","Where the observed sequence differs, placed on the parent."],
+  O3:["Differences, in observed coordinates","","obs","output","track","The same comparison, placed on the observed sequence."],
+  O4:["Difference table","","both","output","table",
+      "You asked for tables alongside tracks; that this particular table exists is my guess."],
+  O5:["Donor placements, in parent coordinates","","ref","output","track",""],
+  O6:["Donor placements, in observed coordinates","","obs","output","track",""],
+  O7:["Annotation tracks","Each in its own sequence's coordinates.","both","output","track",
+      "Parent features stay on the parent, observed features on the observed sequence."],
+  O8:["Supplied per-base tracks","In the coordinates of the sequence the table was made from.","obs","output","track",
+      "Kept apart from O9 and labelled by source, so both can be shown side by side."],
+  O9:["Calculated per-base tracks","In the coordinates of the sequence the reads were counted against.","obs","output","track",
+      "Kept apart from O8 and labelled by source."],
+
+  X1:["Variant calls from reads, assuming a clonal sample","Clair3 was your example; no caller is chosen.","none","later","",""],
+  X2:["Composition from reads, assuming a mixed sample","Next to X1 so you can judge clonality yourself. No verdicts.","none","later","",""],
+  X3:["Several samples aligned to one reference, as a FASTA track","Stacked pairwise alignments or a true multiple alignment: undecided.","none","later","",""],
+  X4:["Reads aligned to donor sequences","Exists in gcev. Not decided for the first scope.","none","later","",""],
+  X5:["Comparisons that use the expected sequence","Expected versus observed, runs with both roles, observed-only runs.","none","later","",""],
+  X6:["Illumina-polisher per-base table","Not in v1. Its producer and layout are unverified.","none","later","",""]
+};
+
+/* [from, to] or [from, to, "maybe"] */
+const LINKS = [
+  ["U1","F1"],["U1","F2"],["U1","F3"],["U2","F8"],
+  ["A1","F4"],["A1","F5"],["V1","F4"],["V2","F5"],["V3","F6"],["V4","F7"],["V5","F9"],
+  ["F1","P1"],["F4","P1"],["P1","O1"],["P1","O2"],["P1","O3"],["P1","O4","maybe"],
+  ["F8","P2"],["F1","P2"],["P2","O5"],
+  ["F8","P3"],["F4","P3"],["P3","O6"],
+  ["F2","P4"],["F5","P4"],["P4","O7"],
+  ["F7","P5"],["P5","O8"],
+  ["F6","P6"],["F4","P6","maybe"],["P6","O9"]
+];
+
+const MARKS = {keep:"keep", drop:"drop", unsure:"not sure"};
+const COLOR = {ref:"var(--ref)", obs:"var(--obs)", don:"var(--don)", none:"var(--src)", both:"var(--src)"};
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+let state = {marks:{}, notes:{p1:"", p2:""}};
+let canStore = true, selected = null;
+try { const raw = localStorage.getItem(STORE); if (raw) state = Object.assign(state, JSON.parse(raw)); }
+catch (e) { canStore = false; }
+
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); canStore = true; } catch (e) { canStore = false; }
+  $("#out").value = feedbackText();
+  say(canStore ? "Saved in this browser." : "This browser is not saving the page. Copy or save the text before you close it.");
+}
+function say(msg) { $("#status").textContent = msg; }
+
+function fill(box) {
+  const id = box.dataset.id, it = ITEMS[id], m = state.marks[id] || {};
+  box.dataset.own = it[2]; box.dataset.kind = it[3];
+  box.replaceChildren(el("span", "id", id), el("span", "t", it[0]));
+  if (it[4]) box.append(el("span", "tag", it[4]));
+  if (m.mark) box.append(el("span", "mk " + m.mark, MARKS[m.mark]));
+  if (m.note) box.append(el("span", "mk note", "note"));
+  if (it[1]) box.append(el("span", "s", it[1]));
+  box.classList.toggle("dropped", m.mark === "drop");
+  box.setAttribute("aria-pressed", selected === id ? "true" : "false");
+}
+
+function related(id) {
+  /* everything upstream of the box plus everything downstream of it */
+  const walk = (from, a, b, seen) => LINKS.forEach(l => { if (l[a] === from && !seen.has(l[b])) { seen.add(l[b]); walk(l[b], a, b, seen); } });
+  const down = new Set([id]), up = new Set([id]);
+  walk(id, 0, 1, down); walk(id, 1, 0, up);
+  return new Set([...down, ...up]);
+}
+
+function draw() {
+  const lit = selected ? related(selected) : null;
+  $$(".flow").forEach(flow => {
+    const svg = $("svg.wires", flow), r0 = flow.getBoundingClientRect();
+    svg.setAttribute("width", flow.scrollWidth); svg.setAttribute("height", flow.scrollHeight);
+    svg.replaceChildren();
+    LINKS.forEach(([a, b, maybe]) => {
+      const ea = $(`[data-id="${a}"]`, flow), eb = $(`[data-id="${b}"]`, flow);
+      if (!ea || !eb) return;
+      const ra = ea.getBoundingClientRect(), rb = eb.getBoundingClientRect();
+      const x1 = ra.right - r0.left + 2, y1 = ra.top + ra.height / 2 - r0.top;
+      const x2 = rb.left - r0.left - 2, y2 = rb.top + rb.height / 2 - r0.top, mx = (x1 + x2) / 2;
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+      const fileEnd = ITEMS[a][3] === "file" ? a : b;
+      p.style.stroke = COLOR[ITEMS[fileEnd][2]];
+      if (maybe) p.classList.add("maybe");
+      if (lit && lit.has(a) && lit.has(b)) p.classList.add("lit");
+      svg.append(p);
+    });
+  });
+}
+
+function select(id) {
+  selected = selected === id ? null : id;
+  const lit = selected ? related(selected) : new Set();
+  document.body.classList.toggle("selecting", !!selected);
+  $$(".box").forEach(b => {
+    b.classList.toggle("sel", b.dataset.id === selected);
+    b.classList.toggle("lit", lit.has(b.dataset.id));
+    b.setAttribute("aria-pressed", b.dataset.id === selected ? "true" : "false");
+  });
+  $("#bar-empty").hidden = !!selected; $("#bar-item").hidden = !selected;
+  if (selected) {
+    const it = ITEMS[selected], m = state.marks[selected] || {};
+    $("#bar-title").textContent = selected + "  " + it[0] + ".";
+    $("#bar-more").textContent = it[5] || it[1];
+    $("#bar-note").value = m.note || "";
+    $$("#bar [data-mark]").forEach(b => b.setAttribute("aria-pressed", String(m.mark === b.dataset.mark)));
+  }
+  draw();
+}
+
+function setMark(patch) {
+  if (!selected) return;
+  const m = Object.assign({}, state.marks[selected], patch);
+  if (!m.mark) delete m.mark;
+  if (!m.note) delete m.note;
+  if (m.mark || m.note) state.marks[selected] = m; else delete state.marks[selected];
+  $$(`.box[data-id="${selected}"]`).forEach(fill);
+  $$("#bar [data-mark]").forEach(b => b.setAttribute("aria-pressed", String(m.mark === b.dataset.mark)));
+  save(); draw();
+}
+
+function feedbackText() {
+  const line = id => {
+    const m = state.marks[id]; if (!m) return null;
+    return "  " + (m.mark ? MARKS[m.mark].toUpperCase() : "NOTE").padEnd(9) + id + "  " + ITEMS[id][0] + (m.note ? "\n           note: " + m.note : "");
+  };
+  const part = (title, test, note) => {
+    const rows = Object.keys(ITEMS).filter(test).map(line).filter(Boolean);
+    return [title, ...(rows.length ? rows : ["  (no boxes marked)"]), ...(note.trim() ? ["  General: " + note.trim()] : []), ""];
+  };
+  return [
+    "SCHAV architecture sketch (Opus draft " + DRAFT + "): user feedback",
+    "Marks and notes are feedback for discussion, not decisions.",
+    "",
+    ...part("Part 1. Which file belongs to what", id => /^[UAVF]/.test(id), state.notes.p1),
+    ...part("Part 2. How the files combine", id => /^[POX]/.test(id), state.notes.p2)
+  ].join("\n");
+}
+
+function renderAll() {
+  $$(".box").forEach(fill);
+  $("#note-p1").value = state.notes.p1 || ""; $("#note-p2").value = state.notes.p2 || "";
+  $("#out").value = feedbackText();
+  draw();
+}
+
+document.addEventListener("click", e => {
+  const box = e.target.closest(".box"); if (box) return select(box.dataset.id);
+  const mk = e.target.closest("#bar [data-mark]");
+  if (mk) setMark({mark: (state.marks[selected] || {}).mark === mk.dataset.mark ? "" : mk.dataset.mark});
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && selected) select(selected); });
+$("#bar-close").addEventListener("click", () => selected && select(selected));
+$("#bar-note").addEventListener("input", e => setMark({note: e.target.value}));
+$("#note-p1").addEventListener("input", e => { state.notes.p1 = e.target.value; save(); });
+$("#note-p2").addEventListener("input", e => { state.notes.p2 = e.target.value; save(); });
+
+$("#copy").addEventListener("click", async () => {
+  const out = $("#out");
+  try { await navigator.clipboard.writeText(out.value); say("Copied. Paste it into the chat."); }
+  catch (e) {
+    out.focus(); out.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e2) {}
+    say(ok ? "Copied. Paste it into the chat." : "Could not copy automatically. The text is selected: press Ctrl+C or Cmd+C.");
+  }
+});
+$("#download").addEventListener("click", () => {
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([$("#out").value + "\n"], {type:"text/plain"}));
+  a.download = "schav-architecture-feedback.txt"; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  say("Asked the browser to save schav-architecture-feedback.txt. Check your downloads folder.");
+});
+$("#clear").addEventListener("click", () => {
+  if (!confirm("Clear every mark and note on this page? This cannot be undone.")) return;
+  state = {marks:{}, notes:{p1:"", p2:""}};
+  if (selected) select(selected);
+  renderAll(); save(); say("Cleared.");
+});
+
+$("#draft").textContent = DRAFT;
+renderAll();
+window.addEventListener("resize", draw);
+if (window.ResizeObserver) new ResizeObserver(draw).observe($("main"));
+if (!canStore) say("This browser is not saving the page. Copy or save the text before you close it.");
+</script>
+</body>
+</html>

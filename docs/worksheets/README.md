@@ -8,6 +8,13 @@ to the machine where your browser runs. No hosting or public link is required.
 This is a discussion aid, not pipeline implementation or a proposed SCHAV report.
 The maintained decisions remain in the [scope record](../discussions/sequence-analysis-scope.md).
 
+**Later, separate attempt (2026-10-12):** the user set this worksheet aside, then
+asked for an independent simpler try by Opus 5.5 as a model comparison:
+[architecture-opus.html](architecture-opus.html), with its own
+[instructions](architecture-opus.md). It does not use this worksheet's schema,
+JSON exchange or `verify.cjs`, and it does not replace or modify this file. The
+rest of this README describes only the original `architecture.html`.
+
 ## Try it
 
 1. In **Operations**, select one operation you know well, such as donor-to-observed

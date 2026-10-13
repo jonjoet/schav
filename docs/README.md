@@ -3,9 +3,11 @@
 Start with [the project README](../README.md) for SCHAV's purpose and planning status.
 Historical quickalign implementation specifications remain in the quickalign repository.
 
-Continue with the [design discussion handoff](handoffs/2026-10-12-design-continuation.md),
-which now resumes with the user's direct description after setting aside both
-structured aids. It preserves decisions, artifact paths and historical context.
+Start the current discussion with the [2026-10-13 architecture record](discussions/2026-10-13-architecture-record.md),
+covering the user's Opus-sketch and paper-informed feedback, existing code and open
+questions. The [full user message](discussions/2026-10-13-user-architecture-feedback.md)
+preserves every point. The [continuation handoff](handoffs/2026-10-12-design-continuation.md)
+preserves recovery instructions, artifact paths and historical context.
 
 The [handoff context audit](reviews/2026-10-12-handoff-context-audit.md) checks these
 records against the pre-compaction conversation and original research, and records
@@ -20,6 +22,10 @@ The sequence-analysis suite is being reconsidered before further implementation:
 - [Architecture worksheet](worksheets/architecture.html): historical local discussion
   aid, also set aside. [Instructions](worksheets/README.md).
   Worksheet proposals and annotations are not automatically settled requirements.
+- [Simpler architecture sketch](worksheets/architecture-opus.html): a later,
+  independent two-part attempt by Opus 5.5, requested by the user as a model
+  comparison. [Instructions](worksheets/architecture-opus.md). Provisional drawing
+  only; it settles nothing and leaves the earlier aids untouched.
 - [Scope and responsibility record](discussions/sequence-analysis-scope.md): user
   directions, reasoning, repository boundaries, open questions and discussion history.
 - [User architecture notes](discussions/2026-10-12-user-architecture-notes.md): verbatim

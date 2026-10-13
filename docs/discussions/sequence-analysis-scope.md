@@ -1,7 +1,13 @@
 # SCHAV scope and responsibility record
 
-Started from discussion on 2026-10-11; updated through 2026-10-12.
+Started from discussion on 2026-10-11; updated through 2026-10-13.
 Recorded by GPT-6 Astra (`gpt-6-astra`).
+
+**Latest detail:** [2026-10-13 architecture record](2026-10-13-architecture-record.md),
+with [verbatim user feedback](2026-10-13-user-architecture-feedback.md), supersedes
+conflicting earlier continuation notes below. Those notes retain the discussion's
+history, not the current release scope. The new record separates directions,
+tentative input tables, deferrals and unresolved choices, with code/research anchors.
 
 The intended scientific task is to take a reference sequence, align reads and/or
 consensus sequences, and call differences. The discussion is about which existing
@@ -22,20 +28,20 @@ authorize SCHAV implementation or a PR17 merge. Earlier circular implementation 
 | --- | --- |
 | quickalign | Simple read alignment, basic tracks and quick visualization. Retain optional display-BAM skipping; correct Illumina mapping with minimap2 `-x sr -B4`. Exclude mixed analysis and circular-reference support; some origin alignment artifacts are acceptable for this purpose. Variant calling belongs in SCHAV. |
 | Successor purpose | Determine how reads and/or assemblies match a reference or intended sequence. Comparison methods should be flexible. |
-| Initial priority | Recreate the currently used gcev subset: parent versus observed with optional donor sequences. Generic comparison remains useful, but the user subsequently reopened parent/expected roles from the beginning, combined runs and possibly observed-only runs. Exact functionality still needs discussion before implementation. |
+| Initial priority | Recreate gcev reference-versus-observed with optional donors. Expected-versus-observed is included from the start for plasmids/amplicons; three-way analysis is deferred. Exact outputs and observed-only inputs need discussion. |
 | Evidence presentation | Validation and heterogeneity analysis are overlapping uses of general sequence analysis tasks. Prioritize clear evidence, especially JBrowse bundles, over automated verdicts. The backronym does not define requirements. |
-| Population assumptions | Support assumed-clonal analysis, assumed-mixed analysis, or both, to help the user judge whether a sample is actually clonal. |
+| Population assumptions | Run analyses with their own assumptions rather than a global clonal/mixed mode: Clair3 for ONT clonal calling, FreeBayes mixed calling and composition without a population-model assumption. Illumina clonal caller open; first functional version may be ONT-only. |
 | Sequence types | Build around general sequence analysis tasks. Genome/plasmid/amplicon modes were considered earlier; whether such modes belong in the pipeline or a planned higher-level interface remains open. |
 | Execution interface | Remain a Nextflow pipeline with input files explicitly specified. |
-| Multiple samples and input style | Support multiple samples per reference. Prefer YAML pointing to tables for each input type, following quickalign's broad design. Exact schemas are open. |
+| Multiple samples and input style | Multiple samples per ref group, multiple files per sample; working preference for samples assignable to multiple groups. Group comprises parent and/or expected plus optional GFFs and one optional donor set; a different donor file defines a different group. Working refs, sample/ref assignment, input-file and optional contig tables; exact schemas open. |
 | Browser scope | Preserve gcev's central JBrowse synteny view and difference tracks, with additional tracks and tables. Leave IGV reports and general HTML summaries out for now. |
-| Donor defaults | Align donors to both parent and observed by default when available; make the operations independently selectable. Expected-frame defaults and read-to-donor support remain open. |
-| Topology | Always allow per-contig topology overrides. Vendor topology YAML/GFF interpretation remains to be investigated. |
+| Donor defaults | Keep placements on reference and observed; n+1 for n samples and one active reference. Independent/default-on parent/observed options carry over from 2026-10-12. Expected/both-role routing needs confirmation. Skip reads-to-donor for now. |
+| Topology | Reopened 2026-10-13: per-contig handling may be deferred, especially needing discussion for yeast with plasmids. Ref-level topology and optional contig table proposed. Earlier unconditional override requirement is qualified; circular analytical correctness remains unresolved. |
 | External automation | Plasmidsaurus detection/import and Benchling interaction belong in SLS or a new automation repo built on SLS and this pipeline. |
 | Vendor-specific adaptation | Do not build Plasmidsaurus into the core. Assign its deliverables to general evidence categories. Vendor-specific imports should probably live elsewhere, or in changeable example configuration; exact placement is unresolved. |
 | splicemid | Treat its existing approach as an unsuccessful attempt, with potentially useful code and lessons. Revisit later with an approach drawn from mitochondrial genome analysis. Its specific goal of mixed structural plasmid populations does not belong in the gcev successor. |
 | Vendor numerical evidence | Prefer Plasmidsaurus per-base TSVs over extracting numbers from AB1. The user generally trusts their bioinformatics and numbers; undocumented internals alone are not a reason to reject their evidence. |
-| Independent per-base calculations | Retain our own calculation capability for samples without vendor TSVs and for use alongside vendor data. Vendor TSV inclusion and our calculations are independently controlled options; both can be output side by side with their sources identified. |
+| Independent per-base calculations | Default calculated evidence independently of vendor TSV input, with off switches; whether coverage, composition or both are default-on needs clarification after the ambiguous P6 label. Supplied per-sample TSV tracks deferred to a future issue; keep routes independent. Scaffolding limits supplied tables mainly to plasmids/amplicons. |
 
 The user selected a new private repository, `jonjoet/schav`, on 2026-10-12.
 **SCHAV** expands to **Sequence comparison, heterogeneity analysis, and validation**.
@@ -47,7 +53,7 @@ quickalign code to reuse or redesign remains open.
 | Component | Intended responsibility | Boundary or unresolved detail |
 | --- | --- | --- |
 | quickalign | Explicit read/reference assignments, alignment, basic calculated tracks and inspectable browser bundles. | Retain display-BAM skipping and correct Illumina mapping. Mixed-analysis composition is excluded from this branch. Circular-origin artifacts are accepted for quick visualization; no circular correction is planned here. |
-| gcev successor | Reference/expected-sequence comparison using reads, consensus/assemblies, or both; differences and supporting evidence under explicit population assumptions. | File schemas, callers, modes, outputs and the extent of optional vendor-evidence support are not designed yet. |
+| gcev successor | Reference/expected comparison, differences, read evidence and analyses with their own assumptions. | Clair3 ONT and FreeBayes directions selected 2026-10-13; schemas, exact outputs, Illumina clonal calling and release staging remain open. |
 | SLS or an automation repo above SLS and the pipeline | Automated vendor detection/import, result-file discovery and coordination with Benchling. | This discussion did not inspect SLS or decide whether that automation is inside SLS or a new repo. Generating pipeline input declarations is a plausible integration, not a settled interface. |
 | asat | Assembly scaffolding/improvement and annotation transfer. | Remains a separate concern; not a mandatory prerequisite for every future verifier input. |
 | splicemid or a future replacement | Reconsider mixed structural plasmid-population analysis separately. | Reuse specific code only after evaluating its assumptions; do not inherit the current clustering strategy or product goal. |
