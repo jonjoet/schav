@@ -3,7 +3,9 @@
 Start with [the project README](../README.md) for SCHAV's purpose and planning status.
 Historical quickalign implementation specifications remain in the quickalign repository.
 
-Start the current discussion with the [2026-10-13 architecture record](discussions/2026-10-13-architecture-record.md),
+Start with the [planning index](discussions/planning-index.md) for the proposed
+discussion order and current topic. The [2026-10-13 architecture record](discussions/2026-10-13-architecture-record.md)
+is updated after the user's review,
 covering the user's Opus-sketch and paper-informed feedback, existing code and open
 questions. The [full user message](discussions/2026-10-13-user-architecture-feedback.md)
 preserves every point. The [continuation handoff](handoffs/2026-10-12-design-continuation.md)

@@ -2,12 +2,17 @@
 
 Recorded by GPT-6 Astra (`gpt-6-astra`) from [the user's full feedback](2026-10-13-user-architecture-feedback.md), including paper-informed comments. **For user review; discussion only, no pipeline implementation.** Explicit directions supersede conflicting earlier notes; tentative wording stays tentative. The same Opus 5.5 HTML author [reviewed the draft read-only](../reviews/2026-10-13-opus-record-review.md); its clarifications are incorporated. Sections 1–3 are the discussion record; section 4 supplies code/research references.
 
+Updated after the user's follow-up review, also preserved verbatim. Opus's review
+predates that follow-up. See the [proposed discussion order](planning-index.md);
+the group/role schema is reopened, while coverage/composition/call defaults are clarified.
+
 ## 1. Inputs and identity
 
-- **Reference group:** parent FASTA, expected FASTA, or both; optional associated GFFs; one optional donor FASTA/set plus optional donor GFF. Donors belong to the whole group and help define its identity. Different donor files mean different groups even with the same parent; one multifasta may contain multiple donor molecules. A transformation is the useful analogy, including for other applications.
+- **Reference group:** donors belong to the whole group and help define identity. Different donor files mean different groups even with the same parent; one multifasta may contain multiple donor molecules. A transformation is the useful analogy, including for other applications. Initially proposed: parent, expected or both, with optional associated GFFs and one optional donor set/GFF. **Reopened:** donors and/or expected sequences may distinguish groups sharing a parent; exact identity needs discussion.
 - **Cardinality:** multiple samples per group and multiple files per sample. Working preference: allow the same sample to be assigned to several groups.
-- **Expected is first-version scope:** plasmids and amplicons use expected versus observed. User thinks mechanics may initially match parent versus observed, but functional differences remain uncertain. Supporting both roles in input does not require three-way analysis immediately.
-- **Working table design** (column names, identifiers and validation still to discuss):
+- **First-version reference roles reopened:** user wants to avoid supplying both parent and expected unless early support prevents later blockage or substantial rework. They subsequently proposed omitting a distinct expected input and calling parent “reference,” explicitly recognizing the contradiction. Do not settle it silently. Plasmid/amplicon comparison to the intended sequence remains the use case; a separate expected field is no longer settled v1 scope.
+- **Bundle preference:** one JBrowse bundle per reference group, expressed as donor × parent/expected. This is a working preference; exact group identity and observed-only grouping remain open, and “×” does not prescribe automatic Cartesian expansion.
+- **Working four-table design** (original role columns below are under reconsideration; column names, identifiers and validation remain open):
 
 | Table | Proposed contents |
 | --- | --- |
@@ -28,7 +33,8 @@ Recorded by GPT-6 Astra (`gpt-6-astra`) from [the user's full feedback](2026-10-
 | Keep differences as data | gcev already has tables. Desire navigation from a difference table in JBrowse; retain useful files outside JBrowse too. Navigation design is open. |
 | Add multisample assembly track | Observed **assemblies**, not reads, aligned to the reference. Wanted for plasmids/amplicons; consider genomes. Stacked alignments versus true MSA still needs selection. |
 | Read evidence | Reads belong to samples; more than one read file allowed. Align against reference (parent/expected) and optionally back to observed assemblies. Many BAMs expected; user anticipates generally low depth in many-sample runs. Revisit gcev/quickalign display approaches. |
-| Calculation default | Default-on independently of supplied TSVs, with off switches; tentative targets both observed and expected. **Coverage, composition, or both default-on needs confirmation:** the user was unsure what P6 meant. Target/default and first-version rules remain open. |
+| Calculation default | **Coverage, composition and calls default on**, clarified in follow-up, independently of supplied TSVs and with off switches. Applies when relevant inputs/technology are supported; exact targets and first-version staging still need discussion. |
+| Coverage overview and display | Include quickalign's multisample coverage summary/overlay in SCHAV. User favors deferring its sampled display-BAM calculation/generation; this does not defer full analytical BAMs or coverage/composition. |
 | Calls and composition | Run analyses with their **own** assumptions; no global clonal/mixed run distinction needed now, possibly ever. **Start with Clair3 for ONT** under a clonal assumption. **FreeBayes** under a mixed assumption and **composition without a clonality/mixture assumption** are also wanted. |
 | Illumina | Clonal caller undecided. User expects reuse of FreeBayes and composition; PR17 supplies a starting point, not proof of accuracy. First functional release **may** be ONT-only. |
 
@@ -36,14 +42,15 @@ Recorded by GPT-6 Astra (`gpt-6-astra`) from [the user's full feedback](2026-10-
 
 ## 3. Deferrals and questions to retain
 
-**Requested future issues:** (1) snpEff or equivalent effect annotation; (2) supplied per-base TSV → per-sample tracks; (3) three-way comparisons adapted from gcev. These are recorded backlog requests, **not yet filed GitHub issues**.
+**Deferred issues created in private SCHAV:** [effect annotation #1](https://github.com/jonjoet/schav/issues/1), [supplied TSV tracks #2](https://github.com/jonjoet/schav/issues/2), [three-way comparisons #3](https://github.com/jonjoet/schav/issues/3), [cross-read-set call comparison #4](https://github.com/jonjoet/schav/issues/4), [far-future holding list #5](https://github.com/jonjoet/schav/issues/5). These are backlog records, not implementation approval.
 
 - **Skip reads-to-donor alignment for now.** Donor-to-assembly placement remains wanted.
-- **Defer comparisons of calls from different read sets of the same sample.** The phrase “two things” names only this one item before the separate TSV paragraph; do not invent a second call-comparison feature.
-- **Far future:** parent/reference reads. Illumina-polisher TSV deferred, possibly not worth an issue. ASAT remapping of supplied tables is a very distant idea, probably not worth an issue either.
+- **Defer comparisons of calls from different read sets of the same sample.** The user withdrew the unnamed “second thing”; no outstanding question or inferred feature remains.
+- **Far future, together in #5:** parent/reference reads, Illumina-polisher per-base TSV, ASAT remapping of supplied tables after scaffolding. This supersedes the earlier preference not to file them.
+- **General pipeline HTML summaries:** deferred, no issue; the user will raise them again if wanted. IGV remains out of present scope.
 - **Supplied TSV coordinates:** scaffolding disrupts their relationship to the observed assembly. Primarily useful for plasmids/amplicons, which the user says almost never need scaffolding. ASAT FASTA/GFF replacement does not make vendor table coordinates interchangeable. Calculated and supplied evidence remain independent options despite TSV deferral.
-- **Resolve next:** expected-only with reads is straightforward in concept; observed-only with neither parent nor expected needs an input/group model. P6 suggests observed+expected calculation by default, while the general comments allow read-to-observed alignment to follow the first functional version. Preserve both statements pending staging discussion. Parent-frame calculation defaults, grouping versus merging multiple read files, technology/layout metadata, topology precedence and which outputs survive gcev also remain open.
-- **Also confirm:** does “per reference bundles” now mean one bundle per donor-defined reference group? What was the second deferred “thing,” if not the following TSV item?
+- **Questions to unpack in plain language:** which supplied sequence(s) reads are aligned to; how observed-only inputs and bundles work; whether multiple FASTQs are parts of one read set or separately analyzed datasets; where platform/pairing is declared; how topology is assigned when sources disagree; which gcev outputs are retained. Defaults are now settled at the analysis-category level, but target selection and read-to-observed timing are not. The user found the earlier combined “Resolve next” paragraph confusing; discuss these separately.
+- **Circular working direction:** user has strong confidence in minimap2 `-x sr -B4` and half rotation plus quarter ownership for v1, still open to discussion. Retain that confidence alongside the historical test limits in section 4. `sr -B4` concerns Illumina; the existing ONT direction is `map-ont`. General ownership, call/event handling and implementation acceptance still need planning.
 
 Private SCHAV, explicit-file Nextflow, external vendor/import automation, evidence before verdicts, and omission of IGV/general pipeline HTML reports remain unchanged.
 

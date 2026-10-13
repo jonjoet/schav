@@ -2,8 +2,9 @@
 
 Prepared 2026-10-12 by GPT-6 Astra (`gpt-6-astra`).
 
-Updated 2026-10-13 after the user supplied detailed feedback on the simpler Opus
-HTML sketch, informed by their own paper notes. **Start with the concise
+Updated 2026-10-13 after the user reviewed the record and asked how to organize
+discussion across context windows. **Start with the proposed
+[planning index](../discussions/planning-index.md), the
 [architecture record](../discussions/2026-10-13-architecture-record.md) and
 [verbatim feedback](../discussions/2026-10-13-user-architecture-feedback.md).**
 These supersede conflicting older scope summaries below. No pipeline implementation
@@ -12,14 +13,23 @@ is authorized; do not create another aid unless requested.
 The same Opus 5.5 HTML author completed the requested read-only review through
 Paseo agent `f2b6325d-0f14-4c76-8b69-bc3a4e83d80c`. Its
 [findings and dispositions](../reviews/2026-10-13-opus-record-review.md) are saved;
-clarifications are incorporated. Next: the user reviews the record. Preserve the
-HTML drafts unchanged; no further agent work is pending.
+clarifications were incorporated. The user then supplied a follow-up, recorded
+verbatim, which reopens reference roles and settles analysis defaults. This later
+update was not reviewed by Opus. Preserve HTML drafts; no agent work is pending.
 
-Key changes: donors define the reference group; user favors samples mapping to multiple groups;
-expected comparisons are first-version scope; Clair3 ONT, FreeBayes and independent
-composition are wanted without a global population mode. Reads-to-donor are skipped.
-TSV conversion, effect annotation and three-way comparison are future issue requests.
-Per-contig topology and read-to-observed timing remain discussion points.
+Next proposed discussion: group identity, four input tables and observed-only.
+The user wants to avoid both parent and expected in v1 and is considering one
+generic reference instead. Do not treat a distinct expected input as settled scope.
+Coverage, composition and calls default on; include quickalign's multisample coverage
+overview. Sampled display-BAM generation may be deferred. Bundle preference is one
+per reference group, whose donor/parent/expected identity is still being discussed.
+The user strongly favors half rotation/quarter ownership for v1; retain research
+limits without reopening a broad mapper search. General pipeline HTML is deferred
+without an issue; forget the withdrawn unnamed second deferral.
+
+Private GitHub issues #1–#5 now hold effect annotation, supplied TSV tracks,
+three-way comparisons, call comparisons and one far-future list; exact links are
+in the planning index. No code was pushed and no pipeline work was performed.
 
 ## Task
 

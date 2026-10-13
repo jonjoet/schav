@@ -63,3 +63,25 @@ two things i think should be deferred here are comparisons between calls for a s
 
 finally, and probably also deferred at this point, is the tsv stuff - these are per sample tracks.
 ```
+
+## Follow-up after reviewing the record — 2026-10-13
+
+```text
+great, thanks. I'll write notes here as i read through then submit them
+
+- supplying both expected and parent scares me for the first version. we have it in gcev, but we're doing something more complicated here, so it could be a big time sink and we just don't need it yet. the only reason to incorporate it in any form in the first version is if not doing so will block us or overcomplicate things later
+- what do you think of my four input tables? correct? baroque? if bad, what alternatives would you suggest?
+- thanks for the clarification on p6. i'm still a little confused, but i do want coverage and composition and calls by default. note that we should use the multi-sample coverage summary plot from quickalign here in schav, too.
+- the deferred call comparisons deserve an issue like snpeff etc
+- actually, make one issue which briefly lists the far-future ideas, even though i said they shouldn't get an issue
+- i'll want your thoughts on how we might do observed only
+- i'm a little confused about some stuff in the "resolve next" subsection in section 3, we'll have to cover that
+- as for the also confirm, sorry about the second deferred thing, i wrote it down elsewhere for myself. my bad just forget it. and "per reference bundles" probably means that there should be one jbrowse bundle per reference, as defined by donor * parent/expected
+- we may want html in the future. it's deferred with no issue, i'll bring it up someday if i think we need it.
+- ohh, donor and expected could each be combined with parent to define a group - you can get multiple expected from one parent by using different donors. maybe we should omit expected for now and just call "parent" "reference". i know this contradicts earlier sentences in this same prompt. obviously we need to discuss
+-  about display - i think you caught the display lessons i was looking for. i think we can defer re-implementing quickalign's display track calculation and generation. object if you think this is a mistake
+- i may have more confidence in our research results than you - i think minimap -x sr -B4 and the half rotation plus quarter ownership are almost certainly the way to go, at least for v1. but we can discuss
+
+
+ok, very nice summary. my comments point to things left to discuss as we build out, i guess, an overall plan for building this complex pipeline. this will need multiple layers of planning before implementation, i think, hopefully you and opus know what to do. i'm a little worried about context windows. how do you propose dividing up and organizing our discussions?
+```
