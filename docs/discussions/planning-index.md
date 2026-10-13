@@ -25,6 +25,10 @@ Question pending: does one `reference_fasta` input cover v1 parent and intended
 sequence use cases? Parent versus expected may remain descriptive metadata without
 changing the comparison operation. Observed-only is the next edge case to address.
 
+**Current checkpoint:** user is compacting before answering this opening proposal.
+They may paste the previous explanation back; no technical acceptance is implied.
+Resume with their response, not another planning overview.
+
 ## Proposed discussion order
 
 | Round | Questions to resolve | Small durable result |

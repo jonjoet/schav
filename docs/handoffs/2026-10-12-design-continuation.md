@@ -3,12 +3,31 @@
 Prepared 2026-10-12 by GPT-6 Astra (`gpt-6-astra`).
 
 Updated 2026-10-13 after the user reviewed the record and asked how to organize
-discussion across context windows. **Start with the proposed
+discussion across context windows. **Start with the
 [planning index](../discussions/planning-index.md), the
 [architecture record](../discussions/2026-10-13-architecture-record.md) and
 [verbatim feedback](../discussions/2026-10-13-user-architecture-feedback.md).**
 These supersede conflicting older scope summaries below. No pipeline implementation
 is authorized; do not create another aid unless requested.
+
+**Compaction checkpoint — 2026-10-13:** the user accepted the discussion organization
+and asked to begin. The assistant introduced the single-reference group proposal;
+the user has not answered it yet and is compacting because context is low. They
+saved the last explanatory paragraphs and may paste them back. Resume at this
+question, without repeating the planning overview or treating the proposal as agreed:
+
+> Would this single-reference model cover your v1 cases, with either a parent or an intended sequence supplied in the same `reference_fasta` column?
+
+Proposal examples: yeast parent + donor A; same parent + donor B; intended plasmid
+sequence + no donor. Each named group has optional reference/donor GFFs. Group identity
+is distinct from sequence identity; parent/expected could be descriptive metadata
+without different v1 operations. Observed-only is the next case to discuss, not a
+settled input model. The accepted discussion order and restart protocol are in the
+planning index. Existing Paseo skills suffice; no new skill was installed.
+
+Checkpoint starts from clean `38827f01edc45e4b1ff0dd2904320442a76049f4` on
+`docs/design-handoff-2026-10-12`; this note adds a local documentation commit.
+No push. No active review or implementation worker; no pipeline work authorized.
 
 The same Opus 5.5 HTML author completed the requested read-only review through
 Paseo agent `f2b6325d-0f14-4c76-8b69-bc3a4e83d80c`. Its
