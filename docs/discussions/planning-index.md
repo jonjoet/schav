@@ -1,12 +1,13 @@
 # SCHAV planning index
 
-Proposed by GPT-6 Astra (`gpt-6-astra`), 2026-10-13, in response to the user's
-request to organize discussion across context windows. **Discussion structure and
-recommendations, not an approved implementation plan.** No pipeline work is authorized.
+Prepared by GPT-6 Astra (`gpt-6-astra`), 2026-10-13. The user accepted starting this
+discussion sequence ("Excellent! ... let's start on your plan!") and asked the
+assistant to manage cross-session coordination. **The technical recommendations
+remain proposals, not an approved implementation plan.** No pipeline work is authorized.
 
 ## Resume
 
-Next proposed topic: **reference groups, the four tables and observed-only inputs**.
+Active topic: **reference groups, the four tables and observed-only inputs**.
 The user is reconsidering separate parent/expected fields and wants to avoid both
 in v1 unless omission would cause substantial later rework. Start there; do not
 reopen already clarified coverage/composition/call defaults.
@@ -15,6 +16,14 @@ Read this index, the [current architecture record](2026-10-13-architecture-recor
 and only the sources relevant to the topic. The [verbatim feedback](2026-10-13-user-architecture-feedback.md)
 includes the latest follow-up. The [handoff](../handoffs/2026-10-12-design-continuation.md)
 retains older provenance. Earlier aid layouts are not requirements.
+
+Opening proposal, not yet accepted: one generic reference FASTA and optional donor
+FASTA per named group, with their optional GFFs. Example groups: yeast parent +
+donor A; the same parent + donor B; intended plasmid sequence + no donor. The
+group ID identifies the analysis grouping; it is not the FASTA's identity.
+Question pending: does one `reference_fasta` input cover v1 parent and intended
+sequence use cases? Parent versus expected may remain descriptive metadata without
+changing the comparison operation. Observed-only is the next edge case to address.
 
 ## Proposed discussion order
 
@@ -44,6 +53,14 @@ additional required modes.
   several competing summaries. Historical scope sections remain history.
 - Before compaction, update the current topic, the next question and exact file
   paths. Resume from those files rather than relying on either agent's memory.
+- Prefer deliberate compaction/new sessions after a topic is recorded, after a
+  large research/review detour has been distilled, or before implementation of a
+  new milestone. Avoid resetting during an unresolved exchange until both sides
+  and the pending question are saved. No fixed turn count is proposed. The parent
+  will suggest checkpoints; the user controls clearing or starting a new session.
+  A fresh session needs the same checkout plus: `Read docs/discussions/planning-index.md
+  and resume the active discussion.` No additional downloaded skill is needed
+  for this project workflow; existing Paseo coordination and these records suffice.
 - Proposed Opus role: read-only review at consequential topic boundaries, checking
   fidelity, missing cases and later-extension costs. Give it the specific question,
   latest user text and relevant sources. No need for two agents to debate every
