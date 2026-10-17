@@ -2,15 +2,254 @@
 
 Prepared 2026-10-12 by GPT-6 Astra (`gpt-6-astra`).
 
-Updated 2026-10-13 after the user reviewed the record and asked how to organize
-discussion across context windows. **Start with the
+## Latest checkpoint 2026-10-17
+
+**Fresh-session intent:** the user will start a new session, let it get acclimated,
+then ask it to send the current plan for review. This handoff preparation does
+not authorize dispatching reviewers now or on startup. First read, summarize
+the state briefly and wait for the user's review instruction. Do not restart
+the earlier question-by-question requirements discussion automatically.
+
+**Paused at the user's request after writing the overall plan.** Read
+`docs/plans/2026-10-17-milestone-overview.md`, then the planning index and architecture
+record as needed. All three stages are covered: assembly/donor evidence, read
+coverage/composition, then callers. The broad order is agreed; completion checks
+are proposed and remaining decisions are explicit. Overall review precedes any
+implementation-task derivation. No review is pending. Await instructions; older
+resume prompts below are historical and must not restart work automatically.
+
+Since the previous checkpoint, composition denominators, coverage including MAPQ0,
+native overlap behavior, anomalous-pair inclusion, uncapped composition and BAQ
+off are settled. All 16 input combinations are settled, including reference plus
+donors without samples and rejection of observed assemblies alone. Any invalid
+sample/group/file relationship or disallowed combination stops the run. The
+architecture record contains the decisions and the overview consolidates them.
+Assembly rotation remains deferred in #8; VCF circular-adjacency design remains
+parked until before implementing origin-crossing call output.
+
+Preparation started at `cd2c8bf92d5132c1f175345b22bd02a9e835a56d`, branch
+`docs/design-handoff-2026-10-12`. The user subsequently requested a local commit
+before leaving. This handoff and the following files are included in the checkpoint
+commit titled `docs: save milestone plan and fresh-session handoff`; obtain its SHA
+with `git log -1 --format=%H` when orienting. No push or pipeline changes.
+Changes included in that commit:
+
+- New: `docs/plans/2026-10-17-milestone-overview.md`.
+- Modified: `docs/README.md`.
+- Modified: `docs/discussions/planning-index.md`.
+- Modified: `docs/discussions/2026-10-13-architecture-record.md`.
+- Modified: `docs/discussions/2026-10-13-user-architecture-feedback.md`.
+- Previously modified and preserved: `docs/discussions/sequence-analysis-scope.md`.
+- Modified: `docs/handoffs/2026-10-12-design-continuation.md` (this file).
+- Previously modified and preserved: `docs/research/2026-10-10-circular-reference-findings.md`.
+
+### Fresh session reading order
+
+1. `docs/discussions/planning-index.md`: latest Resume block and the agreed
+   delivery/review sequence. Older checkpoints are historical.
+2. `docs/plans/2026-10-17-milestone-overview.md`: the current plan to review.
+3. `docs/discussions/2026-10-13-architecture-record.md`: accepted decisions,
+   reasons, the 16-case matrix and unresolved questions. This is a chronological
+   record; explicit later acceptance/correction supersedes earlier proposals.
+4. `docs/discussions/2026-10-13-user-architecture-feedback.md`: inspect relevant
+   verbatim exchanges when checking intent; newest entries appear first.
+5. `docs/research/2026-10-10-circular-reference-findings.md` and
+   `docs/discussions/sequence-analysis-scope.md`: targeted background as needed.
+   The older scope prose does not override later recorded decisions.
+
+The overview is a consolidation, not a new source of unapproved requirements.
+Its proposed completion checks and open decisions must remain visibly provisional.
+The overall plan must be reviewed before deriving tasks for any of the three
+milestones. Pipeline implementation remains outside the authorized work.
+
+### Review packet and source state
+
+Give future reviewers the exact first four paths above, with the overview as the
+primary artifact and the others as fidelity references. Include the circular
+research note for coordinate/counting questions. Review should assess omissions,
+contradictions, promoted proposals, useful stage boundaries, dependencies and
+completion criteria; return findings read-only rather than editing or implementing.
+Reviewer/model selection and review dispatch await the user's next instruction.
+
+Overview SHA256 at handoff:
+`85a469b4514a45bfa51f79ca1b08d6d582d3f6ad343195a509afe5820b27667c`.
+The review target is the plan in the local checkpoint commit containing this
+handoff. The overview and discussion decisions were uncommitted during preparation;
+the user's later commit request supersedes those historical dirty-state warnings.
+Use this branch/local checkout: the checkpoint has not been pushed, so a remote
+clone will not include it. Check for any subsequent edits before reviewing and
+preserve them. `git diff --check` passes before committing.
+
+Source availability checked read-only on 2026-10-17:
+
+- `/home/qbk/qbk-code/cc_gcev`: clean, HEAD
+  `002b0aa33199058f212de172afe1ae3855ae1049`.
+- `/home/qbk/qbk-code/quickalign`: clean, HEAD
+  `7e66592af3f8e4d2b56799f0a3e3e93622888437`; preserved PR17 commit
+  `426a4fd8e8a72556868fd9bb67f3999ab9c55cdb` exists. Inspect with `git show`,
+  not by changing its branch or checkout.
+- Historical tmp artifacts were not revalidated. On the migrated host they may
+  be missing; use tracked summaries and ask the user if raw evidence is needed.
+  Old artifact paths and `.polly` notes do not establish current test evidence
+  or live coordination.
+
+Paseo is the coordination system. At this handoff only the outgoing parent was
+running in SCHAV; all other listed agents were idle. No worker or review is pending.
+The outgoing session releases writing after this preparation. Recheck live status
+before edits in the new session and keep one writer in the checkout. Review
+assignments are read-only. Keep SCHAV private and do not upload private inputs.
+Preserve the explicit-file/Nextflow and external-automation boundaries. Do not
+investigate parked VCF adjacency or implement deferred assembly rotation during
+orientation. Follow the user's current host instructions; use their home for
+inspection and `~/qbk-code/tmp` with provenance if later work needs artifacts.
+
+Existing reviewer identities are background, not pending assignments:
+Opus 5.5 high `f2b6325d-0f14-4c76-8b69-bc3a4e83d80c` reviewed record fidelity,
+circular/quality evidence and coverage MAPQ0; Astra high
+`00972232-5642-483b-8d25-c65ea971ba8f` reviewed Clair3 defaults. They have not
+reviewed this milestone overview. A new session must use current Paseo discovery;
+these IDs may not be accessible from a new agent tree. Their substantive findings
+are preserved in the architecture record, so orientation does not depend on reuse.
+
+Suggested startup prompt:
+
+> Work in /home/qbk/qbk-code/schav on docs/design-handoff-2026-10-12, preserving any existing edits. Read the latest checkpoint in docs/handoffs/2026-10-12-design-continuation.md, docs/discussions/planning-index.md, docs/plans/2026-10-17-milestone-overview.md and docs/discussions/2026-10-13-architecture-record.md. Get acclimated, verify the local checkpoint and working-tree state, and briefly summarize the agreed plan and open decisions. This is private discussion/documentation work. Do not derive implementation tasks, implement, dispatch reviewers or investigate parked VCF circular-adjacency design yet. Wait for my next instruction; I intend to send the overall plan for review after orientation.
+
+## Historical checkpoint context
+
+Updated 2026-10-16 for compaction after assembly-origin deferral and quality-policy
+decisions. **Start with the
 [planning index](../discussions/planning-index.md), the
 [architecture record](../discussions/2026-10-13-architecture-record.md) and
 [verbatim feedback](../discussions/2026-10-13-user-architecture-feedback.md).**
 These supersede conflicting older scope summaries below. No pipeline implementation
 is authorized; do not create another aid unless requested.
 
-**Compaction checkpoint — 2026-10-13:** the user accepted the discussion organization
+## Current compaction checkpoint — 2026-10-16
+
+**Next topic: composition denominators and remaining counting details.** Quality
+settings and the no-BAM-modification boundary are settled below. Discuss how A/C/G/T,
+N, deletions/skips and zero usable depth affect composition, grounded in PR17;
+then finish coverage-quality and mate-overlap details as needed. Avoid expanding
+scope into new indel displays (already rejected). After the remaining input
+validation choices, move toward delivery milestones. Do not begin implementation
+or new experiments, or reopen assembly rotation/quality thresholds by default.
+
+Resume prompt:
+
+> Read docs/discussions/planning-index.md and the current architecture record. Resume with composition denominators and remaining counting details. Quality policy is settled: unchanged BAMs, FreeBayes native MAPQ1/BQ0, Clair3 ONT native MAPQ5/no BQ exclusion, composition MAPQ1/BQ1. Assembly query rotation is deferred in #8; VCF circular-adjacency design remains parked.
+
+Newly settled since the earlier checkpoint:
+
+- **No BAM filtering or modification** to enforce analysis policy. Each downstream
+  application uses its own settings. Coverage/composition exclude flags 1796 and
+  retain supplementary pieces at calculation time; callers have native rules.
+  This supersedes the earlier common caller-input filter/filtered-BAM wording.
+- **Corrected quality decision:** FreeBayes native MAPQ1/BQ0; composition MAPQ1/BQ1;
+  Clair3 ONT only, native MAPQ5 and no BQ exclusion (“BQ0” shorthand, not a global
+  runner option). FreeBayes BQ1 was briefly accepted then explicitly withdrawn.
+  Earlier 20/20 and 5/0 proposals are superseded. BQ1 preserves mpileup's overlap
+  suppression for eligible proper pairs; it does not guarantee suppression of
+  anomalous pairs or identical FreeBayes counts. Pooled-continuous FreeBayes remains
+  selected; “defaults” here means quality handling, not resetting all options.
+- **Assembly query rotation skipped for now**, private
+  [issue #8](https://github.com/jonjoet/schav/issues/8). Use supplied origins,
+  accepting split alignments and possible origin-related structural records.
+  No dnaapler integration or user pre-rotation requirement. Special donor-origin
+  handling is unnecessary for the user's expected dnaA-standardized targets.
+- Require explicit `linear`/`circular` per reference and observed FASTA, no default
+  or inheritance. `reference_topology` in groups, `topology` on observed assembly
+  rows; tables authoritative. Automatic metadata extraction and mixed-topology
+  input/overrides deferred; internal per-contig metadata/full-target mapping retained.
+- Half rotation/quarter ownership remains the direction. Inconsistent cross-frame
+  placements can credit one query base at different loci; accept this for now.
+  Private [issue #7](https://github.com/jonjoet/schav/issues/7) defers analysis with
+  test and real data; not a v1 prerequisite.
+- Call ownership uses caller-reported VCF `POS`, including padding, translated to
+  original coordinates. Keep the whole call from its owning frame. Build the
+  sensible initial approach, then test/refine when implementation is authorized.
+  Different representations can still cause losses/duplicates; no guarantee claimed.
+- Bundle includes original-frame read alignments by default. Optional rotated-frame
+  inclusion also supplies its rotated reference. This is packaging, not an analysis
+  switch. Only summaries open initially, even with one sample; read BAMs,
+  composition and caller tracks start closed.
+- **Do not investigate VCF circular adjacencies now.** Resolve representation before
+  implementing origin-crossing call output. This parks design work, not the
+  capability beyond v1, and does not block unrelated work.
+- GATK uses shifted human chrM for the control region and original alignments
+  elsewhere; equal-quarter partition is our research approach, not GATK's exact
+  rule. Its ordinary liftover/merge does not demonstrate origin-spanning conversion.
+
+Opus 5.5/high agent `f2b6325d-0f14-4c76-8b69-bc3a4e83d80c` completed two read-only
+reviews on 2026-10-16: existing ownership-boundary evidence, then the proposed
+reported-POS rule. Reasoning is in the architecture record; exact evidence anchors
+are in the tracked circular research note. Existing tests include substitution
+pairs spanning switches, but no caller or spanning-indel test. Raw historical
+artifacts were present when reviewed; their old `a2863b5` provenance is not
+verification of current SCHAV. No reviewer or implementation worker is active.
+
+Further completed read-only reviews, recorded with exact source anchors in the
+architecture record:
+- Same Opus agent: NucDiff/nucmer origin handling and quality-test evidence.
+  NucDiff has some circular-start recognition but exact pure-rotation classification
+  remains untested. Existing MQ/BQ tests verify mechanics, not optimal cutoffs;
+  scientific fixtures mostly use error-free Q40 reads. One 20/20 vs 0/0 comparison
+  confounds MAPQ and mate-overlap effects. No real-data threshold validation found.
+- Astra `64c31a8f-3c4a-48c8-b17d-fcba0f233adb`: MAFFT and circular alternatives;
+  no rotation strategy selected, now deferred under #8.
+- Astra `00972232-5642-483b-8d25-c65ea971ba8f`: Clair3 defaults, v2.0.3 source
+  `81b680f43fd4c9f7ff158f90250d58df052ef53b` and corresponding inspected main.
+  Native ONT C paths have no BQ20 filter; full alignment uses BQ as a feature.
+  Clair3 excludes supplementary alignments internally despite their preservation
+  upstream. No runtime validation or SCHAV version pin selected by this review.
+All reviews are complete; no pending delegation. Check live Paseo state before reuse.
+
+Checkout: `/home/qbk/qbk-code/schav`, branch `docs/design-handoff-2026-10-12`, HEAD
+`cd2c8bf92d5132c1f175345b22bd02a9e835a56d`. Planning updates remain **uncommitted**
+in these exact six files; preserve them:
+
+- `docs/discussions/planning-index.md`
+- `docs/discussions/2026-10-13-architecture-record.md`
+- `docs/discussions/2026-10-13-user-architecture-feedback.md`
+- `docs/discussions/sequence-analysis-scope.md`
+- `docs/handoffs/2026-10-12-design-continuation.md`
+- `docs/research/2026-10-10-circular-reference-findings.md`
+
+No pipeline code, runtime tests, installations, commit or push in this checkpoint.
+SCHAV remains private; explicit-file Nextflow and separation from external
+automation remain fixed. Read-only source checks and issues #7/#8 creation were done.
+Delivery milestones and detailed schemas/validation remain to plan. Historical
+checkpoints below are not instructions to restart old questions.
+
+## Historical restart point — 2026-10-13/14 (superseded)
+
+The user accepted the
+single generic reference per group, with optional reference GFF and donor FASTA/GFF.
+They see no need to specify parent versus expected in v1 because SCHAV does not
+judge differences as wanted/unwanted. One expected FASTA/GFF per group can be a
+later table extension; dual-role operations remain deferred. The current record
+distinguishes that extension assessment from agreed v1 scope. The user also confirmed
+observed-only (each sample's reads against its own assembly) and wants the option
+to collect these samples in one bundle. They tentatively accepted a named group
+without an external reference, with sample assignments determining bundle membership;
+this is the working table model. Read inputs now have one FASTQ or one Illumina
+R1/R2 pair; users precombine other FASTQ parts. ONT/Illumina stay separate, with no
+extra read-set layer. On 2026-10-14 the user accepted the Sample/Type/Technology/
+File/Mate file layout and at most one observed assembly with optional matching GFF
+per sample as a standing rule beyond v1. Multiple contigs remain allowed. The user
+accepted deferring mixed-topology FASTAs/override table while retaining per-contig
+topology/coordinate metadata internally. The user also accepted default read analyses to
+both the group reference and the sample's own observed assembly when supplied,
+with independent switches and separate evidence per target. The user wants gcev's
+review regions ported as-is in the initial assembly-comparison work, with
+improvements later: they find the existing behavior extremely useful. Continue
+the remaining output inventory; do not re-ask whether to keep review regions.
+Detailed circular/counting/caller rules remain open. Consult the planning index and current record for qualifications and
+remaining questions. No worker is active.
+This documentation update starts from `cd2c8bf92d5132c1f175345b22bd02a9e835a56d`;
+no pipeline work or push.
+
+**Historical compaction checkpoint — 2026-10-13 (answered above):** the user accepted the discussion organization
 and asked to begin. The assistant introduced the single-reference group proposal;
 the user has not answered it yet and is compacting because context is low. They
 saved the last explanatory paragraphs and may paste them back. Resume at this
@@ -36,7 +275,7 @@ clarifications were incorporated. The user then supplied a follow-up, recorded
 verbatim, which reopens reference roles and settles analysis defaults. This later
 update was not reviewed by Opus. Preserve HTML drafts; no agent work is pending.
 
-Next proposed discussion: group identity, four input tables and observed-only.
+Historical pre-answer discussion position (superseded above): group identity, four input tables and observed-only.
 The user wants to avoid both parent and expected in v1 and is considering one
 generic reference instead. Do not treat a distinct expected input as settled scope.
 Coverage, composition and calls default on; include quickalign's multisample coverage

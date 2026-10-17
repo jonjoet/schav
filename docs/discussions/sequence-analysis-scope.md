@@ -1,6 +1,6 @@
 # SCHAV scope and responsibility record
 
-Started from discussion on 2026-10-11; updated through 2026-10-13.
+Started from discussion on 2026-10-11; current restart pointer updated 2026-10-17.
 Recorded by GPT-6 Astra (`gpt-6-astra`).
 
 **Latest detail:** [2026-10-13 architecture record](2026-10-13-architecture-record.md),
@@ -8,8 +8,11 @@ with [verbatim user feedback](2026-10-13-user-architecture-feedback.md), superse
 conflicting earlier continuation notes below. Those notes retain the discussion's
 history, not the current release scope. The new record separates directions,
 tentative input tables, deferrals and unresolved choices, with code/research anchors.
-The follow-up review is now incorporated; the [planning index](planning-index.md)
-proposes focused discussions before implementation, starting with groups and inputs.
+The [planning index](planning-index.md) gives the current restart point: orientation
+to the [three-milestone overview](../plans/2026-10-17-milestone-overview.md), then wait
+for the user's review instruction. VCF circular-adjacency design is parked until
+before implementation of origin-crossing call output. Earlier reviews are recorded
+in the architecture/research records; no review of the overview is pending.
 
 The intended scientific task is to take a reference sequence, align reads and/or
 consensus sequences, and call differences. The discussion is about which existing
@@ -30,15 +33,15 @@ authorize SCHAV implementation or a PR17 merge. Earlier circular implementation 
 | --- | --- |
 | quickalign | Simple read alignment, basic tracks and quick visualization. Retain optional display-BAM skipping; correct Illumina mapping with minimap2 `-x sr -B4`. Exclude mixed analysis and circular-reference support; some origin alignment artifacts are acceptable for this purpose. Variant calling belongs in SCHAV. |
 | Successor purpose | Determine how reads and/or assemblies match a reference or intended sequence. Comparison methods should be flexible. |
-| Initial priority | Recreate gcev reference-versus-observed with optional donors. User now wants to avoid both parent and expected in v1 and is considering a generic reference input; naming/group identity reopened. Comparing plasmids/amplicons to their intended sequence remains a use case. Three-way deferred. |
+| Initial priority | Recreate gcev reference-versus-observed with optional donors. User accepted one generic reference per named group, without parent/expected labels in v1. Comparing plasmids/amplicons to their intended sequence uses the same input. An additional expected sequence per group is a later extension; three-way deferred. |
 | Evidence presentation | Validation and heterogeneity analysis are overlapping uses of general sequence analysis tasks. Prioritize clear evidence, especially JBrowse bundles, over automated verdicts. The backronym does not define requirements. |
 | Population assumptions | Run analyses with their own assumptions rather than a global clonal/mixed mode: Clair3 for ONT clonal calling, FreeBayes mixed calling and composition without a population-model assumption. Illumina clonal caller open; first functional version may be ONT-only. |
 | Sequence types | Build around general sequence analysis tasks. Genome/plasmid/amplicon modes were considered earlier; whether such modes belong in the pipeline or a planned higher-level interface remains open. |
 | Execution interface | Remain a Nextflow pipeline with input files explicitly specified. |
-| Multiple samples and input style | Multiple samples per ref group, multiple files per sample; working preference for samples assignable to multiple groups. Donors define groups; relationship of parent, expected and donor combinations reopened. Four proposed tables still under review: refs, sample/ref assignments, input files and optional contig topology. |
-| Browser scope | Preserve synteny/difference tracks and include quickalign's multisample coverage overview. Working preference: one bundle per reference group. Sampled display-BAM generation may be deferred. IGV out; general HTML deferred with no issue. |
-| Donor defaults | Keep placements on reference and observed; n+1 for n samples and one active reference. Independent/default-on parent/observed options carry over from 2026-10-12. Expected/both-role routing needs confirmation. Skip reads-to-donor for now. |
-| Topology | Per-contig handling may be deferred, especially needing discussion for yeast with plasmids. Ref-level topology and optional contig table proposed. User strongly favors half rotation plus quarter ownership for v1 circular analysis; general counting/caller coordinate mechanics still need planning. |
+| Multiple samples and input style | Multiple samples per group, multiple files per sample; working preference for samples assignable to multiple groups. Named group has one optional generic reference and optional donor FASTA/GFF; group and sequence identities distinct. Observed-only groups may share a bundle but never a genomic overlay across samples. Working tables: groups, sample/group assignments, input files; per-contig override table deferred. One observed assembly per sample; each read input is one FASTQ or Illumina R1/R2 pair. Exact schemas still need specification. |
+| Browser scope | Preserve synteny/differences and gcev review regions as-is, add combined assembly BAM and multisample synteny if supported, include quickalign's multisample coverage overview. Bundle per group; only summaries open initially even with one sample. Original-frame read alignments included by default; rotated alignments plus rotated reference optional. Sampled display BAM generation deferred. IGV out; general HTML deferred with no issue. |
+| Donor defaults | Keep placements on reference and observed; n+1 for n samples and one active reference. Independent/default-on reference/observed options carry over from 2026-10-12. Separate expected/both-role execution deferred. Skip reads-to-donor for now. |
+| Topology | Explicit linear/circular per reference and observed FASTA, authoritative table declarations with no default/inheritance. Mixed-topology inputs/overrides deferred; internal per-contig metadata and full-target mapping retained. Half rotation/quarter ownership direction; calls follow reported POS, including padding, mapped to original coordinates. Cross-frame placement inconsistency accepted for now, analysis deferred in #7. VCF circular-adjacency design must precede implementing origin-crossing call output, but is parked now. |
 | External automation | Plasmidsaurus detection/import and Benchling interaction belong in SLS or a new automation repo built on SLS and this pipeline. |
 | Vendor-specific adaptation | Do not build Plasmidsaurus into the core. Assign its deliverables to general evidence categories. Vendor-specific imports should probably live elsewhere, or in changeable example configuration; exact placement is unresolved. |
 | splicemid | Treat its existing approach as an unsuccessful attempt, with potentially useful code and lessons. Revisit later with an approach drawn from mitochondrial genome analysis. Its specific goal of mixed structural plasmid populations does not belong in the gcev successor. |

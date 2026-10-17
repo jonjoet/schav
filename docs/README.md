@@ -11,6 +11,11 @@ questions. The [full user message](discussions/2026-10-13-user-architecture-feed
 preserves every point. The [continuation handoff](handoffs/2026-10-12-design-continuation.md)
 preserves recovery instructions, artifact paths and historical context.
 
+The [three-milestone overview](plans/2026-10-17-milestone-overview.md) consolidates
+shared requirements, stage outcomes, proposed completion checks and open decisions
+for overall review. Work is paused after that write-up at the user's request;
+no implementation tasks or review submission have begun.
+
 The [handoff context audit](reviews/2026-10-12-handoff-context-audit.md) checks these
 records against the pre-compaction conversation and original research, and records
 repairs and the current local-versus-published documentation state.

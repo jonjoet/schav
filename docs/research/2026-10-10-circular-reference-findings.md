@@ -139,3 +139,41 @@ Original retained output locations named in the handoff:
 Before reusing raw outputs as verification evidence, check their enclosing `RUN.txt`,
 commit, dirty state and provenance. These paths may be swept or absent on another host.
 Do not mistake historical reports for acceptance of later pipeline changes.
+
+## Ownership-boundary evidence audit — 2026-10-16
+
+At the user's request, Claude Opus 5.5 (high) reviewed the existing evidence
+read-only; summary recorded by GPT-6 Astra. Reviewed SCHAV `cd2c8bf` with planning
+edits, clean quickalign `7e66592af3f8e4d2b56799f0a3e3e93622888437`, and PR17
+`426a4fd8e8a72556868fd9bb67f3999ab9c55cdb` via git grep. The reviewer found the
+cited artifacts present; the historical run records identify clean `a2863b5`,
+not current SCHAV. No experiments were rerun or current implementation validated.
+
+**Partial coverage:** the 4096-base fixture deliberately plants adjacent
+substitutions at zero-based 1022/1023 and 3070/3071, straddling the ownership
+switches. All 20 saved local read-window comparisons across frames agree
+(five arms, two cohorts, two regions). In the `sr -B4` arms, per-position REF/ALT
+counts at all four positions equal truth. This is evidence for count selection
+and local alignment agreement on these substitution pairs, not caller-record
+selection. A truth-located whole-region calculation chooses the floor-midpoint
+owner; that diagnostic rule is not an accepted SCHAV event-ownership rule.
+
+**Not covered:** caller representation as MNP versus separate SNPs, caller-event
+loss/duplication at a switch, an insertion/deletion/complex event spanning a switch,
+normalization moving an anchor across a switch, or circular-origin VCF lifting.
+No caller ran. The ONT `1I3M1D` signal belongs to the 2046–2049 artificial-cut
+cluster, away from the ownership switches; it does not fill the indel-at-switch gap.
+
+Exact historical source anchors inspected by Opus:
+
+- `/home/qbk/qbk-code/tmp/quickalign/20261010T110629Z-circle-execution-readiness-2172049/plan-v5/METHOD_PACKET.md`: lines 42–55 (ownership and deliberate join pairs), line 260 (join windows); sibling `sites.tsv`: `join_pair_1023`, `join_pair_3071`.
+- `/home/qbk/qbk-code/quickalign/.polly/circle-detection-frequency-2026-10-10/calculate.py`: `owner()` near line 50, midpoint selection near line 110, cross-frame read-window comparison at lines 191–212. Reviewer reports identical hash to the saved v2 copy.
+- `/home/qbk/qbk-code/tmp/quickalign/20261010T195042Z-detection-frequency/v2/regions.tsv`: `r1022_1023`, `r3070_3071`; sibling `join_frame_agreement.tsv` and `site_alleles.tsv` hold the comparisons/counts.
+- `/home/qbk/qbk-code/quickalign/.polly/pr17-circular-implementation-handoff-2026-10-11.txt`: lines 127, 194 and 219 explicitly leave per-frame FreeBayes/VCF merging and spanning-event tests outstanding.
+
+Suggested next empirical check (not authorized or run): call the saved original
+and rotated BAMs around the existing join pairs to inspect MNP/SNP representation.
+Testing an indel at an ownership switch needs a new fixture. The unresolved design
+question is how to select an event exactly once when its span or normalized anchor
+crosses the ownership switch. The separate inconsistent-placement limitation is
+accepted for now, with later test/real-data analysis in SCHAV issue #7.
