@@ -1,16 +1,23 @@
 # SCHAV scope and responsibility record
 
-Started from discussion on 2026-10-11; current restart pointer updated 2026-10-17.
+Started from discussion on 2026-10-11; current restart pointer updated 2026-10-21.
 Recorded by GPT-6 Astra (`gpt-6-astra`).
 
-**Latest detail:** [2026-10-13 architecture record](2026-10-13-architecture-record.md),
+**Latest detail:** the [October 21 requirements handback](2026-10-21-requirements-handback.md)
+and reconciled [milestone overview](../plans/2026-10-17-milestone-overview.md)
+supersede conflicting historical summaries below, including table layout,
+technology timing, caller scope, browser defaults and completion policy. Overall
+review of the October 17 overview is complete; the delegated answers are recorded
+and no further review is pending. Consult the latest [planning index](planning-index.md)
+and await the user's next instruction. No tasks or implementation are authorized.
+
+**Earlier detail:** [2026-10-13 architecture record](2026-10-13-architecture-record.md),
 with [verbatim user feedback](2026-10-13-user-architecture-feedback.md), supersedes
 conflicting earlier continuation notes below. Those notes retain the discussion's
 history, not the current release scope. The new record separates directions,
 tentative input tables, deferrals and unresolved choices, with code/research anchors.
-The [planning index](planning-index.md) gives the current restart point: orientation
-to the [three-milestone overview](../plans/2026-10-17-milestone-overview.md), then wait
-for the user's review instruction. VCF circular-adjacency design is parked until
+The earlier restart point was orientation to the milestone overview before its
+review. VCF circular-adjacency design remains parked until
 before implementation of origin-crossing call output. Earlier reviews are recorded
 in the architecture/research records; no review of the overview is pending.
 

@@ -1,5 +1,35 @@
 # Architecture record — 2026-10-13
 
+## Later requirements decisions — 2026-10-21
+
+Recorded by GPT-6 Astra (`gpt-6-astra`): the user's completed delegated discussion
+is preserved in the [requirements handback](2026-10-21-requirements-handback.md)
+and incorporated into the [current overview](../plans/2026-10-17-milestone-overview.md).
+Those later answers supersede conflicting historical text below. In particular:
+
+- The mixed input-file table is replaced by `groups`, `assignments` and `reads`;
+  assembly/GFF/topology move to assignment rows. Naming, paths, blanks, duplicates
+  and GFF exception behavior are now specified in the handback.
+- Intermediate releases run available valid requests with startup/completion
+  warnings; stop if nothing can run. Invalid inputs still fail the whole run.
+- Both technologies arrive in milestone 2. Milestone 3 adds Sniffles2 ONT SVs
+  and must deliver a haploid Illumina clonal caller selected after milestones 1/2.
+- Review selection behavior stays, but its generator consumes query difference
+  TSV directly with no crosstab, even as an intermediate. Review products are
+  query-only; future reference summaries are [#9](https://github.com/jonjoet/schav/issues/9).
+  Retained VCF/donor products, JBrowse 4.3, opening defaults and output directories
+  are now specified. The donor GFF/annotation opening exception refines the older
+  summaries-only wording; read-detail tracks remain closed.
+- Circular arithmetic is fixed at shift `floor(L/2)` with original ownership
+  `[floor(L/4), floor(3L/4))` and exact complementary rotated ownership. Do not
+  substitute the one-base-different historical fixture interval.
+- Specific small checks and agent Playwright inspections are now mandatory;
+  real-data runs require a user decision each time and remain infrequent.
+
+The older record is retained intact as decision history, not a current checklist
+of unresolved questions. Quality/counting policy, the 16-case matrix, parked VCF
+design and deferrals #7/#8 remain in force. No task derivation or implementation.
+
 Recorded by GPT-6 Astra (`gpt-6-astra`) from [the user's full feedback](2026-10-13-user-architecture-feedback.md), including paper-informed comments. **For user review; discussion only, no pipeline implementation.** Explicit directions supersede conflicting earlier notes; tentative wording stays tentative. The same Opus 5.5 HTML author [reviewed the draft read-only](../reviews/2026-10-13-opus-record-review.md); its clarifications are incorporated. Sections 1–3 are the discussion record; section 4 supplies code/research references.
 
 Updated after the user's follow-up review, also preserved verbatim. Opus's initial review

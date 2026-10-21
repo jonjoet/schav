@@ -4,6 +4,33 @@ Verbatim user message, including the exported Opus worksheet feedback and paper-
 comments. Preserved by GPT-6 Astra (`gpt-6-astra`). The concise interpretation and source
 connections are in [the review record](2026-10-13-architecture-record.md).
 
+## Delegated requirements discussion handed back — 2026-10-21
+
+The complete facilitator report is preserved separately in
+[the requirements handback](2026-10-21-requirements-handback.md), with source
+agent/message IDs. It summarizes the whole conversation and records accepted
+answers, tentative choices and remaining questions; it is not a verbatim transcript.
+The coordinator reconciled the overview from that report at the user's request.
+Exact user wording quoted by the facilitator includes:
+
+```text
+just run what can be run and warn as normal.
+```
+
+```text
+DO NOT test with full size examples like that frequently. as seldom as makes sense, actually.
+```
+
+```text
+let's see what happens when we treat the mitochondrial genome as linear, to make sure the current version is usable
+```
+
+The first concerns valid requests unavailable in an intermediate release, not
+invalid-input failure. The latter two constrain future representative runs: each
+needs the user's decision, and the yeast nuclear-plus-mitochondrial linear-mode
+example assesses usability without declaring biological linearity or expanding
+mixed-topology support. Preserve these qualifications when interpreting the quotes.
+
 ## Fresh session before review — 2026-10-17
 
 ```text

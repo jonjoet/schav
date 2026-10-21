@@ -2,7 +2,54 @@
 
 Prepared 2026-10-12 by GPT-6 Astra (`gpt-6-astra`).
 
+## Latest checkpoint 2026-10-21
+
+Updated by GPT-6 Astra (`gpt-6-astra`). The user completed the delegated
+requirements discussion, checked the claimed outstanding questions against the
+available transcript, and requested a local documentation commit. Scoping is
+complete enough to move to individual milestone planning in a fresh session. Read:
+
+1. `docs/discussions/planning-index.md`, latest Resume block.
+2. `docs/discussions/2026-10-21-requirements-handback.md`, the complete facilitator
+   report, including accepted tables, output choices, caller scope, arithmetic,
+   mandatory checks, representative-run constraints and still-open details.
+3. `docs/plans/2026-10-17-milestone-overview.md`, reconciled to those answers.
+
+The October 17 overview review completed with fresh Sol and Opus reviewers; it
+predates the October 21 answers. **Next session: milestone 1 planning, covering
+assembly and donor evidence.** Resolve routine filenames, option spellings,
+version pinning and concrete fixtures there; do not restart answered questions.
+No task breakdown was performed in this session. Implementation, experiments and
+another review dispatch are not authorized by this checkpoint.
+The read-only facilitator is `8fe6aae5-ddd8-4d4f-a836-856251def395`; reusable reviewer
+IDs are in the planning index. No review is pending.
+
+Checkpoint preparation began on `docs/design-handoff-2026-10-12` at
+`d35c2060d8dcf4affee9345a2b26ff72979d32d4`. The earlier overview/index refinements
+were preserved. The user authorized the local commit titled
+`docs: record refined requirements and milestone planning handoff`, containing
+the new handback, reconciled overview/index and current-state pointers in the
+docs README, architecture, user-feedback, scope and handoff records. Resolve that
+commit's SHA from Git history and preserve any subsequent edits. No code changes,
+pipeline tests or push. Private [issue #9](https://github.com/jonjoet/schav/issues/9)
+now records the requested future shared-reference review summary; current review
+products are query-only. VCF circular-adjacency design stays parked; #7/#8 stay
+deferred. The old overview checksum and all earlier restart prompts below are
+historical, not evidence for this checkpoint.
+
+The transcript check and its access limitations are recorded near the top of the
+requirements handback. The earlier remaining-question list was too broad; do not
+treat routine specification details as an unfinished user questionnaire. Caller
+selection/settings remain scheduled after milestones 1/2 and before milestone 3;
+VCF circular-adjacency design remains parked until before the affected output work.
+
+Suggested fresh-session instruction:
+
+> Work in /home/qbk/qbk-code/schav on docs/design-handoff-2026-10-12. Verify the latest local documentation checkpoint and preserve subsequent edits. Read the latest handoff, planning-index Resume block, requirements handback (including its transcript-check clarification), and milestone overview. Start planning milestone 1 assembly and donor evidence, specifying routine details as needed. Keep SCHAV private. Do not implement, run experiments, dispatch reviewers, or investigate parked VCF circular-adjacency design.
+
 ## Latest checkpoint 2026-10-17
+
+**Historical checkpoint, superseded by October 21 above.**
 
 **Fresh-session intent:** the user will start a new session, let it get acclimated,
 then ask it to send the current plan for review. This handoff preparation does

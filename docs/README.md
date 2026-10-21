@@ -12,9 +12,12 @@ preserves every point. The [continuation handoff](handoffs/2026-10-12-design-con
 preserves recovery instructions, artifact paths and historical context.
 
 The [three-milestone overview](plans/2026-10-17-milestone-overview.md) consolidates
-shared requirements, stage outcomes, proposed completion checks and open decisions
-for overall review. Work is paused after that write-up at the user's request;
-no implementation tasks or review submission have begun.
+shared requirements, stage outcomes, mandatory checks, additional proposed examples
+and open decisions. Independent overview review completed on October 17. The
+[October 21 requirements handback](discussions/2026-10-21-requirements-handback.md)
+preserves the whole delegated discussion report and supersedes conflicting older
+decisions; its accepted answers are incorporated into the overview. No implementation
+tasks have been derived or pipeline work authorized. Await the user's next direction.
 
 The [handoff context audit](reviews/2026-10-12-handoff-context-audit.md) checks these
 records against the pre-compaction conversation and original research, and records

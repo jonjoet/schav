@@ -2,12 +2,102 @@
 
 Prepared by GPT-6 Astra (`gpt-6-astra`), 2026-10-13. The user accepted starting this
 discussion sequence ("Excellent! ... let's start on your plan!") and asked the
-assistant to manage cross-session coordination. **The technical recommendations
-remain proposals, not an approved implementation plan.** No pipeline work is authorized.
+assistant to manage cross-session coordination. Accepted requirements are identified
+in the latest checkpoint and linked records; unresolved recommendations remain
+proposals. No pipeline work is authorized.
 
 ## Resume
 
-**Latest checkpoint, 2026-10-17 — paused at the user's request:** the
+**Latest checkpoint, 2026-10-21 — requirements discussion handed back and saved:**
+GPT-6 Astra (`gpt-6-astra`) preserved the complete facilitator report in
+[the requirements handback](2026-10-21-requirements-handback.md) and reconciled
+[the milestone overview](../plans/2026-10-17-milestone-overview.md). The user asked
+for handback and durable recording; this is documentation only. The source report
+is a summary of the whole delegated conversation, not a verbatim transcript.
+
+Key later decisions superseding historical text below:
+
+- CSV/TSV `groups`, `assignments`, `reads` tables, with assemblies/annotations/topology
+  in assignment rows, explicit read-input names, blank cells for absence, and
+  specified path/identity rules. All switches are run-wide. The 16-case matrix
+  and whole-run failure for invalid inputs remain; extra GFF seqids have an
+  explicit opt-in warning exception, without filtering supplied records.
+- Intermediate releases run available valid requests and warn at startup/completion,
+  treating defaults and explicit enables alike; stop early if nothing can run.
+  Native Nextflow trace plus a small selection/skip-reason TSV.
+- Milestone 2 delivers both ONT and Illumina. Milestone 3 delivers FreeBayes on
+  both, Clair3 ONT, Sniffles2 ONT SVs, and a haploid Illumina clonal caller selected
+  after milestone 1/2 delivery and before milestone 3 starts.
+- JBrowse 4.3, full/focused donor products, complete assembly TSVs/VCFs in both
+  frames, query-only review products directly from difference TSV without any
+  crosstab, specific opening defaults/fallbacks, output directories and optional
+  `save_intermediates` are accepted. Future reference review summaries are now
+  recorded in private [issue #9](https://github.com/jonjoet/schav/issues/9).
+- Circular shift `floor(L/2)` and original-frame interval
+  `[floor(L/4), floor(3L/4))` with exact complementary rotated ownership are
+  accepted. The interval differs by one base from the old 4096-base experiment;
+  new verification is required. Composition retains every position, using empty
+  cells for undefined fractions and numeric zero for defined zero.
+- Specific small checks and agent Playwright inspection are mandatory. Other
+  examples remain proposals. Request real-data runs at each milestone for a
+  separate user decision; full-size runs are infrequent and are not automatic
+  gates. Yeast examples include mitochondria under declared linear mode to assess
+  usability, without adding mixed-topology support or claiming results.
+
+**Stopping point:** scoping and requirements refinement are complete enough to
+begin individual milestone planning. The user agreed to commit these documents
+and start milestone 1 assembly/donor planning in a fresh session. No task breakdown,
+implementation, experiments or further overview review occurred here.
+
+The [transcript check](2026-10-21-requirements-handback.md#coordinator-transcript-check-and-stopping-point--2026-10-21)
+confirmed that the generic remaining-question list was too broad. Validation
+rules, table schemas, output organization, `save_intermediates`, JBrowse 4.3 and
+representative scale were answered. Specify remaining option spellings, basenames,
+storage reuse, patch pin and concrete fixtures during the relevant milestone
+planning; raise actual new validation ambiguities only if encountered. The Illumina
+caller/settings retain their later decision point. SV-specific representation is
+not settled by adding Sniffles2. Parked VCF design and deferrals #7/#8 stand.
+
+Facilitator: `8fe6aae5-ddd8-4d4f-a836-856251def395`. The two October 17 overview
+reviewers below remain reusable; their reviews predate these additional decisions.
+Checkpoint preparation began on `docs/design-handoff-2026-10-12` at
+`d35c2060d8dcf4affee9345a2b26ff72979d32d4`. The user authorized a local documentation
+commit titled `docs: record refined requirements and milestone planning handoff`;
+resolve its SHA from Git history when resuming. No push. The handback and overview
+are the primary current records; older sections
+below preserve history and must not override later explicit answers.
+
+**Previous checkpoint, 2026-10-17 — overview reviewed and refined:** GPT-6 Astra
+(`gpt-6-astra`) incorporated the user's approved synthesis of two fresh independent
+read-only reviews into the
+[three-milestone overview](../plans/2026-10-17-milestone-overview.md). Both reviewers
+examined clean `d35c2060d8dcf4affee9345a2b26ff72979d32d4` and found no blocking
+problem at overview level. The updated overview restores explicit read-calculation
+defaults and composition supporting depth, narrows milestone-1 preservation wording,
+corrects donor-target counting, names intermediate-release and circular edge-case
+questions, expands proposed completion examples, and clarifies refinement decisions
+and shared circular dependencies. The user explicitly agreed that reads in milestone
+2 need no renewed approval. Completion examples remain provisional; no tasks,
+implementation, new experiments or parked VCF investigation were authorized.
+
+Next proposed discussion: shared input/configuration examples and behavior when an
+intermediate release cannot perform requested analyses, followed by technology
+delivery boundaries, retained gcev outputs/JBrowse presentation, and remaining
+requirements across all three milestones before task derivation. Current request
+was to update the plan and report next steps; await further direction.
+
+Reviewers remain available for later reuse as context permits; full reports and
+the parent's synthesis are in the Paseo conversation, with no report files created:
+
+- GPT-6.1 Sol, extra high, Fast: `4fb1d950-fccb-4e47-9b1b-c03805fbe98e`.
+- Claude Opus 5.5, high: `7684975f-e6d3-4d1d-9a28-5c39376f739d`.
+
+The review follow-up modifies this index and the overview locally on top of
+`d35c2060d8dcf4affee9345a2b26ff72979d32d4`; no commit or push was requested.
+No review is pending. Earlier checkpoints and the handoff's overview checksum
+describe the pre-review snapshot; use current Git state before any later review.
+
+**Previous checkpoint, 2026-10-17 — paused at the user's request:** the
 [three-milestone overview](../plans/2026-10-17-milestone-overview.md) is written.
 Read it for the consolidated plan; accepted details and reasoning remain in the
 architecture record. It covers all three milestones and labels proposed completion
@@ -204,6 +294,10 @@ with topology declarations now resolved as above.
 
 ## Proposed discussion order
 
+**Historical discussion sequence:** the October 21 handback records answers across
+all four rounds. Consult the latest Resume block and current overview for remaining
+questions; this table is not a queue of questions to ask again.
+
 | Round | Questions to resolve | Small durable result |
 | --- | --- | --- |
 | 1. Inputs and identity | Group versus reference sequence; parent/expected naming; donors; four tables; read sets/pairs; observed-only. | A few example input rows for representative cases, with allowed/unsupported combinations. No final schemas yet. |
@@ -218,6 +312,11 @@ earlier than debating column names in isolation. Cases are discussion aids, not
 additional required modes.
 
 ## Initial delivery proposal — 2026-10-17
+
+**Historical proposal and agreement:** the broad order remains accepted. The
+[October 21 handback](2026-10-21-requirements-handback.md) supersedes this section's
+older input-file layout, unresolved technology timing, output choices and blanket
+provisional status of completion checks. Use the current overview for requirements.
 
 Prepared by GPT-6 Astra (`gpt-6-astra`) at SCHAV `cd2c8bf` plus planning edits.
 The user accepted this broad sequence on 2026-10-17 (“yeah, this seems like a good
@@ -381,5 +480,7 @@ and review await instructions; do not reopen the accepted stage order.
 General pipeline HTML is deferred without an issue, at the user's request.
 Near-term deferred: [clickable difference-table navigation inside JBrowse #6](https://github.com/jonjoet/schav/issues/6).
 Deferred analysis: [effects of inconsistent mappings between circular rotations #7](https://github.com/jonjoet/schav/issues/7), using test data and real data; limitation accepted for now.
+Deferred assembly-origin correction: [issue #8](https://github.com/jonjoet/schav/issues/8).
+Future shared-reference review summary across assemblies: [issue #9](https://github.com/jonjoet/schav/issues/9); current review products remain query-only.
 Parked design dependency: VCF circular-adjacency representation must be resolved
 before implementing origin-crossing call output, not during the present discussion.
