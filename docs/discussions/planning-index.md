@@ -8,7 +8,18 @@ proposals. No pipeline work is authorized.
 
 ## Resume
 
-**Latest checkpoint, 2026-10-21 — requirements discussion handed back and saved:**
+**Latest checkpoint, 2026-10-22: milestone 1 implemented and accepted.**
+- **Authorization:** on 2026-10-22 the user authorized planning and implementation,
+  superseding the "no pipeline work" line above for milestone 1.
+- **Plan:** [the milestone 1 plan](../plans/2026-10-22-milestone-1-plan.md), Revision 4.
+- **Implementation:** branch `m1-assembly-donor`, accepted at `f2f9c5c`, with
+  independent Opus 5.5 and Astra code reviews.
+- **Full record:** the workflow, reviewer roles, user rulings, evidence paths and
+  bounded outcomes are in
+  [the handoff's latest checkpoint](../handoffs/2026-10-12-design-continuation.md#latest-checkpoint-2026-10-22--milestone-1-implemented-and-accepted).
+- **Next:** milestone 2 planning. The user will run a real-data test after the push.
+
+**Checkpoint, 2026-10-21 — requirements discussion handed back and saved:**
 GPT-6 Astra (`gpt-6-astra`) preserved the complete facilitator report in
 [the requirements handback](2026-10-21-requirements-handback.md) and reconciled
 [the milestone overview](../plans/2026-10-17-milestone-overview.md). The user asked

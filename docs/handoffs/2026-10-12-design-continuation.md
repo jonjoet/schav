@@ -2,7 +2,58 @@
 
 Prepared 2026-10-12 by GPT-6 Astra (`gpt-6-astra`).
 
-## Latest checkpoint 2026-10-21
+## Latest checkpoint 2026-10-22 — milestone 1 implemented and accepted
+
+Written by the coordinating agent, Claude Opus 5.5 (`claude-opus-5-5`). On 2026-10-22
+the user replaced the October 21 planning-only instruction. In one session they
+authorized a coordinated plan → review → implement → review workflow through Paseo:
+
+- GPT-6 Astra (high) planned the milestone.
+- Claude Opus 5.5 (high) reviewed the plan and later the code.
+- GPT-6.1 Sol (xhigh, Fast) implemented it.
+- Astra also reviewed the code, for fidelity to the plan.
+
+The user asked for light testing: only the mandatory checks, one integrated run
+per round and a stop rule.
+
+- **Plan:** [`docs/plans/2026-10-22-milestone-1-plan.md`](../plans/2026-10-22-milestone-1-plan.md),
+  Revision 4, committed `b543166` after four review rounds.
+  - User rulings: validation runs as the first in-container pipeline step; read
+    files get bounded first-record checks; a donor header marked circular warns and
+    the donor stays linear; v2 parser only; gcev `ff07be6`'s shared `cc-resource-v1`
+    contract is adopted.
+  - That contract is still proposed. The plan pins it by hash and SCHAV follows any
+    approved revision.
+- **Implementation:** branch `m1-assembly-donor`, accepted at `f2f9c5c`.
+  - The opt-in parallel split built donor task 4 on `m1-donor-evidence` (`073c41e`),
+    merged as `5d22313`.
+  - Opus and Astra reviewed `69c027f` and found no real blocker. The approved fix
+    round ended at `f39f9e3`, and Opus re-reviewed it.
+  - Two cosmetic follow-ups ended at `f2f9c5c`; these were wording and parser
+    consistency changes, so the evidence from `f39f9e3` still applies.
+- **Evidence at `f39f9e3`** (RUN.txt clean and matching that commit):
+  - `~/qbk-code/tmp/schav-m1-fixes/capstone-20261022T210329Z-2450283/acceptance.json`:
+    78 tasks, all assertions pass.
+  - `~/qbk-code/tmp/schav-m1-fixes/relocation-20261022T210414Z-2471379/relocation.json`.
+  - `~/qbk-code/tmp/schav-m1-fixes/browser-20261022T210417Z-2471509/inspection.md`:
+    10 Playwright scenarios pass.
+  - The implementer handoff is `~/qbk-code/tmp/schav-m1-fixes/handoff-20261022T210636Z-2473485/HANDOFF.md`.
+  - Fast checks at `f2f9c5c`: `~/qbk-code/tmp/schav-m1-nits/`.
+  - These tmp paths are subject to the dated sweep.
+- **Bounded outcomes:**
+  - Native JBrowse multisample synteny renders.
+  - An origin-crossing circular GFF feature keeps its supplied coordinates but shows
+    only the segment up to the sequence end. This is recorded, not fixed.
+  - One `shortcut:` comment remains, at `bin/build_jbrowse_bundle.mjs:181`.
+- **Not yet run:** a representative real-data run. The user will run one after the
+  branch is pushed. Milestone 1 uses no reads.
+
+**Next:** milestone 2 (read coverage and composition) planning, using the same workflow.
+The user wants heavy read-file handling limited in milestone 2 as well; adjust the
+fixtures if needed. The parked VCF circular-adjacency design and deferrals
+#7, #8 and #9 still stand.
+
+## Checkpoint 2026-10-21
 
 Updated by GPT-6 Astra (`gpt-6-astra`). The user completed the delegated
 requirements discussion, checked the claimed outstanding questions against the
