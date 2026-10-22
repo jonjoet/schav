@@ -84,10 +84,11 @@ workflow {
     def rawBlankRows = file(blankCsv.toString(), glob: false).splitCsv(header: false, sep: ',', quote: '"', strip: false)
     def groovyRows = rawBlankRows.withIndex().findAll { row, index -> row[0] in ['g', 'g2'] }.collect { row, index -> index + 1 }
     def blankStaged = discoverInputs([groups: blankCsv.toString()], java.nio.file.Paths.get(discovery.toString()))
-    assert blankStaged.manifest.files.collect { it.row } == [2, 3]
+    assert blankStaged.manifest.files.collect { it.row } == [2, 3]: 'record numbering excludes blank lines and counts the header as record 1'
     new File(workflow.launchDir.toString(), 'csv-blank-numbering.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
         groovy_splitCsv_rows: groovyRows, python_csv_raw_rows: [2, 4],
-        disagree: groovyRows != [2, 4], normalized_nonempty_rows: blankStaged.manifest.files.collect { it.row }])) + '\n'
+        disagree: groovyRows != [2, 4], normalized_nonempty_records: blankStaged.manifest.files.collect { it.row },
+        diagnostic_numbering: 'record N (blank lines not counted); header is record 1'])) + '\n'
     def missing = discoverInputs([groups: 'absent.tsv', input_base: discovery.toString()], java.nio.file.Paths.get(workflow.launchDir.toString()))
     assert missing.table_files == [] && missing.manifest.tables[0].error
     def noBase = discoverInputs([groups: 'groups.csv'], java.nio.file.Paths.get(discovery.toString()))

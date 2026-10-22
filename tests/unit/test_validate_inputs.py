@@ -24,6 +24,12 @@ class ValidationTests(unittest.TestCase):
         manifest = staged_manifest(root)
         self.assertEqual(sorted({entry["row"] for entry in manifest["files"]}), [2, 3])
         self.assertTrue(validate(root, manifest=manifest)[0]["valid"])
+        missing = dict(manifest, files=[entry for entry in manifest["files"] if entry["row"] != 3])
+        _, report, _ = validate(root, manifest=missing)
+        self.assertTrue(any("groups record 3 (blank lines not counted) reference_fasta: absent/mismatched" in error for error in report["errors"]))
+        path.write_text(text.replace("g2\t", "g\t", 1))
+        _, report, _ = validate(root)
+        self.assertIn("groups record 3 (blank lines not counted): duplicate group 'g'", report["errors"])
 
     def case(self, bits="1111", no_sample=False):
         root = scratch("validator")

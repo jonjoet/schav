@@ -60,6 +60,8 @@ or duplicate columns, wrong widths and duplicate keys fail. Tables may be omitte
 or header-only. Empty/whitespace cells mean absent; `NA`, `none`, `-` are literal
 values. UTF-8 BOM, CRLF and quoted cells work. IDs use `[A-Za-z0-9_-]+` and are
 case-sensitive.
+Table diagnostics use “record N (blank lines not counted)”: the header is record
+1, and blank lines do not advance the record number. These are not physical lines.
 
 | Table | Columns | Keys/relationships |
 | --- | --- | --- |

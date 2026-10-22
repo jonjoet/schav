@@ -70,7 +70,7 @@ class Validator:
                 # Match discovery's nonempty CSV-record numbering, not physical lines.
                 for row_no, cells in enumerate((row for row in reader if row), 2):
                     if len(cells) != len(header):
-                        self.errors.append(f"{name} row {row_no}: expected {len(header)} cells, found {len(cells)}")
+                        self.errors.append(f"{name} record {row_no} (blank lines not counted): expected {len(header)} cells, found {len(cells)}")
                         continue
                     row = dict(zip(header, cells))
                     row["_row"] = row_no
@@ -82,10 +82,10 @@ class Validator:
                             continue
                         staged = self.cells.get((name, row_no, col))
                         if staged is None or staged.get("spelling") != spelling:
-                            self.errors.append(f"{name} row {row_no} {col}: absent/mismatched staging manifest entry for {spelling!r}")
+                            self.errors.append(f"{name} record {row_no} (blank lines not counted) {col}: absent/mismatched staging manifest entry for {spelling!r}")
                             row["_files"][col] = None
                         elif staged.get("error"):
-                            self.errors.append(f"{name} row {row_no} {col}: {staged['error']}")
+                            self.errors.append(f"{name} record {row_no} (blank lines not counted) {col}: {staged['error']}")
                             row["_files"][col] = None
                         else:
                             row["_files"][col] = staged
@@ -101,7 +101,7 @@ class Validator:
     def assembly(self, row, fasta_col, gff_col, topology_col, owner, group="", sample="", order=0):
         fasta, gff = row["_files"][fasta_col], row["_files"][gff_col]
         topology = "linear" if owner == "donor" else row[topology_col].strip()
-        where = f"{owner} group {group!r} sample {sample!r} row {row['_row']}"
+        where = f"{owner} group {group!r} sample {sample!r} record {row['_row']} (blank lines not counted)"
         if not row[fasta_col].strip():
             if row[gff_col].strip() or (topology_col and row[topology_col].strip()):
                 self.errors.append(f"{where}: GFF/topology requires FASTA")
@@ -149,9 +149,9 @@ class Validator:
         group_map, sample_map, assignment_keys, read_keys = {}, {}, set(), set()
         for order, row in enumerate(groups):
             group = row["group"].strip()
-            self.check_id(group, f"groups row {row['_row']}")
+            self.check_id(group, f"groups record {row['_row']} (blank lines not counted)")
             if group in group_map:
-                self.errors.append(f"groups row {row['_row']}: duplicate group {group!r}")
+                self.errors.append(f"groups record {row['_row']} (blank lines not counted): duplicate group {group!r}")
             group_map[group] = dict(group=group, order=order,
                 reference=self.assembly(row, "reference_fasta", "reference_gff", "reference_topology", "reference", group, order=order),
                 donor=self.assembly(row, "donor_fasta", "donor_gff", None, "donor", group, order=order))
@@ -159,17 +159,17 @@ class Validator:
         signatures = {}
         for order, row in enumerate(assignments):
             sample, group = row["sample"].strip(), row["group"].strip()
-            self.check_id(sample, f"assignments row {row['_row']}")
-            self.check_id(group, f"assignments row {row['_row']} group")
+            self.check_id(sample, f"assignments record {row['_row']} (blank lines not counted)")
+            self.check_id(group, f"assignments record {row['_row']} (blank lines not counted) group")
             if (sample, group) in assignment_keys:
-                self.errors.append(f"assignments row {row['_row']}: duplicate (sample,group) {(sample, group)}")
+                self.errors.append(f"assignments record {row['_row']} (blank lines not counted): duplicate (sample,group) {(sample, group)}")
             assignment_keys.add((sample, group))
             if group not in group_map:
-                self.errors.append(f"assignments row {row['_row']}: unknown group {group!r}")
+                self.errors.append(f"assignments record {row['_row']} (blank lines not counted): unknown group {group!r}")
             signature = (self.identity(row["_files"]["assembly_fasta"]),
                          self.identity(row["_files"]["assembly_gff"]), row["topology"].strip())
             if sample in signatures and signature != signatures[sample]:
-                self.errors.append(f"assignments row {row['_row']}: inconsistent repeated assembly/GFF/topology for sample {sample!r}")
+                self.errors.append(f"assignments record {row['_row']} (blank lines not counted): inconsistent repeated assembly/GFF/topology for sample {sample!r}")
             signatures[sample] = signature
             assembly = self.assembly(row, "assembly_fasta", "assembly_gff", "topology", "observed", sample=sample, order=order)
             if sample not in sample_map:
@@ -178,30 +178,30 @@ class Validator:
         checked_reads = set()
         for order, row in enumerate(reads):
             sample, read_id = row["sample"].strip(), row["read_input"].strip()
-            self.check_id(sample, f"reads row {row['_row']} sample")
-            self.check_id(read_id, f"reads row {row['_row']} read_input")
+            self.check_id(sample, f"reads record {row['_row']} (blank lines not counted) sample")
+            self.check_id(read_id, f"reads record {row['_row']} (blank lines not counted) read_input")
             if (sample, read_id) in read_keys:
-                self.errors.append(f"reads row {row['_row']}: duplicate (sample,read_input) {(sample, read_id)}")
+                self.errors.append(f"reads record {row['_row']} (blank lines not counted): duplicate (sample,read_input) {(sample, read_id)}")
             read_keys.add((sample, read_id))
             if sample not in sample_map:
-                self.errors.append(f"reads row {row['_row']}: unassigned read sample {sample!r}")
+                self.errors.append(f"reads record {row['_row']} (blank lines not counted): unassigned read sample {sample!r}")
             technology = row["technology"].strip()
             if technology not in ("ont", "illumina"):
-                self.errors.append(f"reads row {row['_row']}: technology must be ont or illumina")
+                self.errors.append(f"reads record {row['_row']} (blank lines not counted): technology must be ont or illumina")
             if not row["file"].strip():
-                self.errors.append(f"reads row {row['_row']}: file is required")
+                self.errors.append(f"reads record {row['_row']} (blank lines not counted): file is required")
             primary, mate = row["_files"]["file"], row["_files"]["mate_file"]
             if row["mate_file"].strip() and technology != "illumina":
-                self.errors.append(f"reads row {row['_row']}: mate_file requires illumina")
+                self.errors.append(f"reads record {row['_row']} (blank lines not counted): mate_file requires illumina")
             if mate and self.identity(primary) == self.identity(mate):
-                self.errors.append(f"reads row {row['_row']}: mate_file must differ from file")
+                self.errors.append(f"reads record {row['_row']} (blank lines not counted): mate_file must differ from file")
             for entry in (primary, mate):
                 if entry and entry["id"] not in checked_reads:
                     checked_reads.add(entry["id"])
                     try:
                         first_fastq_record(self.staged(entry), entry["compressed"])
                     except INPUT_ERRORS as exc:
-                        self.errors.append(f"reads row {row['_row']}: {entry['source']}: {exc}")
+                        self.errors.append(f"reads record {row['_row']} (blank lines not counted): {entry['source']}: {exc}")
             if sample in sample_map:
                 sample_map[sample]["read_inputs"].append(dict(read_input=read_id, technology=technology,
                     file_id=primary["id"] if primary else None, mate_file_id=mate["id"] if mate else None, order=order))

@@ -29,12 +29,12 @@ workflow {
     workflow.onComplete = {
         def reportFile = new File(params.outdir.toString(), 'pipeline_info/validation.json')
         if (reportFile.isFile()) {
-            def report = new groovy.json.JsonSlurper().parse(reportFile)
+            def report = new groovy.json.JsonSlurperClassic().parse(reportFile)
             if (report.unavailable_release_rows > 0)
                 log.warn "Completion: ${report.unavailable_release_rows} requested read operations unavailable in milestone 1; see ${params.outdir}/summary/selection.tsv"
             def normalized = new File(params.outdir.toString(), 'pipeline_info/inputs.normalized.json')
             if (normalized.isFile()) {
-                def data = new groovy.json.JsonSlurper().parse(normalized)
+                def data = new groovy.json.JsonSlurperClassic().parse(normalized)
                 if (data.plan != null) {
                     log.info 'Groups with M1 analysis selected: ' + data.plan.produced_groups.join(', ')
                     log.info 'Groups with no M1 analysis: ' + data.plan.groups_without_analysis.join(', ')
