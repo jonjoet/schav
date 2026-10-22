@@ -7,6 +7,8 @@ def localSource(value, base) {
     if (text.startsWith('~/')) text = System.getProperty('user.home') + text.substring(1)
     if (text.contains('://')) throw new IllegalArgumentException('only regular local files are accepted')
     def path = java.nio.file.Paths.get(text)
+    if (!path.isAbsolute() && base == null)
+        throw new IllegalArgumentException('relative table paths require --input_base; run.sh supplies the YAML directory')
     return (path.isAbsolute() ? path : base.resolve(path)).toAbsolutePath().normalize()
 }
 
@@ -26,7 +28,7 @@ def discoverInputs(values, launchBase) {
     def tables = []
     def inputs = []
     def identities = [:]
-    def base = values.input_base ? localSource(values.input_base, launchBase) : launchBase
+    def base = values.input_base ? localSource(values.input_base, launchBase) : null
     columns.each { name, fileColumns ->
         def supplied = values[name]
         if (supplied != null && supplied.toString().trim()) {

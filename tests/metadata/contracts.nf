@@ -75,6 +75,10 @@ workflow {
     assert staged.manifest.files[1].error.contains('missing')
     def missing = discoverInputs([groups: 'absent.tsv', input_base: discovery.toString()], java.nio.file.Paths.get(workflow.launchDir.toString()))
     assert missing.table_files == [] && missing.manifest.tables[0].error
+    def noBase = discoverInputs([groups: 'groups.csv'], java.nio.file.Paths.get(discovery.toString()))
+    assert noBase.table_files == [] && noBase.manifest.tables[0].error.contains('--input_base')
+    def absolute = discoverInputs([groups: new File(discovery, 'groups.csv').toString()], java.nio.file.Paths.get(workflow.launchDir.toString()))
+    assert absolute.table_files.size() == 1 && absolute.input_files.size() == 1
     def contigs = [[seqid: 'seq:1', length: 4, topology: 'circular']]
     def ref = [assembly_key: ['reference', 'g'], owner_kind: 'reference', sample: '',
         fasta_id: 'f1', gff_id: null, contigs: contigs]
