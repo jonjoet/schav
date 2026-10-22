@@ -352,7 +352,7 @@ def construct_record(row, frame, threshold, fasta, classifier):
 
 def read_rows(path):
     with open(path, newline="") as fh:
-        reader = csv.DictReader(fh, delimiter="\t")
+        reader = csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE)
         if not reader.fieldnames:
             raise VcfError(f"{path}: missing TSV header")
         if not ({"variant_id", "event_id"} & set(reader.fieldnames)):

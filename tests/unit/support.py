@@ -51,7 +51,7 @@ def staged_manifest(root):
         with table.open(encoding="utf-8-sig", newline="") as handle:
             reader = csv.reader(handle, delimiter=separator)
             header = next(reader, [])
-            for number, row in enumerate(reader, 2):
+            for number, row in enumerate((row for row in reader if row), 2):
                 for col, value in zip(header, row):
                     if col not in FILE_COLUMNS[name] or not value.strip():
                         continue

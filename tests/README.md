@@ -34,9 +34,9 @@ check canonical lineage and full/focused selection without invoking aligners.
 no browser or server. Its metadata-only placeholder files test track ownership,
 opening rules, observed ordering, Desktop resolution, checksums and relocation.
 It does not test binary indexes, native text indexing or rendering. Those belong
-to the single integrated run/browser pass. The native multisample synteny candidate
-is generated alongside the combined-BAM and per-pair presets, ready for the
-bounded task-7 attempt; circular GFF rendering remains pending too.
+to the integrated run/browser pass. Native multisample synteny renders alongside
+the combined-BAM and per-pair presets. Circular origin-crossing features retain
+their coordinates and are searchable, but their wrapped portion is not displayed.
 
 The reused launcher accepts ordinary Nextflow argv too; task mode is reserved for
 the task-7 capstone (`SCHAV_NXF_DOCKER_MODE=tasks`) and uses the existing Docker
@@ -78,6 +78,9 @@ network, and closes browser/server in finally blocks. It captures default combin
 coverage, detailed alignments, observed A/B/C review/annotations, both-frame VCFs,
 selected donor evidence, per-pair/native multisample synteny, reference-only donor
 defaults, observed-only ordering and unchanged circular-GFF ends/search.
+It asserts donor GFF/BAM tracks start closed in compare, replaces the coverage
+display through the native 4.3 API, and opens one focused donor BAM. Any failed
+scenario makes the script exit nonzero after preserving the remaining scenarios.
 Screenshots, UI text/state, browser/console/network logs and `inspection.json`
 remain under the printed browser directory. A human/agent inspects pixels and
 records outcomes in `inspection.md`; JSON/HTTP success alone is insufficient.

@@ -106,11 +106,13 @@ def normalizeOptions(values) {
     integerMinima().each { name, minimum ->
         def value = values[name]
         def text = value == null ? '' : value.toString().trim()
+        def unbounded = name == 'sequence_end_window'
         if (value instanceof Boolean || !(text ==~ /^[0-9]+$/) ||
-            new BigInteger(text) < minimum || new BigInteger(text) > 2147483647) {
-            throw new IllegalArgumentException("ERROR: --${name} must be an integer >= ${minimum} (maximum 2147483647); received '" + renderValue(value) + "'.")
+            new BigInteger(text) < minimum || (!unbounded && new BigInteger(text) > 2147483647)) {
+            throw new IllegalArgumentException("ERROR: --${name} must be an integer >= ${minimum}" +
+                (unbounded ? '' : ' (maximum 2147483647)') + "; received '" + renderValue(value) + "'.")
         }
-        options[name] = new BigInteger(text).intValue()
+        options[name] = unbounded ? new BigInteger(text) : new BigInteger(text).intValue()
     }
     def fraction = values.donor_near_full_fraction
     try {

@@ -116,6 +116,9 @@ class AssemblyProductsTests(unittest.TestCase):
             self.assertEqual(circular.classify("c", start, end)["END_CONTEXT"], "internal")
         short = SequenceEndContext({"c": 8000}, {"c": "linear"})
         self.assertEqual(short.classify("c", 1000, 7000)["END_CONTEXT"], "internal")
+        huge = SequenceEndContext({"c": 20000}, {"c": "linear"}, 10**40)
+        self.assertEqual(huge.window, 10**40)
+        self.assertEqual(huge.classify("c", 4900, 5002)["END_CONTEXT"], "end_proximal")
         with self.assertRaises(ValueError):
             circular.classify("c", 1, 20001)
 
@@ -134,6 +137,7 @@ class AssemblyProductsTests(unittest.TestCase):
             self.assertEqual(row["source_contig"], "same:contig")
             self.assertEqual(row["read_group"], "rg_" + sample)
             self.assertEqual(row["mapping_qname"], names[-1])
+            self.assertEqual(table.read_text().splitlines()[1].split("\t")[4], '["observed","' + sample + '"]')
         self.assertNotEqual(*names)
         self.assertTrue(source.read_text().startswith(">same:contig\n"))
 

@@ -69,7 +69,7 @@ def summarize(events, meta, options, bed_path, summary_path, provenance=None):
 
 def review_products(tsv, meta, contigs, options, outdir):
     with open(tsv, newline="") as handle:
-        events = list(csv.DictReader(handle, delimiter="\t"))
+        events = list(csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
     if any(e["frame"] != "query" for e in events):
         raise ValueError("review products require query-frame differences")
     outdir = Path(outdir)

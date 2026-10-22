@@ -1,4 +1,4 @@
-include { PREPARE_FASTA } from '../../modules/local/prepare_fasta/main'
+include { PREPARE_FASTA; INDEX_FASTA } from '../../modules/local/prepare_fasta/main'
 include { PREPARE_GFF } from '../../modules/local/prepare_gff/main'
 include { PREPARE_DONOR_REFERENCE } from '../../modules/local/donor_prepare/main'
 include { INDEX_DONOR_REFERENCE } from '../../modules/local/donor_index/main'
@@ -44,12 +44,13 @@ workflow PREPARE_INPUTS {
     }
     // Annotations prepare independently by file ID; they are attached to each
     // logical owner after preparation, so a reused FASTA never chooses a GFF.
-    PREPARE_DONOR_REFERENCE(fastas.donor.map { meta, fasta -> tuple(meta, fasta, []) })
+    PREPARE_DONOR_REFERENCE(fastas.donor)
     INDEX_DONOR_REFERENCE(PREPARE_DONOR_REFERENCE.out.prepared)
     PREPARE_FASTA(fastas.ordinary)
+    INDEX_FASTA(PREPARE_FASTA.out.prepared)
     PREPARE_GFF(requests.flatMap { it.annotations })
     INDEX_TRACKS(PREPARE_GFF.out.prepared)
-    fasta_files = PREPARE_FASTA.out.prepared.mix(INDEX_DONOR_REFERENCE.out.prepared.map { meta, fasta, fai, inventory -> tuple(meta, fasta, fai) })
+    fasta_files = INDEX_FASTA.out.prepared.mix(INDEX_DONOR_REFERENCE.out.prepared.map { meta, fasta, fai, inventory -> tuple(meta, fasta, fai) })
     prepared = fasta_files.toList().map { [rows: it] }
         .combine(INDEX_TRACKS.out.annotation.toList().map { [rows: it] })
         .combine(plan).flatMap { fastaRows, annotationRows, normalized ->

@@ -108,7 +108,7 @@ rules. Later corruption is outside this bounded check.
 | Numeric option | Default | Allowed values |
 | --- | --- | --- |
 | `nucmer_minmatch` | 150 | Positive integer. |
-| `sequence_end_window` | 5000 | Nonnegative bp. |
+| `sequence_end_window` | 5000 | Nonnegative bp, arbitrary-size integer. |
 | `region_flank`, `region_coalesce_dist` | 3000 | Nonnegative bp. |
 | `region_min_struct_size` | 50 | Nonnegative event size. |
 | `region_cap` | 25 | Nonnegative count; zero keeps no review regions. |
@@ -171,6 +171,8 @@ intervals; GFF and SAM POS use **1-based inclusive** coordinates. Donor TSVs car
 `group,sample,target,coordinate_assembly` and `frame=reference|observed`.
 Assembly keys are compact JSON arrays, e.g. `["reference","group"]`,
 `["observed","sample"]`; `origin_frame=original` records unchanged origins.
+All output TSVs use plain tab-separated cells without CSV quoting; JSON cells
+remain raw JSON. Read them with tab splitting or CSV quoting disabled.
 
 Full donor evidence retains partial, secondary and split placements. Focused
 BAM/GFF selects end-to-end/near-full chains, including differences and every
@@ -206,11 +208,11 @@ Reference groups start on reference evidence, otherwise the first observed targe
 with evidence. Observed-only groups start in assignment order, without overlay;
 available observed coordinates without M1 evidence say so. Donor sources stay separate.
 
-Native multisample synteny is a bounded rendering attempt using independent
-reference deltas; combined BAM plus per-pair synteny is the accepted fallback.
-Unchanged circular origin-crossing GFF rendering/search is also a bounded check.
-Neither permits coordinate rewriting/custom renderers. The final verification
-handoff records observed outcomes and exact evidence paths.
+Native multisample synteny renders using independent reference deltas; combined
+BAM and per-pair synteny remain available. Circular origin-crossing GFF features
+retain supplied coordinates and are searchable, but display only the segment up
+to the sequence end; the wrapped portion is not shown. No coordinate rewriting
+or custom renderer is applied. The verification handoff records exact evidence.
 
 ## Versions, limitations and checks
 

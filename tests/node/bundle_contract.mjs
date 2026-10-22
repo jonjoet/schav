@@ -116,6 +116,9 @@ test('portable copies, checksums, Desktop templates and relocation without a bro
   for (const name of ['config.json', 'view.observed.A.config.json', 'multisample-synteny.candidate.config.json'])
     assertPortableConfig(JSON.parse(readFileSync(join(relocated, name))), relocated);
   const manifest = JSON.parse(readFileSync(join(relocated, 'manifest.json')));
+  assert.match(manifest.multisample_synteny, /renders/);
+  assert.match(manifest.circular_gff_rendering, /wrapped portion not shown/);
+  assert(!readFileSync(join(relocated, 'README.txt'), 'utf8').includes('pending'));
   for (const file of manifest.files) assert.equal(sha256File(join(relocated, file.path)), file.sha256);
   assert(manifest.files.find(f => f.path.endsWith('query.full.vcf.gz')).coordinate_assemblies.some(k => k[0] === 'observed'));
   const result = spawnSync('/bin/bash', [join(relocated, 'resolve-local.sh')], { encoding: 'utf8' });

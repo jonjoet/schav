@@ -12,6 +12,8 @@ const json = (name, value) => writeFileSync(join(artifacts, name), JSON.stringif
 const bundlePath = group => join(results, 'final_outputs', group, `${group}.jbrowse`);
 const config = (group, name = 'config.json') => JSON.parse(readFileSync(join(bundlePath(group), name)));
 const outcome = { checks: [], bounded: {}, errors: [] };
+writeFileSync(join(artifacts, 'console.log'), '');
+writeFileSync(join(artifacts, 'network.log'), '');
 const server = await serve({ '/bundles/': join(results, 'final_outputs'), '/': '/opt/jbrowse' });
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 
@@ -64,6 +66,15 @@ async function openTrack(page, id) {
   await page.waitForTimeout(1200);
 }
 
+async function waitForTrack(page, id, type) {
+  await page.waitForFunction(({ id, type }) => {
+    const display = window.JBrowseSession.views[0].tracks.find(t => t.configuration.trackId === id)?.displays[0];
+    if (!display || display.type !== type) return false;
+    const blocks = [...(display.blockState?.values() || [])];
+    return !display.error && blocks.length > 0 && blocks.every(b => b.filled && !b.error);
+  }, { id, type }, { timeout: 30000 });
+}
+
 async function navigate(page, locus) {
   const inputs = page.locator('input');
   for (let i = 0; i < await inputs.count(); i++) {
@@ -80,18 +91,26 @@ try {
     assert.equal(await page.evaluate(() => window.JBrowseSession.views[0].type), 'LinearGenomeView');
     assert(await page.evaluate(() => window.JBrowseSession.views[0].tracks.some(t => t.displays[0].type === 'LinearSNPCoverageDisplay')));
     assert(!await page.evaluate(() => window.JBrowseSession.views[0].tracks.some(t => t.type === 'VariantTrack')));
+    const donorTracks = config('compare').tracks.filter(t => t.trackId.endsWith('_gff') || t.trackId.endsWith('_bam'));
+    assert(donorTracks.some(t => t.trackId.endsWith('_gff')) && donorTracks.some(t => t.trackId.endsWith('_bam')));
+    assert(await page.evaluate(ids => window.JBrowseSession.views[0].tracks.every(t => !ids.includes(t.configuration.trackId)), donorTracks.map(t => t.trackId)));
     await navigate(page, 'ref_chr:5500..6500');
     await capture(page, 'compare-snp-coverage');
     const bamTrack = config('compare').tracks.find(t => t.metadata?.coverage);
     await page.evaluate(id => {
       const track = window.JBrowseSession.views[0].tracks.find(t => t.configuration.trackId === id);
-      track.setDisplay(`${id}-LinearAlignmentsDisplay`);
+      track.replaceDisplay(track.displays[0].configuration.displayId, `${id}-LinearAlignmentsDisplay`);
     }, bamTrack.trackId);
-    await page.waitForTimeout(1200);
+    await waitForTrack(page, bamTrack.trackId, 'LinearAlignmentsDisplay');
     await capture(page, 'compare-detailed-alignments');
-    const donor = config('compare').tracks.find(t => t.trackId.endsWith('_gff') && t.assemblyNames[0] === bamTrack.assemblyNames[0]);
+    const donor = donorTracks.find(t => t.trackId.endsWith('_gff') && t.name.includes('focused') && t.assemblyNames[0] === bamTrack.assemblyNames[0]);
     await openTrack(page, donor.trackId);
     await navigate(page, 'ref_chr:1800..4200');
+    await waitForTrack(page, donor.trackId, 'LinearBasicDisplay');
+    const focusedBam = donorTracks.find(t => t.trackId.endsWith('_bam') && t.name.includes('focused') && t.assemblyNames[0] === bamTrack.assemblyNames[0]);
+    await openTrack(page, focusedBam.trackId);
+    await waitForTrack(page, focusedBam.trackId, focusedBam.displays[0].type);
+    await capture(page, 'compare-focused-donor-bam');
   });
   for (const sample of ['A', 'B', 'C']) await load('compare', `view.observed.${sample}.config.json`, `observed-${sample}`, async page => {
     const ids = await page.evaluate(() => window.JBrowseSession.views[0].tracks.map(t => t.configuration.trackId));
@@ -140,3 +159,4 @@ try {
   json('inspection.json', outcome);
 }
 console.log(JSON.stringify(outcome, null, 2));
+if (outcome.errors.length) process.exitCode = 1;

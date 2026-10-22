@@ -46,6 +46,7 @@ def discoverInputs(values, launchBase) {
                 table.separator = path.fileName.toString().toLowerCase().endsWith('.tsv') ? '\t' : ','
                 def rows = file(path.toString(), glob: false).splitCsv(header: false, sep: table.separator, quote: '"', strip: false)
                     .collect { row -> row.collect { cell -> cell == null ? '' : cell.toString() } }
+                    .findAll { row -> row && !(row.size() == 1 && row[0] == '') }
                 def header = rows ? rows[0].collect { cell -> cell.replaceFirst(/^\uFEFF/, '') } : []
                 rows.drop(1).eachWithIndex { row, index ->
                     header.eachWithIndex { col, colIndex ->

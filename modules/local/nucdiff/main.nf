@@ -1,6 +1,6 @@
 process NUCDIFF {
     tag "${meta.group}/${meta.sample}"
-    label 'process_medium'
+    label 'process_low'
 
     input:
     tuple val(meta), path(reference, stageAs: 'reference/sequence.fasta'), path(reference_fai, stageAs: 'reference/sequence.fasta.fai'),
@@ -14,6 +14,6 @@ process NUCDIFF {
     script:
     """
     mkdir raw
-    nucdiff reference/sequence.fasta query/sequence.fasta raw alignment --nucmer_opt '--minmatch ${options.nucmer_minmatch}'
+    nucdiff reference/sequence.fasta query/sequence.fasta raw alignment --proc ${task.cpus} --nucmer_opt '--minmatch ${options.nucmer_minmatch}'
     """
 }

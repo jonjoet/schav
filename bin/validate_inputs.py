@@ -67,9 +67,8 @@ class Validator:
                 header = next(reader, [])
                 if len(header) != len(set(header)) or set(header) != set(HEADERS[name]):
                     raise ValueError(f"expected exactly headers {','.join(HEADERS[name])}; found {header}")
-                for row_no, cells in enumerate(reader, 2):
-                    if not cells:
-                        continue
+                # Match discovery's nonempty CSV-record numbering, not physical lines.
+                for row_no, cells in enumerate((row for row in reader if row), 2):
                     if len(cells) != len(header):
                         self.errors.append(f"{name} row {row_no}: expected {len(header)} cells, found {len(cells)}")
                         continue
@@ -292,9 +291,9 @@ def write_reports(destination, normalized, validation, rows):
     for name, data in (("inputs.normalized.json", normalized), ("validation.json", validation)):
         (destination / name).write_text(json.dumps(data, indent=2) + "\n")
     with (destination / "selection.tsv").open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, SELECTION_FIELDS, delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+        handle.write("\t".join(SELECTION_FIELDS) + "\n")
+        for row in rows:
+            handle.write("\t".join(str(row[field]) for field in SELECTION_FIELDS) + "\n")
 
 
 def main():

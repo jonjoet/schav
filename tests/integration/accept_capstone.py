@@ -11,7 +11,7 @@ from pathlib import Path
 
 def table(path):
     with path.open() as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+        return list(csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
 
 
 def vcf(path):
@@ -100,6 +100,10 @@ def accept(root):
     for target in targets:
         assert {p.name for p in target.iterdir()} == required, target
         focused, full = table(target / "focused.placements.tsv"), table(target / "full.placements.tsv")
+        for name in ("full.placements.tsv", "focused.placements.tsv", "differences.tsv"):
+            lines = (target / name).read_text().splitlines()
+            for line in lines[1:]:
+                json.loads(line.split("\t")[3])
         group = target.relative_to(final).parts[0]
         exact_id = "circle_exact" if group == "observed_donor" else "exact"
         exact = [r for r in full if r["donor_id"] == exact_id and r["start"] != ""]

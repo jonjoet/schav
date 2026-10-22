@@ -1,4 +1,6 @@
+import csv
 import gzip
+import io
 import itertools
 import json
 import os
@@ -11,6 +13,18 @@ from make_fixtures import make_fixtures
 
 
 class ValidationTests(unittest.TestCase):
+    def test_blank_csv_records_use_matching_nonempty_record_numbers(self):
+        root = self.case("1100", no_sample=True)
+        path = root / "groups.tsv"
+        header, row = path.read_text().splitlines()
+        text = header + "\n" + row + "\n\n" + row.replace("g\t", "g2\t", 1) + "\n"
+        path.write_text(text)
+        raw = list(csv.reader(io.StringIO(text), delimiter="\t"))
+        self.assertEqual([i for i, row in enumerate(raw[1:], 2) if row], [2, 4])
+        manifest = staged_manifest(root)
+        self.assertEqual(sorted({entry["row"] for entry in manifest["files"]}), [2, 3])
+        self.assertTrue(validate(root, manifest=manifest)[0]["valid"])
+
     def case(self, bits="1111", no_sample=False):
         root = scratch("validator")
         (root / "ref.fasta").write_text(">ref:1 description\n" + "A" * 10000 + "\n")

@@ -1,25 +1,5 @@
 #!/usr/bin/env python3
-# MIT License
-#
-# Copyright (c) 2026 Jonathan Turner
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# Adapted from cc_gcev ff07be6 (MIT; see THIRD_PARTY_LICENSES.txt).
 
 """Summarize one reference or observed target from canonical SAM-derived PAF.
 
@@ -31,7 +11,6 @@ half-open; GFF3 coordinates are 1-based, closed.
 """
 
 import argparse
-import csv
 import hashlib
 import json
 import re
@@ -1094,15 +1073,14 @@ def write_focus_keys(path, rows):
                 "chain_id": row["chain_id"],
             }
         )
-    with open(path, "w", newline="") as handle:
-        writer = csv.DictWriter(
-            handle,
-            fieldnames=FOCUS_KEY_FIELDS,
-            delimiter="\t",
-            lineterminator="\n",
-        )
-        writer.writeheader()
-        writer.writerows(output)
+    write_tsv(path, FOCUS_KEY_FIELDS, output)
+
+
+def write_tsv(path, fields, rows):
+    with open(path, "w") as handle:
+        handle.write("\t".join(fields) + "\n")
+        for row in rows:
+            handle.write("\t".join(str(row[field]) for field in fields) + "\n")
 
 
 def write_gff(path, rows, focused=False):
@@ -1197,10 +1175,7 @@ def write_differences(path, rows):
             row["donor_start"],
         )
     )
-    with open(path, "w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=DIFFERENCE_FIELDS, delimiter="\t")
-        writer.writeheader()
-        writer.writerows(output)
+    write_tsv(path, DIFFERENCE_FIELDS, output)
 
 
 def main():
@@ -1246,11 +1221,7 @@ def main():
             ("full.placements.tsv", TSV_FIELDS, rows),
             ("focused.placements.tsv", FOCUSED_FIELDS, focused),
         ):
-            with (out / filename).open("w", newline="") as handle:
-                writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t",
-                                        lineterminator="\n")
-                writer.writeheader()
-                writer.writerows(table)
+            write_tsv(out / filename, fields, table)
         write_gff(out / "full.placements.gff3", rows)
         write_gff(out / "focused.placements.gff3", selected, focused=True)
         write_focus_keys(args.out_focus_keys, selected)

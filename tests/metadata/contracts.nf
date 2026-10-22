@@ -49,6 +49,9 @@ workflow {
         rejects({ normalizeOptions(values + [donor_near_full_fraction: fraction]) }, 'must be in (0,1]')
     }
     assert normalizeOptions(values + [region_cap: 0]).region_cap == 0
+    def hugeWindow = normalizeOptions(values + [sequence_end_window: '214748364812345678901234567890']).sequence_end_window
+    assert hugeWindow instanceof BigInteger && hugeWindow.toString() == '214748364812345678901234567890'
+    assert new groovy.json.JsonSlurper().parseText(groovy.json.JsonOutput.toJson([window: hugeWindow])).window == hugeWindow
     def root = new File(workflow.launchDir.toString(), 'gate-cases')
     statusCase(new File(root, 'success'), true, true)
     statusCase(new File(root, 'invalid'), false, false)
@@ -74,6 +77,15 @@ workflow {
     assert staged.manifest.files[0].spelling == './ref, space.fasta'
     assert staged.manifest.files[0].staged == 'inputs/0001/ref, space.fasta'
     assert staged.manifest.files[1].error.contains('missing')
+    def blankCsv = new File(discovery, 'blank.csv')
+    blankCsv.text = 'group,reference_fasta,reference_gff,reference_topology,donor_fasta,donor_gff\ng,"./ref, space.fasta",,linear,,\n\ng2,"./ref, space.fasta",,linear,,\n'
+    def rawBlankRows = file(blankCsv.toString(), glob: false).splitCsv(header: false, sep: ',', quote: '"', strip: false)
+    def groovyRows = rawBlankRows.withIndex().findAll { row, index -> row[0] in ['g', 'g2'] }.collect { row, index -> index + 1 }
+    def blankStaged = discoverInputs([groups: blankCsv.toString()], java.nio.file.Paths.get(discovery.toString()))
+    assert blankStaged.manifest.files.collect { it.row } == [2, 3]
+    new File(workflow.launchDir.toString(), 'csv-blank-numbering.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
+        groovy_splitCsv_rows: groovyRows, python_csv_raw_rows: [2, 4],
+        disagree: groovyRows != [2, 4], normalized_nonempty_rows: blankStaged.manifest.files.collect { it.row }])) + '\n'
     def missing = discoverInputs([groups: 'absent.tsv', input_base: discovery.toString()], java.nio.file.Paths.get(workflow.launchDir.toString()))
     assert missing.table_files == [] && missing.manifest.tables[0].error
     def noBase = discoverInputs([groups: 'groups.csv'], java.nio.file.Paths.get(discovery.toString()))

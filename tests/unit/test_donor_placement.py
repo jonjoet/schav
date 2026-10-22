@@ -15,7 +15,7 @@ import summarize_donor_placements as donor
 
 def table(path):
     with path.open() as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+        return list(csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
 
 
 def sam_record(name, flag, pos, cigar, cs, *, sa="", nm=0):
@@ -112,6 +112,8 @@ class DonorPlacementTests(unittest.TestCase):
                                              (ROOT / "docs/interfaces/donor-evidence.md").read_text())
                 for name, expected in zip(("full.placements.tsv", "focused.placements.tsv", "differences.tsv"), expected_headers):
                     self.assertEqual((self.root / "products" / name).read_text().splitlines()[0].split("\t"), expected.split(","))
+                    for line in (self.root / "products" / name).read_text().splitlines()[1:]:
+                        self.assertEqual(line.split("\t")[3], meta["coordinate_assembly"])
                 self.assertEqual(len(expected_headers), 3)
                 for row in full + focused + diffs:
                     self.assertEqual(row["frame"], frame)

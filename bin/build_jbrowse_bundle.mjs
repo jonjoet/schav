@@ -178,8 +178,8 @@ export function buildConfig(inventory) {
     defaultSession: { id: `${pair.id}_session`, name: `${pair.meta.sample} ↔ reference`, views: [syntenyView(pair)] } } });
   let multisample = null;
   if (pairs.length > 1) {
-    // shortcut: native adjacent-row view repeats the shared reference; verify once
-    // in task 7, then retain the accepted combined-BAM/per-pair fallback if needed.
+    // shortcut: native adjacent-row view repeats the shared reference; retain
+    // combined-BAM/per-pair alternatives for datasets the native view cannot render.
     const rows = [pairs[0].query, pairs[0].reference], levels = [[pairs[0].id]];
     for (const [i, pair] of pairs.slice(1).entries()) {
       rows.push(pair.query); levels.push([pair.id]);
@@ -299,7 +299,7 @@ export function buildBundle(inventory, products, prepared, outdir, versions, ind
     json(join(outdir, 'view.multisample.template.jbrowse'), localizeUris(built.multisample));
   }
   writeResolvers(inventory.group, outdir);
-  writeFileSync(join(outdir, 'README.txt'), `${inventory.group} — JBrowse Desktop/Web 4.3.0\n\nKeep this folder together; all data are local. Run ./resolve-local.sh and open ${inventory.group}.local.jbrowse in Desktop 4.3.0. On Windows run resolve-local.cmd. Web uses config.json with a locally served pinned Web 4.3.0 runtime.\n\nCoordinate presets (./resolve-local.sh <name>, or Web <name>.config.json):\n${built.presets.map(p => `${p.name}: ${p.label}`).join('\n')}\n\nVCFs and donor BAMs start closed. Query presets restore review regions and annotations. Coverage is assembly-alignment coverage, not read depth or copy number. Donor-main-evidence groups open focused placement GFFs and supplied annotations. Donor sources remain separate coordinates. Reads are validated but not analysed in milestone 1.\n\n${built.multisample ? 'The native multisample synteny candidate repeats reference rows so every ribbon uses an existing independent reference alignment. Rendering is pending the single task-7 browser pass; combined BAM and per-sample synteny remain available.\n' : ''}Circular GFF features retain supplied coordinates; origin-crossing rendering is pending the bounded browser check. Review BED upper padding remains unbounded; display navigation may clamp to sequence length.\n`);
+  writeFileSync(join(outdir, 'README.txt'), `${inventory.group} — JBrowse Desktop/Web 4.3.0\n\nKeep this folder together; all data are local. Run ./resolve-local.sh and open ${inventory.group}.local.jbrowse in Desktop 4.3.0. On Windows run resolve-local.cmd. Web uses config.json with a locally served pinned Web 4.3.0 runtime.\n\nCoordinate presets (./resolve-local.sh <name>, or Web <name>.config.json):\n${built.presets.map(p => `${p.name}: ${p.label}`).join('\n')}\n\nVCFs and donor BAMs start closed. Query presets restore review regions and annotations. Coverage is assembly-alignment coverage, not read depth or copy number. Donor-main-evidence groups open focused placement GFFs and supplied annotations. Donor sources remain separate coordinates. Reads are validated but not analysed in milestone 1.\n\n${built.multisample ? 'The native multisample synteny candidate repeats reference rows so every ribbon uses an existing independent reference alignment. The native multisample view renders; combined BAM and per-sample synteny remain available.\n' : ''}Circular origin-crossing GFF features retain supplied coordinates and display only the segment up to the sequence end; the wrapped portion is not shown. Review BED upper padding remains unbounded; display navigation may clamp to sequence length.\n`);
   assertNoSymlinks(outdir);
   const ownership = path => {
     for (const assembly of inventory.assemblies) if (path.startsWith(`${assembly.directory}/`)) return [assembly.meta.assembly_key];
@@ -318,8 +318,8 @@ export function buildBundle(inventory, products, prepared, outdir, versions, ind
   json(join(outdir, 'manifest.json'), { schema_version: 1, group: inventory.group, jbrowse_version: '4.3.0', origin_frame: 'original',
     assemblies: inventory.assemblies.map(a => ({ assembly_key: a.meta.assembly_key, contigs: a.meta.contigs, directory: a.directory })),
     donor_main_evidence: built.donorMain, initial_assembly: built.firstAssembly, sample_order: inventory.sample_order,
-    multisample_synteny: built.multisample ? 'native candidate pending task-7 browser verification' : null,
-    circular_gff_rendering: 'unchanged records; origin-crossing rendering pending task-7 browser verification',
+    multisample_synteny: built.multisample ? 'native reference-aligned view renders; combined BAM and per-pair views retained' : null,
+    circular_gff_rendering: 'supplied coordinates retained; segment up to sequence end displayed; wrapped portion not shown',
     software_versions: versions, files });
   return built;
 }
