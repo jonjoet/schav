@@ -21,12 +21,14 @@ async function capture(page, label) {
   await page.screenshot({ path: join(artifacts, `${label}.png`), fullPage: true });
   writeFileSync(join(artifacts, `${label}.txt`), await page.locator('body').innerText());
   json(`${label}.state.json`, await page.evaluate(() => {
+    const displayState = d => ({ type: d.type, error: d.error ? String(d.error) : null,
+      blocks: [...(d.blockState?.values() || [])].map(b => ({ filled: b.filled, error: b.error ? String(b.error) : null,
+        featureCount: b.features?.size, layoutCount: b.layout?.indexData?.length })),
+      children: [d.PileupDisplay, d.SNPCoverageDisplay].filter(Boolean).map(displayState) });
     const snapshot = view => ({ type: view.type, id: view.id, displayedRegions: view.displayedRegions?.map(r => ({
       refName: r.refName, assemblyName: r.assemblyName, start: r.start, end: r.end })),
       tracks: view.tracks?.map(t => ({ id: t.configuration.trackId, type: t.type,
-        displays: t.displays.map(d => ({ type: d.type, error: d.error ? String(d.error) : null,
-          blocks: [...(d.blockState?.values() || [])].map(b => ({ filled: b.filled, error: b.error ? String(b.error) : null,
-            featureCount: b.features?.size, layoutCount: b.layout?.indexData?.length })) })) })),
+        displays: t.displays.map(displayState) })),
       views: view.views?.map(snapshot) });
     return window.JBrowseSession?.views.map(snapshot);
   }));
@@ -70,8 +72,11 @@ async function waitForTrack(page, id, type) {
   await page.waitForFunction(({ id, type }) => {
     const display = window.JBrowseSession.views[0].tracks.find(t => t.configuration.trackId === id)?.displays[0];
     if (!display || display.type !== type) return false;
-    const blocks = [...(display.blockState?.values() || [])];
-    return !display.error && blocks.length > 0 && blocks.every(b => b.filled && !b.error);
+    const children = display.PileupDisplay ? [display.PileupDisplay, display.SNPCoverageDisplay] : [display];
+    return children.every(d => {
+      const blocks = [...(d?.blockState?.values() || [])];
+      return d && !d.error && blocks.length > 0 && blocks.every(b => b.filled && !b.error);
+    });
   }, { id, type }, { timeout: 30000 });
 }
 
