@@ -35,7 +35,9 @@ shared="$SCHAV_RUN_BASE/nextflow-dist-$key"
 jar_name="nextflow-$version-one.jar"
 packaged="/.nextflow/framework/$version/$jar_name"
 # Verify against the pinned container on every use, not a writable cache manifest.
-check=(docker run --rm --network none --user "$(id -u):$(id -g)" --cpus 2 --memory 2g --entrypoint /usr/bin/sha256sum "$image_id" "$packaged")
+# The pinned image's /.nextflow is root-only. These two read-only image checks
+# have no host mounts; the actual Nextflow runtime below uses the caller's UID/GID.
+check=(docker run --rm --network none --cpus 2 --memory 2g --entrypoint /usr/bin/sha256sum "$image_id" "$packaged")
 printf '%q ' "${check[@]}" > "$case_dir/jar-check-command.txt"
 printf '\n' >> "$case_dir/jar-check-command.txt"
 "${check[@]}" > "$case_dir/pinned-jar.sha256"
@@ -54,9 +56,9 @@ set +e
         cp "$case_dir/image.json" "$stage/image.json"
         printf '%s\n' "$image_id" > "$stage/image.id"
         mkdir -p "$stage/framework/$version"
-        printf '%q ' docker run --rm --network none --entrypoint /bin/cat "$image_id" "$packaged" > "$stage/extract-command.txt"
+        printf '%q ' docker run --rm --network none --cpus 2 --memory 2g --entrypoint /bin/cat "$image_id" "$packaged" > "$stage/extract-command.txt"
         printf '\n' >> "$stage/extract-command.txt"
-        docker run --rm --network none --user "$(id -u):$(id -g)" --cpus 2 --memory 2g --entrypoint /bin/cat "$image_id" "$packaged" > "$stage/framework/$version/$jar_name"
+        docker run --rm --network none --cpus 2 --memory 2g --entrypoint /bin/cat "$image_id" "$packaged" > "$stage/framework/$version/$jar_name"
         printf '%s  framework/%s/%s\n' "$expected_digest" "$version" "$jar_name" > "$stage/jar.sha256"
         (cd "$stage" && sha256sum --check jar.sha256)
         chmod 444 "$stage/framework/$version/$jar_name"
