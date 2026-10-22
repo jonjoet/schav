@@ -2,6 +2,7 @@ include { validateResources; normalizeOptions; normalizeBoolean; resourceCpu; re
 include { publishAndDecide; requireFreshDestination } from '../../subworkflows/local/validation_gate'
 include { discoverInputs } from '../../subworkflows/local/input_bootstrap'
 include { logicalAssemblies; preparationRequests; targetMeta; PREPARE_INPUTS } from '../../subworkflows/local/prepare_inputs'
+include { routeInputs; groupProductInputs } from '../../subworkflows/local/route_inputs'
 
 def rejects(action, message) {
     def rejected = false
@@ -94,5 +95,25 @@ workflow {
     assert target.coordinate_assembly == '["observed","s"]'
     assert target.origin_frame == 'original' && target.contigs == contigs
     assert !observed.containsKey('target')
+    def donor = ref + [assembly_key: ['donor', 'g'], owner_kind: 'donor', group: 'g', warnings: ['linear donor warning']]
+    plan.groups[0].donor = donor
+    plan.options = normalizeOptions(values)
+    plan.assignments = [[group: 'g', sample: 's', order: 0]]
+    plan.produced_groups = ['g']
+    plan.selected_analyses = [[group: 'g', sample: 's', operation: 'assembly_comparison'],
+        [group: 'g', sample: '', operation: 'assembly_summary'], [group: 'g', sample: '', operation: 'donors_to_reference'],
+        [group: 'g', sample: 's', operation: 'donors_to_assembly']]
+    def source = java.nio.file.Paths.get(discovery.toString(), 'ref, space.fasta')
+    def assets = [[ref + [group: 'g'], source, source, []], [observed, source, source, []], [donor, source, source, []]]
+    def routes = routeInputs(plan, assets)
+    assert routes.comparisons.size() == 1 && routes.summary.size() == 1 && routes.donors.size() == 2
+    assert routes.donors[0][0].sample == '' && routes.donors[0][0].target == 'reference'
+    assert routes.donors[1][0].sample == 's' && routes.donors[1][0].target == 'observed'
+    assert routes.donors.every { it[5] == [] && it[0].donor_warnings == ['linear donor warning'] }
+    def products = groupProductInputs(plan, assets, [], [], [])
+    assert products.size() == 1 && products[0][0].group == 'g'
+    def job = new groovy.json.JsonSlurper().parseText(products[0][1])
+    assert job.sample_order == ['s'] && job.assemblies.size() == 3
+    assert job.assemblies.every { it.annotation_files == [] && it.fasta.startsWith('assets/0001/') }
     new File(workflow.launchDir.toString(), 'metadata-ok.txt').text = 'parameter, staging and synchronous gate checks passed; no task scheduled\n'
 }
