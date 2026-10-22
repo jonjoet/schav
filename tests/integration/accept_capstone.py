@@ -39,7 +39,7 @@ def accept(root):
     assert "requested read operations unavailable in milestone 1" in text and "Completion:" in text
     trace = table(results / "pipeline_info/trace.tsv")
     assert trace[0]["name"].endswith("VALIDATE_INPUTS") and trace[0]["task_id"] == "1"
-    jobs = Counter(r["name"].split(":")[-1].split(" (")[0] for r in trace)
+    jobs = Counter(r["name"].split(" (", 1)[0].rsplit(":", 1)[-1] for r in trace)
     for process, count in {"NUCDIFF": 3, "ALIGN_ASSEMBLY": 3, "MERGE_ASSEMBLY_BAMS": 1,
                            "ALIGN_DONORS": 7, "JBROWSE_BUNDLE": 3}.items():
         assert jobs[process] == count, (process, jobs)
