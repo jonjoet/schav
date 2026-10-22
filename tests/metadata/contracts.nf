@@ -18,7 +18,8 @@ def rejects(action, message) {
 def statusCase(root, valid, runnable) {
     def input = new File(root, 'input')
     input.mkdirs()
-    def data = [schema_version: 1, valid: valid, runnable: runnable, plan: valid ? [groups: []] : null]
+    def data = [schema_version: 1, valid: valid, runnable: runnable,
+        plan: valid ? [groups: [], options: [sequence_end_window: new BigInteger('214748364812345678901234567890')]] : null]
     def normalized = new File(input, 'inputs.normalized.json')
     normalized.text = groovy.json.JsonOutput.toJson(data)
     def validation = new File(input, 'validation.json')
@@ -29,6 +30,7 @@ def statusCase(root, valid, runnable) {
     def result = publishAndDecide(normalized, validation, selection,
         new File(dest, 'pipeline_info/inputs.normalized.json'), new File(dest, 'pipeline_info/validation.json'), new File(dest, 'summary/selection.tsv'))
     assert result.valid == valid && result.runnable == runnable
+    if (valid) assert result.plan.options.sequence_end_window == new BigInteger('214748364812345678901234567890')
     assert new File(dest, 'pipeline_info/inputs.normalized.json').text == normalized.text
     assert new File(dest, 'pipeline_info/validation.json').text == validation.text
     assert new File(dest, 'summary/selection.tsv').text == selection.text
@@ -51,7 +53,7 @@ workflow {
     assert normalizeOptions(values + [region_cap: 0]).region_cap == 0
     def hugeWindow = normalizeOptions(values + [sequence_end_window: '214748364812345678901234567890']).sequence_end_window
     assert hugeWindow instanceof BigInteger && hugeWindow.toString() == '214748364812345678901234567890'
-    assert new groovy.json.JsonSlurper().parseText(groovy.json.JsonOutput.toJson([window: hugeWindow])).window == hugeWindow
+    assert new groovy.json.JsonSlurperClassic().parseText(groovy.json.JsonOutput.toJson([window: hugeWindow])).window == hugeWindow
     def root = new File(workflow.launchDir.toString(), 'gate-cases')
     statusCase(new File(root, 'success'), true, true)
     statusCase(new File(root, 'invalid'), false, false)

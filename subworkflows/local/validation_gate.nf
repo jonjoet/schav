@@ -6,7 +6,7 @@ def publishAndDecide(normalized, validation, selection, normalizedDestination, v
         java.nio.file.Files.createDirectories(destination.toAbsolutePath().parent)
         java.nio.file.Files.copy(source, destination, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
     }
-    def parser = new groovy.json.JsonSlurper()
+    def parser = new groovy.json.JsonSlurperClassic()
     def data = parser.parse(new File(normalized.toString()))
     def report = parser.parse(new File(validation.toString()))
     if (data.schema_version != 1 || report.schema_version != 1 ||
