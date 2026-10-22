@@ -1,0 +1,94 @@
+include { validateResources; normalizeOptions; normalizeBoolean; resourceCpu; resourceQuantity; failureMessage } from '../../subworkflows/local/parameter_contract'
+include { publishAndDecide; requireFreshDestination } from '../../subworkflows/local/validation_gate'
+include { discoverInputs } from '../../subworkflows/local/input_bootstrap'
+include { logicalAssemblies; preparationRequests; targetMeta; PREPARE_INPUTS } from '../../subworkflows/local/prepare_inputs'
+
+def rejects(action, message) {
+    def rejected = false
+    try {
+        action.call()
+    } catch (Exception failure) {
+        assert failureMessage(failure).contains(message): failureMessage(failure)
+        rejected = true
+    }
+    assert rejected: 'expected rejection: ' + message
+}
+
+def statusCase(root, valid, runnable) {
+    def input = new File(root, 'input')
+    input.mkdirs()
+    def data = [schema_version: 1, valid: valid, runnable: runnable, plan: valid ? [groups: []] : null]
+    def normalized = new File(input, 'inputs.normalized.json')
+    normalized.text = groovy.json.JsonOutput.toJson(data)
+    def validation = new File(input, 'validation.json')
+    validation.text = groovy.json.JsonOutput.toJson(data + [warnings: [], errors: []])
+    def selection = new File(input, 'selection.tsv')
+    selection.text = 'group\tsample\tread_input\ttarget\toperation\tselection\treason\tdetail\n'
+    def dest = new File(root, 'published')
+    def result = publishAndDecide(normalized, validation, selection,
+        new File(dest, 'pipeline_info/inputs.normalized.json'), new File(dest, 'pipeline_info/validation.json'), new File(dest, 'summary/selection.tsv'))
+    assert result.valid == valid && result.runnable == runnable
+    assert new File(dest, 'pipeline_info/inputs.normalized.json').text == normalized.text
+    assert new File(dest, 'pipeline_info/validation.json').text == validation.text
+    assert new File(dest, 'summary/selection.tsv').text == selection.text
+    return [normalized, validation, selection]
+}
+
+workflow {
+    def values = params.keySet().collectEntries { name -> [(name): params[name]] }
+    assert validateResources(values + [max_cpus: 1, max_memory: '512 MB', max_time: '30min']).cpus == 1
+    rejects({ resourceCpu(0) }, '--max_cpus must be an integer >= 1')
+    rejects({ resourceQuantity('max_memory', 512) }, 'with units')
+    rejects({ resourceQuantity('max_time', '1') }, 'with units')
+    assert !normalizeBoolean('assembly_summary', ' FaLsE ')
+    rejects({ normalizeBoolean('assembly_summary', 'maybe') }, 'must be a boolean')
+    assert !normalizeOptions(values + [assembly_summary: ' FaLsE ']).assembly_summary
+    rejects({ normalizeOptions(values + [unknown_schav_option: true]) }, 'unknown SCHAV option')
+    [0, -0.1, 1.01, 'NaN', null].each { fraction ->
+        rejects({ normalizeOptions(values + [donor_near_full_fraction: fraction]) }, 'must be in (0,1]')
+    }
+    assert normalizeOptions(values + [region_cap: 0]).region_cap == 0
+    def root = new File(workflow.launchDir.toString(), 'gate-cases')
+    statusCase(new File(root, 'success'), true, true)
+    statusCase(new File(root, 'invalid'), false, false)
+    def artifacts = statusCase(new File(root, 'no-analysis'), true, false)
+    def blocker = new File(root, 'blocker')
+    blocker.text = 'file prevents publication'
+    rejects({ publishAndDecide(artifacts[0], artifacts[1], artifacts[2],
+        new File(blocker, 'normalized.json'), new File(root, 'never-validation.json'), new File(root, 'never-selection.tsv')) }, 'blocker')
+    assert !new File(root, 'never-selection.tsv').exists()
+    requireFreshDestination(new File(root, 'success/published'))
+    def finals = new File(root, 'existing/final_outputs/g')
+    finals.mkdirs()
+    rejects({ requireFreshDestination(new File(root, 'existing')) }, 'populated final_outputs')
+
+    def discovery = new File(workflow.launchDir.toString(), 'discovery')
+    discovery.mkdirs()
+    new File(discovery, 'ref, space.fasta').text = '>seq:1\nACGT\n'
+    new File(discovery, 'groups.csv').text = '\uFEFFgroup,reference_fasta,reference_gff,reference_topology,donor_fasta,donor_gff\r\ng,"./ref, space.fasta",,linear,missing.fasta,\r\n'
+    def staged = discoverInputs([groups: 'groups.csv', input_base: discovery.toString()], java.nio.file.Paths.get(workflow.launchDir.toString()))
+    assert staged.table_files.size() == 1
+    assert staged.input_files.size() == 1
+    assert staged.manifest.files.size() == 2
+    assert staged.manifest.files[0].spelling == './ref, space.fasta'
+    assert staged.manifest.files[0].staged == 'inputs/0001/ref, space.fasta'
+    assert staged.manifest.files[1].error.contains('missing')
+    def missing = discoverInputs([groups: 'absent.tsv', input_base: discovery.toString()], java.nio.file.Paths.get(workflow.launchDir.toString()))
+    assert missing.table_files == [] && missing.manifest.tables[0].error
+    def contigs = [[seqid: 'seq:1', length: 4, topology: 'circular']]
+    def ref = [assembly_key: ['reference', 'g'], owner_kind: 'reference', sample: '',
+        fasta_id: 'f1', gff_id: null, contigs: contigs]
+    def observed = ref + [assembly_key: ['observed', 's'], owner_kind: 'observed', sample: 's']
+    def plan = [groups: [[group: 'g', reference: ref, donor: null], [group: 'g2', reference: ref + [assembly_key: ['reference', 'g2']], donor: null]],
+        samples: [[sample: 's', assembly: observed]],
+        files: [f1: [source: new File(discovery, 'ref, space.fasta').toString(), compressed: false]]]
+    assert logicalAssemblies(plan).size() == 3
+    assert preparationRequests(plan).fastas.size() == 1
+    assert preparationRequests(plan).annotations == []
+    def target = targetMeta(observed, 'g', 0)
+    assert target.target == 'observed' && target.sample == 's' && target.group == 'g'
+    assert target.coordinate_assembly == '["observed","s"]'
+    assert target.origin_frame == 'original' && target.contigs == contigs
+    assert !observed.containsKey('target')
+    new File(workflow.launchDir.toString(), 'metadata-ok.txt').text = 'parameter, staging and synchronous gate checks passed; no task scheduled\n'
+}

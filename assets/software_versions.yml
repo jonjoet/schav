@@ -1,0 +1,32 @@
+schema_version: 1
+nucdiff:
+  version: '2.0.3'
+  nucmer: '3.1'
+  image: 'quay.io/biocontainers/nucdiff@sha256:a90cfb5c6434af71c774551258ec381f2c3a40bc28d038ce3ddadd142932e378'
+mapper:
+  minimap2: '2.30-r1287'
+  samtools: '1.22.1'
+  linked_htslib: '1.23.1'
+  image: 'quay.io/biocontainers/mulled-v2-66534bcbb7031a148b13e2ad42583020b9cd25c4@sha256:1eee808af2175f335e64d34fcb9e3875a3222d59c404ca9bce5d26c6384bd89c'
+tracks:
+  bgzip: '1.22.1'
+  tabix: '1.22.1'
+  image: 'quay.io/biocontainers/htslib@sha256:ff9d466929dc2d587128afc213fc4516d936ccc5e7fa39f39d3769f76b471293'
+jbrowse:
+  cli: '4.3.0'
+  node: '22.22.2'
+  image: 'quay.io/biocontainers/jbrowse2@sha256:80f091a08e1735ae1f50f79ec9061b1299ab685abafb8002524517fa46bfd5ae'
+utils:
+  python: '3.12.12'
+  procps: '2:4.0.2-3'
+  base: 'python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c'
+  image: 'schav/utils@sha256:1a382fede064855a39ead32a269e0406490632c590fa7128b3383e8e0091b4fc'
+browser_test:
+  playwright: '1.55.0'
+  jbrowse: '4.3.0'
+  node: '22.18.0'
+  image: 'schav/browser-test@sha256:af4db8267645556f47b841ad0ffcf568716fba7a5960afdcfd494ed3541b5276'
+resource_contract:
+  name: 'cc-resource-v1'
+  source: 'cc_gcev ff07be697a62591c2368c833efcd3036fe28b955'
+  sha256: '2a00165b10f57ba9812aac12debb47abb35c2c716b10d48858ad4b3c194ff398'

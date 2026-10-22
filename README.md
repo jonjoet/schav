@@ -14,9 +14,12 @@ per reference are required. Parent/expected roles, combined runs and possible
 observed-only runs are now being considered together. The exact subset, bundle
 grouping and coordinate handling still need discussion before implementation.
 
-**Status: planning and research only.** This private repository currently holds
-the discussion and evidence inherited from quickalign. It contains no runnable
-pipeline yet. Creating this repository does not authorize pipeline implementation.
+**Status: milestone 1 implementation, Phase A checkpoint.** Input validation,
+selection, shared preparation and pinned verification infrastructure are present.
+Analysis/bundle integration follows in Phase B; this checkpoint is not a complete
+analysis release. The approved scope is the [milestone 1 plan](docs/plans/2026-10-22-milestone-1-plan.md).
+See [tests](tests/README.md), [container locks](docs/containers/README.md) and the
+[frozen donor interface](docs/interfaces/donor-evidence.md).
 
 ## Start here
 

@@ -1,0 +1,11 @@
+# run.sh resolves these paths beside this YAML; table cells resolve beside tables.
+groups: groups.example.tsv
+assignments: assignments.example.tsv
+reads: reads.example.tsv
+outdir: results
+# Reads validate and receive selection warnings only in milestone 1.
+# assembly_comparison: true
+# assembly_summary: true
+# donors_to_reference: true
+# donors_to_assembly: true
+# save_intermediates: false

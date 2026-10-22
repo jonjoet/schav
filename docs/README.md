@@ -16,8 +16,11 @@ shared requirements, stage outcomes, mandatory checks, additional proposed examp
 and open decisions. Independent overview review completed on October 17. The
 [October 21 requirements handback](discussions/2026-10-21-requirements-handback.md)
 preserves the whole delegated discussion report and supersedes conflicting older
-decisions; its accepted answers are incorporated into the overview. No implementation
-tasks have been derived or pipeline work authorized. Await the user's next direction.
+decisions; its accepted answers are incorporated into the overview. The user
+approved the [milestone 1 implementation plan](plans/2026-10-22-milestone-1-plan.md).
+Phase A supplies input/selection contracts, shared preparation and container
+infrastructure; [the donor interface](interfaces/donor-evidence.md) freezes the
+task-4 handoff while the remaining analysis/bundle work proceeds in Phase B.
 
 The [handoff context audit](reviews/2026-10-12-handoff-context-audit.md) checks these
 records against the pre-compaction conversation and original research, and records

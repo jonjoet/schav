@@ -1,0 +1,2 @@
+group	reference_fasta	reference_gff	reference_topology	donor_fasta	donor_gff
+example	/data/reference.fasta	/data/reference.gff3	linear	/data/donors.fasta	""
