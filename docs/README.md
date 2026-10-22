@@ -18,9 +18,13 @@ and open decisions. Independent overview review completed on October 17. The
 preserves the whole delegated discussion report and supersedes conflicting older
 decisions; its accepted answers are incorporated into the overview. The user
 approved the [milestone 1 implementation plan](plans/2026-10-22-milestone-1-plan.md).
-Phase A supplies input/selection contracts, shared preparation and container
-infrastructure; [the donor interface](interfaces/donor-evidence.md) freezes the
-task-4 handoff while the remaining analysis/bundle work proceeds in Phase B.
+The implementation includes input/selection contracts, shared preparation,
+assembly comparison/review, combined BAMs, independent donor evidence and group
+bundles. [The donor interface](interfaces/donor-evidence.md) records the frozen
+contract. The project README covers launch, schemas, options, outputs, coordinates
+and viewing; [container locks](containers/README.md) and [bounded
+verification](../tests/README.md) give versions and recipes. Independent review
+remains a separate gate.
 
 The [handoff context audit](reviews/2026-10-12-handoff-context-audit.md) checks these
 records against the pre-compaction conversation and original research, and records
