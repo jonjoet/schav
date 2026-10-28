@@ -8,7 +8,7 @@ import random
 LENGTHS = (1, 2, 3, 10, 11, 4096)
 
 # Native expectations established BEFORE execution from versioned upstream source:
-# mosdepth v0.3.14 mosdepth.nim coverage(), lines 272-289 and 333-334:
+# mosdepth v0.3.14 mosdepth.nim coverage(), proper_pair guard and inc_coverage():
 # https://github.com/brentp/mosdepth/blob/v0.3.14/mosdepth.nim
 # overlap subtraction requires proper_pair and excludes supplementary records.
 # htslib 1.22.1 sam.c overlap_push()/tweak_overlap_quality():
