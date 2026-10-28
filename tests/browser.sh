@@ -6,6 +6,10 @@ source "$schav_root/tests/lib/provenance.sh"
 schav_init_run browser probe
 trap 'printf "%s\n" "$?" > "$SCHAV_RUN_DIR/exit-code.txt"' EXIT
 printf 'browser_artifacts: %s\n' "$SCHAV_RUN_DIR"
+printf 'results: %s\n' "$schav_results" > "$SCHAV_RUN_DIR/bundle-input.txt"
+if [[ -f "$schav_results/BUNDLE_PROVENANCE.txt" ]]; then
+    cp "$schav_results/BUNDLE_PROVENANCE.txt" "$SCHAV_RUN_DIR/BUNDLE_PROVENANCE.txt"
+fi
 docker run --rm --network none --cpus 2 --memory 2g --user "$(id -u):$(id -g)" --shm-size=512m \
     -v "$schav_root:$schav_root:ro" -v "$schav_results:$schav_results:ro" -v "$SCHAV_RUN_DIR:$SCHAV_RUN_DIR" \
     -w "$SCHAV_RUN_DIR" --entrypoint node \

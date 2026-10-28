@@ -113,6 +113,7 @@ class ReadFrameTests(unittest.TestCase):
         root, job, records = self.selected_case(lengths=(10, 11), nonconstant=True, uncovered=True)
         select(job, root / "selected")
         coverage = (root / "selected/coverage.bedgraph").read_text().splitlines()
+        self.assertFalse((root / "selected/spools").exists())
         self.assertEqual(coverage[-1], "a_last\t0\t11\t0")
         # REF=N produces a gap for ref/nonref; defined zeroes remain explicit.
         ref = (root / "selected/composition.ref.bedgraph").read_text()
@@ -170,3 +171,4 @@ class ReadFrameTests(unittest.TestCase):
             handle.write("\n".join(lines) + "\n")
         with self.assertRaisesRegex(ValueError, "selected REF"):
             select(job, root / "selected")
+        self.assertTrue((root / "selected/spools/counts.middle.tsv").exists())

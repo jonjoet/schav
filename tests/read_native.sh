@@ -6,9 +6,6 @@ schav_init_run read-native unit
 trap 'printf "%s\n" "$?" > "$SCHAV_RUN_DIR/exit-code.txt"' EXIT
 mkdir -p "$SCHAV_RUN_DIR/tmp"
 printf 'native_artifacts: %s\n' "$SCHAV_RUN_DIR"
-curl -fsSL https://raw.githubusercontent.com/brentp/mosdepth/v0.3.14/mosdepth.nim -o "$SCHAV_RUN_DIR/mosdepth-v0.3.14.nim"
-curl -fsSL https://raw.githubusercontent.com/samtools/htslib/1.22.1/sam.c -o "$SCHAV_RUN_DIR/htslib-1.22.1-sam.c"
-sha256sum "$SCHAV_RUN_DIR/mosdepth-v0.3.14.nim" "$SCHAV_RUN_DIR/htslib-1.22.1-sam.c" > "$SCHAV_RUN_DIR/native-source.sha256"
 schav_docker=(docker run --rm --cpus 2 --memory 2g --user "$(id -u):$(id -g)" --network none
     -v "$schav_root:$schav_root:ro" -v "$SCHAV_RUN_DIR:$SCHAV_RUN_DIR" -w "$SCHAV_RUN_DIR"
     -e "TMPDIR=$SCHAV_RUN_DIR/tmp" -e PYTHONDONTWRITEBYTECODE=1 --entrypoint /bin/bash)

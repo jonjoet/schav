@@ -4,8 +4,8 @@ import argparse
 import json
 from pathlib import Path
 import platform
-import shutil
 
+from group_products import copy_read_payload
 from read_composition import FRACTIONS
 
 COVERAGE_POLICY = dict(exclude_flags=1796, min_mapping_quality=0, min_base_quality=None,
@@ -26,7 +26,7 @@ def package(job, selected, bigwigs, counts, out, image):
         source = Path(source)
         if not source.is_file() or source.stat().st_size == 0:
             raise ValueError(f"missing/empty required read product: {name}")
-        shutil.copyfile(source, out / name)
+        copy_read_payload(source, out / name)
         files[name] = dict(size=(out / name).stat().st_size)
 
     frames = job["frames"]

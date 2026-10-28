@@ -48,10 +48,17 @@ all outputs and `work/`. Long-read observations are pending until that capstone.
 bundles/presets, with network restricted to its local byte-range server. It checks
 linear coverage and the native UI log menu, closed BAM/composition defaults,
 on-demand fractions/depth, reference/own navigation, own-sample overlays and M1
-coexistence. Rotated on/off remains a Node file-contract check. Keep screenshots,
+coexistence. Captures wait for all open track blocks, loading/index placeholders
+to disappear and browser paint. Blob URL lifecycle and failed-request display
+context are retained to distinguish native cancellation from display failures.
+Rotated on/off remains a Node file-contract check. Keep screenshots,
 console/network logs, `inspection.json` and `inspection.md`; the agent must inspect
 pixels and add observations before accepting the pass. This recipe is prepared,
 not executed, at phase 3.
+For an authorized browser-only follow-up, use retained analytical products and
+the production bundle builder, without remapping/recounting. Record analytical
+input SHA/path and builder SHA in the new results' `BUNDLE_PROVENANCE.txt`;
+`browser.sh` retains that file and its exact results path with browser provenance.
 
 A failed capstone gets at most one fix/rerun, then stop/report. Stop on Docker
 failure twice or the same failure three times. No automatic retries or real-data
@@ -84,8 +91,10 @@ and asserting exact count/quality/flag/overlap expectations through pinned nativ
 tools. Native expectations are documented beside `make_native_fixture()` from
 mosdepth v0.3.14 and linked HTSlib 1.22.1 source, before observed results. All
 containers use 2 CPUs/2 GiB, caller UID/GID, no network, and `--rm`. The batch
-retains source files, expected JSON, SAM/BAM/pileup/counts/coverage, stderr and
+retains expected JSON, SAM/BAM/pileup/counts/coverage, stderr and
 `native-acceptance.json`; no second pileup/CIGAR counter or BigWig reader is added.
+Versioned source URLs/guard anchors remain beside the fixture. Established source
+snapshots retain their historical provenance; native runs need no source downloads.
 
 `tests/metadata/contracts.nf` also checks exact read/frame job keys, ordered mates
 with colliding basenames, reference sample identity, own targets, repeated groups,

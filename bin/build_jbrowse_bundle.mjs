@@ -192,7 +192,7 @@ export function buildConfig(inventory) {
         displays: [{ type: 'LinearWiggleDisplay', displayId: `${id}-LinearWiggleDisplay`, defaultRendering: 'line', scaleType: 'linear' }] });
     }
   }
-  const donorMain = inventory.donors.length > 0 && !inventory.comparisons.length && !inventory.summary && !readEntries.length;
+  const donorMain = inventory.donors.length > 0 && !inventory.comparisons.length && !inventory.summary;
   const visibleFor = entry => {
     const visible = [];
     const add = id => { if (tracks.some(t => t.trackId === id)) visible.push(id); };

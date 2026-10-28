@@ -261,8 +261,10 @@ Combined reference SNP/assembly-alignment coverage opens when generated; coverag
 is not read depth or copy number. Detailed alignments use the same BAM. A single
 comparison opens its synteny pair; multiple comparisons prefer the combined
 summary, otherwise the first pair. Observed presets restore review/annotation.
-Both-frame VCFs start closed. Donor BAM/GFF normally start closed; if donors are
-the group's only runnable evidence, focused GFF and annotations open, never BAM.
+Both-frame VCFs start closed. Donor BAM/GFF normally start closed; runnable donor
+placements open focused GFF and annotations when the group has neither a runnable
+assembly comparison nor an assembly summary, including alongside read coverage.
+Donor BAM remains closed.
 Reference groups start on reference evidence, otherwise the first observed target
 with evidence. Observed-only groups start in assignment order, without overlay;
 available observed coordinates without selected evidence say so. Donor sources stay separate.

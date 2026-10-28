@@ -178,6 +178,8 @@ def select(job, out):
             select_coverage(frames, reference, maps, out)
         (out / "selection.json").write_text(json.dumps(dict(metrics=metrics), indent=2) + "\n")
         shutil.copyfile(frames["original"]["fai"], out / "sequence.fasta.fai")
+        if (out / "spools").exists():
+            shutil.rmtree(out / "spools")
     finally:
         reference.close()
 

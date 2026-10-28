@@ -164,7 +164,10 @@ source labels/colors. Reference overlays contain that group's inputs; observed
 overlays contain only the own sample. Coverage/annotations open; read BAMs and
 composition stay closed, with ref/nonref first, then A/C/G/T and ACGT depth on
 demand. Undefined metrics omit their track. Observed-only defaults follow assignment
-order without cross-sample overlay. M1 visible summary/review/donor behavior stays.
+order without cross-sample overlay. M1 visible summary/review/donor behavior stays:
+runnable donor placements open focused GFF and annotations when neither a runnable
+assembly comparison nor an assembly summary exists, including alongside reads.
+Donor BAM stays closed.
 
 Pinned Web 4.3.0 source-map entries `SharedWiggleConfigSchema` and
 `SharedWiggleMixin.scoreTrackMenuItems()` declare linear/log, the linear default

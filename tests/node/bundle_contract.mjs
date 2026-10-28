@@ -139,6 +139,24 @@ test('available tracks, owners and opening rules for all three produced groups',
   assert.match(withoutSummary.config.defaultSession.views[0].displayName, /^A /);
 });
 
+test('focused donors open alongside reads only without comparisons and assembly summary', () => {
+  const inv = inventory('compare');
+  inv.reads = readInventory().reads;
+  inv.comparisons = []; inv.summary = null;
+  const focused = `${identity(['donors', inv.group, 'reference', '', 'focused'])}_gff`;
+  const built = buildConfig(inv), ids = visible(built.config);
+  assert.equal(built.donorMain, true);
+  assert(ids.includes(focused));
+  assert(ids.includes(`${identity(['reference', inv.group])}_annotation`));
+  assert(ids.includes(identity(['read_coverage', inv.group, ['reference', inv.group]])));
+  assert(!ids.some(id => id.endsWith('_bam')));
+  for (const overrides of [{ summary: 'data/comparisons' }, { comparisons: inventory('compare').comparisons }]) {
+    const other = buildConfig({ ...inv, ...overrides });
+    assert.equal(other.donorMain, false);
+    assert(!visible(other.config).includes(focused));
+  }
+});
+
 test('portable copies, checksums, Desktop templates and relocation without a browser', () => {
   const root = mkdtempSync(join(process.env.TMPDIR, 'bundle-contract-'));
   const inv = inventory('compare'), { products, prepared } = makeFiles(inv, root);
