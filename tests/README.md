@@ -1,4 +1,34 @@
-# Milestone 1 bounded checks
+# Bounded checks
+
+At the M2 phase 1 checkpoint, run only the affected checks:
+
+```bash
+export SCHAV_RUN_BASE="$HOME/qbk-code/tmp"
+export SCHAV_RUN_DIR="$SCHAV_RUN_BASE/schav-m2-$(date -u +%Y%m%dT%H%M%SZ)-phase1-units"
+tests/unit.sh 'test_read_*.py' test_validate_inputs.py test_group_products.py
+```
+
+This is one 2-CPU/2-GiB container batch. `RUN.txt`, the dirty source snapshot,
+retained fixtures and `fast-checks.log` identify the exact tested tree. Read
+fixtures cover lengths 1, 2, 3, 10, 11 and 4096, full-context rotation, base identity,
+selection switches and read-only bundle eligibility. Group tests check the full
+group/sample/read-input/target product identity. No mapping/counting or browser
+evidence is claimed by these tests.
+
+`tests/metadata/contracts.nf` also checks exact read/frame job keys, ordered mates
+with colliding basenames, reference sample identity, own targets, repeated groups,
+frame preparation reuse, the rotated display Boolean and absence of a pipeline
+log-scale option. `tests/metadata/check.sh` runs this metadata-only batch, previews
+the workflow and checks parser/config behavior; it schedules no processes.
+On this host it can run with the existing per-user Nextflow 26.04.6 from an
+evidence directory initialized with `tests/lib/provenance.sh`; set `NXF_VER=26.04.6`
+and retain stdout/stderr as `fast-checks.log`. Python units remain in Docker.
+
+The older M1 capstone/browser recipes below are historical to that milestone.
+They are not M2 acceptance and must not be run at the phase 1 checkpoint. M2's
+single capstone and browser pass are reserved for phase 4 of the approved plan.
+
+## Milestone 1 recipes
 
 Container-only standard-library unit checks, a metadata-only Nextflow v2 batch
 and Node bundle file checks provide fast feedback. The integrated fixture and
@@ -7,7 +37,7 @@ browser recipes below are bounded task-7 acceptance, run only with authorization
 ```bash
 export SCHAV_RUN_BASE="$HOME/qbk-code/tmp/schav-m1-checks"
 tests/unit.sh
-# An optional filename pattern limits reruns to affected unit scripts:
+# Optional filename patterns limit reruns to affected unit scripts:
 tests/unit.sh 'test_donor_reference.py'
 tests/lib/nextflow_docker.sh --metadata-batch
 tests/bundle_contract.sh

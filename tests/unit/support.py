@@ -15,7 +15,7 @@ def options(**overrides):
         "assembly_comparison", "assembly_summary", "review_regions", "donors_to_reference",
         "donors_to_assembly", "jbrowse_bundle", "reads_to_reference", "reads_to_assembly",
         "read_coverage", "read_composition", "read_freebayes", "read_clonal", "read_sv")}
-    result.update(allow_unmatched_gff_seqids=False, sequence_end_filter=False, save_intermediates=False,
+    result.update(allow_unmatched_gff_seqids=False, sequence_end_filter=False, save_intermediates=False, bundle_rotated_reads=False,
                   sequence_end_window=5000, nucmer_minmatch=150, region_flank=3000,
                   region_coalesce_dist=3000, region_min_struct_size=50, region_cap=25,
                   vcf_sv_threshold=50, donor_near_full_fraction=0.95, donor_min_alignment_score=200)

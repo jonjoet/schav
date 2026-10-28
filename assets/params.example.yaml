@@ -4,7 +4,8 @@ assignments: assignments.example.tsv
 reads: reads.example.tsv
 outdir: results
 # Omit unused tables. Replace illustrative /data filenames in the tables.
-# Reads validate and receive selection warnings only in milestone 1.
+# M2 phase 1 checkpoint: selected read work stops after validation/selection reports.
+# To run M1 work now, override read_coverage and read_composition to false.
 assembly_comparison: true
 assembly_summary: true
 review_regions: true
@@ -14,6 +15,7 @@ jbrowse_bundle: true
 allow_unmatched_gff_seqids: false
 sequence_end_filter: false
 save_intermediates: false
+bundle_rotated_reads: false
 reads_to_reference: true
 reads_to_assembly: true
 read_coverage: true

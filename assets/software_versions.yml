@@ -30,3 +30,22 @@ resource_contract:
   name: 'cc-resource-v1'
   source: 'cc_gcev ff07be697a62591c2368c833efcd3036fe28b955'
   sha256: '2a00165b10f57ba9812aac12debb47abb35c2c716b10d48858ad4b3c194ff398'
+read_tool_sources:
+  status: 'source-confirmed; runtime verification pending phase 2'
+  mapping:
+    minimap2: '2.31'
+    samtools: '1.23.1'
+    source: 'quickalign 7e66592af3f8e4d2b56799f0a3e3e93622888437 modules/local/minimap2/align/main.nf'
+    image: 'quay.io/biocontainers/mulled-v2-66534bcbb7031a148b13e2ad42583020b9cd25c4:b411340b52d82a9c276d87c7a3dcffc880be762f-0@sha256:966a1318a02cc3cda1785ccf62a4db2390e88dd48f303befa6c4a0a89a241a49'
+  coverage:
+    mosdepth: '0.3.14'
+    source: 'quickalign 7e66592af3f8e4d2b56799f0a3e3e93622888437 modules/local/mosdepth/main.nf'
+    image: 'quay.io/biocontainers/mosdepth:0.3.14--h87be163_2@sha256:63f50e21185f5ce50fb0b6c6d3b3d4b7e50ab19356096f1045ca2538b739793c'
+  composition:
+    samtools: '1.22.1'
+    source: 'quickalign 426a4fd8e8a72556868fd9bb67f3999ab9c55cdb modules/local/samtools/composition_pileup/main.nf'
+    image: 'quay.io/biocontainers/samtools:1.22.1--h96c455f_0@sha256:23dc2c29f457a448a0d341fb97b2632a2c8004925214cb6420562a5b12adf8a2'
+  bigwig:
+    ucsc_bedgraphtobigwig: '482'
+    source: 'quickalign 426a4fd8e8a72556868fd9bb67f3999ab9c55cdb modules/local/ucsc/composition_bigwig/main.nf'
+    image: 'quay.io/biocontainers/ucsc-bedgraphtobigwig:482--hdc0a859_0@sha256:40ace9b457123ecd48fc58497b3bf1a1e7c39938f36752bcc8d4bf7a488ec31a'

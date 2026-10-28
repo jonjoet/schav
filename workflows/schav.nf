@@ -26,11 +26,14 @@ workflow SCHAV {
             "${destination}/pipeline_info/validation.json", "${destination}/summary/selection.tsv")
         decision.report.warnings.each { message -> log.warn message }
         if (decision.report.unavailable_release_rows > 0)
-            log.warn "${decision.report.unavailable_release_rows} requested read operations unavailable in milestone 1; see ${destination}/summary/selection.tsv"
+            log.warn "${decision.report.unavailable_release_rows} requested read operations unavailable in milestone 2; see ${destination}/summary/selection.tsv"
         if (!decision.valid)
             throw new IllegalArgumentException("Input validation failed; see ${destination}/pipeline_info/validation.json: " + decision.report.errors.join('; '))
         if (!decision.runnable)
-            throw new IllegalArgumentException("no runnable analyses in milestone 1; see ${destination}/summary/selection.tsv")
+            throw new IllegalArgumentException("no runnable analyses in milestone 2; see ${destination}/summary/selection.tsv")
+        // Phase checkpoint: remove when READ_EVIDENCE and publication are wired in phase 2.
+        if (decision.plan.selected_analyses.any { it.operation in ['read_coverage', 'read_composition'] })
+            throw new IllegalArgumentException("M2 phase 1 checkpoint: read analyses selected but execution is not yet implemented; see ${destination}/summary/selection.tsv")
         decision.plan
     }
     PREPARE_INPUTS(validated_plan)

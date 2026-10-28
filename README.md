@@ -1,14 +1,18 @@
-# SCHAV — assembly comparison and donor evidence
+# SCHAV — assembly, donor and read evidence
 
 Milestone 1 compares each observed assembly independently with its group reference,
 summarizes assembly alignments in a combined BAM, and places optional donor
 molecules independently on references and observed assemblies. It publishes
-reusable evidence and a portable JBrowse bundle per group. Reads are validated
-and reported in selection decisions but are not analysed in this release.
+reusable evidence and a portable JBrowse bundle per group.
 There are no automated biological validation verdicts.
 
-**Implementation candidate:** fast checks pass; integrated/browser verification
-and independent review determine acceptance. The approved [milestone 1
+**Milestone 2 phase 1 checkpoint:** read selection, routing, frame preparation and
+the [product interface](docs/interfaces/read-evidence.md) are implemented. Read
+mapping, analytical products and browser integration are pending. A run selecting
+coverage/composition stops explicitly after writing validation/selection reports;
+it cannot publish incomplete M2 evidence. To run accepted M1 work at this checkpoint,
+set `read_coverage=false` and `read_composition=false`. The approved [M2
+plan](docs/plans/2026-10-28-milestone-2-plan.md), [M1
 plan](docs/plans/2026-10-22-milestone-1-plan.md) and [requirements
 handback](docs/discussions/2026-10-21-requirements-handback.md) govern scope.
 
@@ -104,8 +108,10 @@ rules. Later corruption is outside this bounded check.
 | `allow_unmatched_gff_seqids` | false | Preserve unknown annotation seqids with warnings. |
 | `sequence_end_filter` | false | Prefer filtered review tracks; retain all complete/filtered products. |
 | `save_intermediates` | false | Publish raw/conversion diagnostics and per-sample BAMs. |
-| `reads_to_reference`, `reads_to_assembly` | true | Requested read targets, selection only in M1. |
-| `read_coverage`, `read_composition`, `read_freebayes`, `read_clonal`, `read_sv` | true | Selection only in M1; SV applies to ONT. |
+| `reads_to_reference`, `reads_to_assembly` | true | Independent reference/own-assembly read targets. |
+| `read_coverage`, `read_composition` | true | Independent M2 consumers on both technologies; execution pending at phase 1. |
+| `bundle_rotated_reads` | false | Include rotated BAM/FASTA in the future read bundle; never disables two-frame calculation. |
+| `read_freebayes`, `read_clonal`, `read_sv` | true | Unavailable in M2; SV applies only to ONT. |
 
 | Numeric option | Default | Allowed values |
 | --- | --- | --- |
@@ -126,10 +132,13 @@ success. Reasons: `disabled`, `missing_input`, `disabled_prerequisite`,
 `unsupported_technology`, `unavailable_release`, `no_runnable_analysis`.
 Reference donor work occurs once/group; missing reads do not invent input IDs.
 
-Unavailable read work warns at startup/completion, whether default-on or explicit.
-Available M1 work continues. Valid read-only groups get selection rows and no
-empty bundle. If nothing can run, reports are retained and the run fails with
-“no runnable analyses in milestone 1” before preparation. Invalid input anywhere
+Unavailable callers warn at startup/completion, whether default-on or explicit.
+Coverage/composition contribute to produced-group and bundle selection, including
+read-only reference groups and observed-plus-reads groups. Mapping is selected
+only as a dependency of either consumer; unavailable callers alone create no
+mapping job. If nothing is selected, reports are retained and the run fails with
+“no runnable analyses in milestone 2” before preparation. The phase 1 checkpoint
+stops selected read work separately as described above. Invalid input anywhere
 fails the whole run before analysis. Inspect `pipeline_info/validation.json`,
 `pipeline_info/inputs.normalized.json` and selection first. Validation is the only
 initially scheduled process.
@@ -233,5 +242,5 @@ ordinary NucDiff split labels remain visible. Portable copying duplicates bytes;
 preparation shares sources, without cross-group computation deduplication.
 Real-data/full-size work is a separate user decision.
 
-See the [documentation index](docs/README.md), [frozen donor interface](docs/interfaces/donor-evidence.md)
+See the [documentation index](docs/README.md), [read interface](docs/interfaces/read-evidence.md), [frozen donor interface](docs/interfaces/donor-evidence.md)
 and [third-party notices](THIRD_PARTY_LICENSES.txt).

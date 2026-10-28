@@ -17,13 +17,17 @@ def copy_annotations(files, destination, prefix):
         shutil.copyfile(source, destination / (prefix + suffix))
 
 
+def read_key(meta):
+    return tuple(meta[field] for field in ("group", "sample", "read_input", "target"))
+
+
 def build_group(job, root=Path(".")):
     root = Path(root)
     products, assets = root / "products", root / "bundle_assets"
     products.mkdir()
     assets.mkdir()
     manifest = dict(schema_version=1, group=job["group"], sample_order=job["sample_order"], options=job["options"],
-                    assemblies=[], comparisons=[], donors=[], summary=None)
+                    assemblies=[], comparisons=[], donors=[], reads=[], summary=None)
     for comp in job["comparisons"]:
         sample = comp["meta"]["sample"]
         destination = products / "comparisons" / sample
@@ -42,6 +46,18 @@ def build_group(job, root=Path(".")):
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(root / donor["directory"], destination)
         manifest["donors"].append(dict(meta=meta, directory="data/donors/" + relative))
+    seen_reads = set()
+    for read in job.get("reads", []):
+        meta = read["meta"]
+        key = read_key(meta)
+        if meta["group"] != job["group"] or meta["target"] not in ("reference", "observed") or key in seen_reads:
+            raise ValueError(f"invalid/duplicate read product identity: {key}")
+        seen_reads.add(key)
+        relative = "/".join((meta["sample"], meta["read_input"], meta["target"]))
+        destination = products / "reads" / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(root / read["directory"], destination)
+        manifest["reads"].append(dict(meta=meta, directory="data/reads/" + relative))
     for assembly in job["assemblies"]:
         meta = assembly["meta"]
         annotations = [root / path for path in assembly["annotation_files"]]
@@ -75,8 +91,11 @@ def build_group(job, root=Path(".")):
         elif operation in ("donors_to_reference", "donors_to_assembly"):
             target = "reference" if operation == "donors_to_reference" else "observed"
             present = any(d["meta"]["target"] == target and d["meta"]["sample"] == sample for d in manifest["donors"])
+        elif operation in ("read_coverage", "read_composition"):
+            present = read_key(selected) in seen_reads
         if not present:
-            raise ValueError(f"selected {operation} product missing for {job['group']}/{sample}")
+            identity = "/".join(read_key(selected)) if operation in ("read_coverage", "read_composition") else f"{job['group']}/{sample}"
+            raise ValueError(f"selected {operation} product missing for {identity}")
     (root / "bundle_input.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return manifest
 
