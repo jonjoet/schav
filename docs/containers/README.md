@@ -46,6 +46,12 @@ or execute these four images; runtime availability and linked library versions
 remain to be checked with the phase 2 mandatory native-tool tests. M1 pins above
 stay in use for M1 and original/rotated FASTA indexing.
 
+Phase 2's handcrafted-SAM native checks establish composition samtools **1.22.1
+linked to HTSlib 1.22.1**, and mosdepth **0.3.14**. This composition image's linked
+HTSlib differs from the M1 mapper image. The new read mapper remains source-pinned;
+no mapping is run before phase 4. Conversion/indexing tool checks use the existing
+HTSlib lock and UCSC pin below; they do not read BigWig values through another tool.
+
 | Work | Local source | Exact image |
 | --- | --- | --- |
 | Read mapping/sort/index | quickalign `7e66592af3f8e4d2b56799f0a3e3e93622888437`, `modules/local/minimap2/align/main.nf` | `quay.io/biocontainers/mulled-v2-66534bcbb7031a148b13e2ad42583020b9cd25c4:b411340b52d82a9c276d87c7a3dcffc880be762f-0@sha256:966a1318a02cc3cda1785ccf62a4db2390e88dd48f303befa6c4a0a89a241a49` |

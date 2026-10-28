@@ -1,9 +1,22 @@
 import unittest
 
 from support import options, scratch, validate, write_table
+from make_read_fixtures import make_mapper_fixture
+from input_formats import fasta_records
 
 
 class ReadSelectionTests(unittest.TestCase):
+    def test_mapper_recipe_prepares_separate_simple_and_long_inputs(self):
+        root = scratch("read-mapper-recipe")
+        make_mapper_fixture(root)
+        self.assertEqual([len(sequence) for _, sequence in fasta_records(root / "circles.fasta")], [4096, 4099])
+        long_lines = (root / "ont_long.fastq").read_text().splitlines()
+        self.assertEqual([len(sequence) for sequence in long_lines[1::4]], [3500, 4096, 5000, 9000])
+        simple_lines = (root / "ont_simple.fastq").read_text().splitlines()
+        self.assertEqual(len(simple_lines) // 4, 20)
+        self.assertEqual({len(sequence) for sequence in simple_lines[1::4]}, {800})
+        self.assertTrue(set(simple_lines[::4]).isdisjoint(long_lines[::4]))
+
     def case(self):
         root = scratch("read-selection")
         for name in ("ref", "A", "B", "donor"):

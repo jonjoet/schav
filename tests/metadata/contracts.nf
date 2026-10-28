@@ -4,6 +4,8 @@ include { discoverInputs } from '../../subworkflows/local/input_bootstrap'
 include { logicalAssemblies; preparationRequests; targetMeta; PREPARE_INPUTS } from '../../subworkflows/local/prepare_inputs'
 include { routeInputs; groupProductInputs; readJobKey; readFrameKey; readGroupId; readFrameInputs } from '../../subworkflows/local/route_inputs'
 include { frameMetadata; PREPARE_READ_FRAMES } from '../../subworkflows/local/prepare_read_frames'
+include { mappingCommand; pileupCommand; coverageCommand; readFailure } from '../../subworkflows/local/read_commands'
+include { readProductInputs; READ_EVIDENCE } from '../../subworkflows/local/read_evidence'
 
 def rejects(action, message) {
     def rejected = false
@@ -205,6 +207,23 @@ workflow {
     assert readGroupId([group: 'a_b', sample: 'c', read_input: 'd', target: 'reference']) !=
         readGroupId([group: 'a', sample: 'b_c', read_input: 'd', target: 'reference'])
     assert readGroupId(framedJobs[0][0]) ==~ /read\.[A-Za-z0-9_-]+/
+    assert mappingCommand([technology: 'ont'], ['r.fastq'], 'ref.fa', 1, 'rg')[0..2] == ['minimap2', '-ax', 'map-ont']
+    assert mappingCommand([technology: 'illumina'], ['r.fastq'], 'ref.fa', 1, 'rg').contains('--frag=no')
+    assert !mappingCommand([technology: 'illumina'], ['R1.fastq', 'R2.fastq'], 'ref.fa', 1, 'rg').contains('--frag=no')
+    assert mappingCommand([technology: 'illumina'], ['R1.fastq', 'R2.fastq'], 'ref.fa', 1, 'rg')[0..3] == ['minimap2', '-ax', 'sr', '-B4']
+    assert pileupCommand('frame.fasta', 'full.bam') == ['samtools', 'mpileup', '-aa', '-A', '-B', '-d', '0', '-q', '1', '-Q', '1', '--ff', '1796', '--reverse-del', '-f', 'frame.fasta', 'full.bam']
+    assert coverageCommand(1, 'full.bam') == ['mosdepth', '--flag', '1796', '--threads', '1', 'coverage', 'full.bam']
+    new File(workflow.launchDir.toString(), 'read-commands.sh').text = '#!/bin/bash\n' + readFailure(framedJobs[0][0]) + '\ntrue\n'
+    new File(workflow.launchDir.toString(), 'read-failure.sh').text = '#!/bin/bash\n' + readFailure(framedJobs[0][0]) + '\nfalse\n'
+    def aligned = framedJobs.collect { row -> tuple(row[0], source, source, row[2], row[3], row[4]) }
+    def productsByRead = readProductInputs(aligned, framedJobs.collect { tuple(it[0], source) },
+        framedJobs.collect { tuple(it[0], source) }, [], readPlan.options)
+    assert productsByRead.size() == 19
+    def circularProduct = new groovy.json.JsonSlurper().parseText(productsByRead.find { it[0].sample == 's' }[1])
+    assert circularProduct.frames.keySet() == ['original', 'rotated'].toSet()
+    assert circularProduct.frames.original.keySet() == ['bam', 'bai', 'fasta', 'fai', 'frame_map', 'coverage', 'counts'].toSet()
+    assert circularProduct.enabled_consumers == ['read_coverage', 'read_composition']
+    assert !productsByRead[0][0].containsKey('origin_frame')
     rejects({ readFrameInputs(readRoutes.reads, []) }, 'missing/duplicate read frames')
     def readProduct = tuple(readRoutes.reads[0][0].findAll { key, value -> key != 'origin_frame' }, source)
     def readGroup = groupProductInputs(readPlan, readAssets, [], [], [], [readProduct]).find { it[0].group == 'g' }

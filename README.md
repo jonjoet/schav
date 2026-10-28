@@ -6,12 +6,11 @@ molecules independently on references and observed assemblies. It publishes
 reusable evidence and a portable JBrowse bundle per group.
 There are no automated biological validation verdicts.
 
-**Milestone 2 phase 1 checkpoint:** read selection, routing, frame preparation and
-the [product interface](docs/interfaces/read-evidence.md) are implemented. Read
-mapping, analytical products and browser integration are pending. A run selecting
-coverage/composition stops explicitly after writing validation/selection reports;
-it cannot publish incomplete M2 evidence. To run accepted M1 work at this checkpoint,
-set `read_coverage=false` and `read_composition=false`. The approved [M2
+**Milestone 2 phase 2 checkpoint:** read mapping, coverage, composition, circular
+frame selection and external [products](docs/interfaces/read-evidence.md) are
+implemented. Browser integration and integrated acceptance are pending. Groups
+with read products publish external evidence and explicitly withhold their bundle
+until phase 3; groups with only M1 products retain M1 bundling. The approved [M2
 plan](docs/plans/2026-10-28-milestone-2-plan.md), [M1
 plan](docs/plans/2026-10-22-milestone-1-plan.md) and [requirements
 handback](docs/discussions/2026-10-21-requirements-handback.md) govern scope.
@@ -109,7 +108,7 @@ rules. Later corruption is outside this bounded check.
 | `sequence_end_filter` | false | Prefer filtered review tracks; retain all complete/filtered products. |
 | `save_intermediates` | false | Publish raw/conversion diagnostics and per-sample BAMs. |
 | `reads_to_reference`, `reads_to_assembly` | true | Independent reference/own-assembly read targets. |
-| `read_coverage`, `read_composition` | true | Independent M2 consumers on both technologies; execution pending at phase 1. |
+| `read_coverage`, `read_composition` | true | Independent M2 consumers on both technologies. |
 | `bundle_rotated_reads` | false | Include rotated BAM/FASTA in the future read bundle; never disables two-frame calculation. |
 | `read_freebayes`, `read_clonal`, `read_sv` | true | Unavailable in M2; SV applies only to ONT. |
 
@@ -137,8 +136,8 @@ Coverage/composition contribute to produced-group and bundle selection, includin
 read-only reference groups and observed-plus-reads groups. Mapping is selected
 only as a dependency of either consumer; unavailable callers alone create no
 mapping job. If nothing is selected, reports are retained and the run fails with
-“no runnable analyses in milestone 2” before preparation. The phase 1 checkpoint
-stops selected read work separately as described above. Invalid input anywhere
+“no runnable analyses in milestone 2” before preparation. At this checkpoint,
+read-product groups warn that their browser bundles await phase 3. Invalid input anywhere
 fails the whole run before analysis. Inspect `pipeline_info/validation.json`,
 `pipeline_info/inputs.normalized.json` and selection first. Validation is the only
 initially scheduled process.

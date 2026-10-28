@@ -4,8 +4,7 @@ assignments: assignments.example.tsv
 reads: reads.example.tsv
 outdir: results
 # Omit unused tables. Replace illustrative /data filenames in the tables.
-# M2 phase 1 checkpoint: selected read work stops after validation/selection reports.
-# To run M1 work now, override read_coverage and read_composition to false.
+# M2 phase 2 checkpoint: external read products run; read-group bundles await phase 3.
 assembly_comparison: true
 assembly_summary: true
 review_regions: true

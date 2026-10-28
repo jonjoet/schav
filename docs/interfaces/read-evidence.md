@@ -2,11 +2,11 @@
 
 Frozen at phase 1 by GPT-6.1 Sol (`gpt-6.1-sol`), following the approved
 [M2 plan](../plans/2026-10-28-milestone-2-plan.md). This is an implementation
-checkpoint: selection/routing and frame preparation exist; mapping, counting,
-selection of analytical rows, track conversion and browser integration are pending.
-The workflow currently refuses selected read consumers after publishing reports.
-The contracts below govern those later phases; they are not claims of delivered
-analytical products or verified mapping behavior.
+checkpoint. Phase 2 implements mapping, native coverage/pileup, streaming count
+conversion/frame selection, indexing/BigWigs and full-key external publication.
+Integrated mapping behavior remains unverified until phase 4. Browser integration
+is phase 3 work: the workflow warns and withholds bundles for read-product groups;
+M1-only groups retain their existing bundles.
 
 ## Selection and identity
 
@@ -57,7 +57,7 @@ R2 for paired Illumina, one path otherwise. Mapping modules must stage each path
 in its own numbered directory so equal basenames cannot collide. The original
 and rotated frame file tuples carry their own FAI and the same `frames.tsv`.
 Frames must be exactly `original` for linear targets, or `original,rotated` for
-circular targets. The later `READ_EVIDENCE` subworkflow consumes these contracts.
+circular targets. `READ_EVIDENCE` consumes these contracts.
 
 `groupProductInputs(..., reads=[])` adds a seventh tuple field containing explicit
 read product directories staged under `read_inputs/????/*`. Its job JSON has
@@ -65,7 +65,7 @@ read product directories staged under `read_inputs/????/*`. Its job JSON has
 bundle-relative `data/reads/<sample>/<read_input>/<target>` paths. Inventory
 checks every selected read product by the full four-part key; a directory may
 contain a valid empty scientific result. The analytical producer must validate
-the individual files and metadata before emitting its directory in phase 2.
+the individual required files and metadata before emitting its directory.
 No discovery of published results is permitted. Portable bundle copying and
 optional immutable-read hardlinks are later packaging work.
 
@@ -83,13 +83,13 @@ and descriptions. Each circular contig independently becomes `seq[s:]+seq[:s]`.
 Lengths 1–3 follow the same arithmetic; at L=1 rotated owns the only position.
 Current inputs have one topology per FASTA; mixed topology remains deferred.
 Frame preparation currently materializes one sequence contig at a time (the
-`shortcut:` comment records its memory limit/upgrade trigger). Later genomic-table
-selection must stream with the three task-local spools in the approved plan.
+`shortcut:` comment records its memory limit/upgrade trigger). Genomic-table
+selection streams with the three task-local spools in the approved plan.
 It selects whole rows/intervals from exactly one owning frame, never sums them.
 Zero-filled coverage and final tables retain FAI order; alphabetical sorting
 occurs only immediately before BigWig conversion.
 
-## Analytical and product contract for phase 2
+## Analytical and product contract
 
 Full BAMs preserve mapper output. ONT uses `minimap2 -ax map-ont`; Illumina uses
 `minimap2 -ax sr -B4`, adding `--frag=no` for declared single-end input.
@@ -137,5 +137,10 @@ Image sources and runtime-verification status are in
 Circular ownership guarantees one selected row per coordinate, not one count per
 molecule. Native supplementary alignments and full read sequences remain intact;
 no trimming, lap normalization, rejection or correction is introduced. Native
-overlap expectations are phase 2 source checks; long-read behavior is evaluated
-only from phase 4's single capstone retained frame tables.
+overlap expectations were derived from mosdepth v0.3.14 `coverage()` and HTSlib
+1.22.1 `overlap_push()`/`tweak_overlap_quality()` before native testing. Both
+require proper-pair eligibility: flags 99/147 give overlap depth 1, while otherwise
+identical flags 97/145 give depth 2 in both consumers. Q30 A versus Q10 C keeps
+A at Q24 in eligible mpileup overlaps. Source URLs and exact fixtures live in
+`tests/fixtures/make_read_fixtures.py`. Long-read behavior is evaluated only from
+phase 4's single capstone retained frame tables; no standalone mapper run is used.

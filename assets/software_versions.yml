@@ -31,7 +31,7 @@ resource_contract:
   source: 'cc_gcev ff07be697a62591c2368c833efcd3036fe28b955'
   sha256: '2a00165b10f57ba9812aac12debb47abb35c2c716b10d48858ad4b3c194ff398'
 read_tool_sources:
-  status: 'source-confirmed; runtime verification pending phase 2'
+  status: 'source-confirmed; consumer versions verified in phase 2; integrated mapping acceptance pending phase 4'
   mapping:
     minimap2: '2.31'
     samtools: '1.23.1'
@@ -43,6 +43,7 @@ read_tool_sources:
     image: 'quay.io/biocontainers/mosdepth:0.3.14--h87be163_2@sha256:63f50e21185f5ce50fb0b6c6d3b3d4b7e50ab19356096f1045ca2538b739793c'
   composition:
     samtools: '1.22.1'
+    linked_htslib: '1.22.1'
     source: 'quickalign 426a4fd8e8a72556868fd9bb67f3999ab9c55cdb modules/local/samtools/composition_pileup/main.nf'
     image: 'quay.io/biocontainers/samtools:1.22.1--h96c455f_0@sha256:23dc2c29f457a448a0d341fb97b2632a2c8004925214cb6420562a5b12adf8a2'
   bigwig:
