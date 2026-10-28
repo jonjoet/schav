@@ -2,6 +2,7 @@
 """Publish explicit group evidence and create a source-free bundle input inventory."""
 import argparse
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -19,6 +20,18 @@ def copy_annotations(files, destination, prefix):
 
 def read_key(meta):
     return tuple(meta[field] for field in ("group", "sample", "read_input", "target"))
+
+
+def copy_read_payload(source, destination):
+    """Only completed immutable read products use links; published outputs copy."""
+    source = Path(source).resolve(strict=True)
+    if not source.is_file():
+        raise ValueError(f"read payload is not a regular file: {source}")
+    try:
+        os.link(source, destination)
+    except OSError:
+        shutil.copyfile(source, destination)
+    return destination
 
 
 def build_group(job, root=Path(".")):
@@ -56,8 +69,12 @@ def build_group(job, root=Path(".")):
         relative = "/".join((meta["sample"], meta["read_input"], meta["target"]))
         destination = products / "reads" / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(root / read["directory"], destination)
-        manifest["reads"].append(dict(meta=meta, directory="data/reads/" + relative))
+        shutil.copytree(root / read["directory"], destination, copy_function=copy_read_payload)
+        analysis = json.loads((destination / "read_evidence.json").read_text())
+        if read_key(analysis["identity"]) != key:
+            raise ValueError(f"read product metadata identity differs: {key}")
+        manifest["reads"].append(dict(meta=meta, directory="data/reads/" + relative,
+            **{field: analysis[field] for field in ("enabled_consumers", "metrics", "frames", "coverage_policy", "composition_policy")}))
     for assembly in job["assemblies"]:
         meta = assembly["meta"]
         annotations = [root / path for path in assembly["annotation_files"]]
@@ -80,6 +97,25 @@ def build_group(job, root=Path(".")):
             shutil.copyfile(root / assembly["fai"], destination / "sequence.fasta.fai")
             copy_annotations(annotations, destination, "")
             manifest["assemblies"].append(dict(meta=meta, directory=relative, has_annotation=bool(annotations)))
+    if job["options"]["jbrowse_bundle"] and job["options"].get("bundle_rotated_reads", False):
+        seen = set()
+        for entry, read in zip(manifest["reads"], job.get("reads", [])):
+            meta = entry["meta"]
+            key = json.dumps(meta["assembly_key"])
+            if "rotated" not in entry["frames"] or key in seen:
+                continue
+            seen.add(key)
+            relative = "data/assemblies/rotated/" + ("reference" if meta["target"] == "reference" else "observed/" + meta["sample"])
+            destination = assets / relative
+            destination.mkdir(parents=True)
+            source = root / read["directory"]
+            copy_read_payload(source / "rotated.fasta", destination / "sequence.fasta")
+            copy_read_payload(source / "rotated.fasta.fai", destination / "sequence.fasta.fai")
+            coordinate = ["rotated", meta["assembly_key"]]
+            rotated = dict(owner_kind="rotated", group=job["group"], sample=meta["sample"] if meta["target"] == "observed" else "",
+                target=meta["target"], source_assembly_key=meta["assembly_key"], assembly_key=coordinate,
+                coordinate_assembly=json.dumps(coordinate, separators=(",", ":")), origin_frame="rotated", contigs=meta["contigs"])
+            manifest["assemblies"].append(dict(meta=rotated, directory=relative, has_annotation=False))
     expected = job["selected_analyses"]
     for selected in expected:
         operation, sample = selected["operation"], selected["sample"]
@@ -92,7 +128,7 @@ def build_group(job, root=Path(".")):
             target = "reference" if operation == "donors_to_reference" else "observed"
             present = any(d["meta"]["target"] == target and d["meta"]["sample"] == sample for d in manifest["donors"])
         elif operation in ("read_coverage", "read_composition"):
-            present = read_key(selected) in seen_reads
+            present = any(read_key(r["meta"]) == read_key(selected) and operation in r["enabled_consumers"] for r in manifest["reads"])
         if not present:
             identity = "/".join(read_key(selected)) if operation in ("read_coverage", "read_composition") else f"{job['group']}/{sample}"
             raise ValueError(f"selected {operation} product missing for {identity}")

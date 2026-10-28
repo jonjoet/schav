@@ -113,9 +113,7 @@ def groupProductInputs(plan, prepared, comparisons, summaries, donors, reads = [
         def described = { rows, prefix -> rows.withIndex().collect { row, index ->
             [meta: row[0], directory: String.format('%s/%04d/%s', prefix, index + 1, row[1].fileName.toString())]
         } }
-        // Phase 2 checkpoint: read tracks/copy rules are integrated in phase 3.
-        def meta = [group: group.group, order: group.order, bundle_enabled: plan.options.jbrowse_bundle && !readProducts,
-            read_browser_pending: !readProducts.isEmpty(), origin_frame: 'original']
+        def meta = [group: group.group, order: group.order, bundle_enabled: plan.options.jbrowse_bundle, origin_frame: 'original']
         def job = [group: group.group, sample_order: members, options: plan.options,
             selected_analyses: plan.selected_analyses.findAll { it.group == group.group },
             assemblies: logical.collect { row -> [meta: row[0], fasta: staged.call(row[1]), fai: staged.call(row[2]), annotation_files: row[3].collect { staged.call(it) }] },

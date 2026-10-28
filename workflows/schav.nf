@@ -32,8 +32,6 @@ workflow SCHAV {
             throw new IllegalArgumentException("Input validation failed; see ${destination}/pipeline_info/validation.json: " + decision.report.errors.join('; '))
         if (!decision.runnable)
             throw new IllegalArgumentException("no runnable analyses in milestone 2; see ${destination}/summary/selection.tsv")
-        if (options.jbrowse_bundle && decision.plan.selected_analyses.any { it.operation in ['read_coverage', 'read_composition'] })
-            log.warn 'M2 phase 2 checkpoint: external read products enabled; bundles for groups with read products await phase 3 browser integration'
         decision.plan
     }
     PREPARE_INPUTS(validated_plan)

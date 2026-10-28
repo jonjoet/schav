@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** Group-local JBrowse 4.3.0 bundle. Track/resolver/hash patterns adapted from gcev (MIT). */
 import { createHash } from 'node:crypto';
+import fs from 'node:fs';
 import { chmodSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync,
   readdirSync, readSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, relative, resolve, sep } from 'node:path';
@@ -22,6 +23,13 @@ function copyTree(source, destination, skip = () => false) {
     if (statSync(input).isDirectory()) copyTree(input, output, skip);
     else copyFileSync(input, output);
   }
+}
+
+export function copyReadFile(source, destination) {
+  const resolved = fs.realpathSync(source);
+  if (!statSync(resolved).isFile()) throw new Error(`read payload is not a regular file: ${source}`);
+  try { fs.linkSync(resolved, destination); }
+  catch { copyFileSync(resolved, destination); }
 }
 
 export function assertNoSymlinks(root, directory = root) {
@@ -66,13 +74,20 @@ function feature(trackId, name, assembly, uri, bed = false) {
       : { type: 'Gff3TabixAdapter', gffGzLocation: location(uri), index: index(`${uri}.tbi`) } };
 }
 
-function bam(trackId, name, assembly, uri, summary = false) {
+function bam(trackId, name, assembly, uri, summary = false, metadata = { evidence: 'donor placement' }) {
   const types = summary ? ['LinearSNPCoverageDisplay', 'LinearAlignmentsDisplay', 'LinearPileupDisplay']
     : ['LinearPileupDisplay', 'LinearAlignmentsDisplay'];
   return { type: 'AlignmentsTrack', trackId, name, assemblyNames: [assembly],
     displays: types.map(type => ({ type, displayId: `${trackId}-${type}` })),
-    metadata: summary ? { coverage: 'assembly-alignment coverage; not read depth or copy number', mapper: 'minimap2 -ax asm5', record_filter: 'none' } : { evidence: 'donor placement' },
+    metadata: summary ? { coverage: 'assembly-alignment coverage; not read depth or copy number', mapper: 'minimap2 -ax asm5', record_filter: 'none' } : metadata,
     adapter: { type: 'BamAdapter', bamLocation: location(uri), index: { indexType: 'BAI', location: location(`${uri}.bai`) } } };
+}
+
+function multiWiggle(trackId, name, assembly, sources, metadata, category) {
+  return { type: 'MultiQuantitativeTrack', trackId, name, assemblyNames: [assembly], category, metadata,
+    adapter: { type: 'MultiWiggleAdapter', subadapters: sources.map(({ name, uri, color }) => ({
+      type: 'BigWigAdapter', name, source: name, color, bigWigLocation: location(uri) })) },
+    displays: [{ type: 'MultiLinearWiggleDisplay', displayId: `${trackId}-MultiLinearWiggleDisplay`, defaultRendering: 'multiline', scaleType: 'linear' }] };
 }
 
 export function buildConfig(inventory) {
@@ -81,11 +96,11 @@ export function buildConfig(inventory) {
   const assemblies = inventory.assemblies.map(entry => {
     const { meta, directory } = entry, id = identity(meta.assembly_key);
     byKey.set(JSON.stringify(meta.assembly_key), { ...entry, id });
-    const label = meta.owner_kind === 'reference' ? `${inventory.group}: reference`
+    const label = meta.owner_kind === 'rotated' ? `${meta.sample || inventory.group + ': reference'} (rotated)` : meta.owner_kind === 'reference' ? `${inventory.group}: reference`
       : meta.owner_kind === 'donor' ? `${inventory.group}: donor sources` : meta.sample;
     if (entry.has_annotation) tracks.push(feature(`${id}_annotation`, `${label} annotation`, id, `${directory}/annotation.gff3.gz`));
     return { name: id, displayName: label, metadata: { group: inventory.group, sample: meta.sample,
-      assembly_key: meta.assembly_key, origin_frame: 'original', contigs: meta.contigs },
+      assembly_key: meta.assembly_key, origin_frame: meta.origin_frame || 'original', contigs: meta.contigs },
       sequence: { type: 'ReferenceSequenceTrack', trackId: `${id}_sequence`, adapter: {
         type: 'IndexedFastaAdapter', fastaLocation: location(`${directory}/sequence.fasta`), faiLocation: location(`${directory}/sequence.fasta.fai`) } } };
   });
@@ -133,11 +148,56 @@ export function buildConfig(inventory) {
       tracks.push(feature(`${prefix}_gff`, `${meta.sample || 'Reference'}: ${mode} donor placements`, owner.id, `${directory}/${mode}.placements.gff3.gz`));
     }
   }
-  const donorMain = inventory.donors.length > 0 && !inventory.comparisons.length && !inventory.summary;
+  const readEntries = inventory.reads || [];
+  const colors = new Map();
+  for (const entry of readEntries) {
+    const key = JSON.stringify([entry.meta.sample, entry.meta.read_input]);
+    if (!colors.has(key)) colors.set(key, `hsl(${(colors.size * 137.508) % 360}, 70%, 40%)`);
+  }
+  for (const owner of byKey.values()) {
+    const reads = readEntries.filter(r => JSON.stringify(r.meta.assembly_key) === JSON.stringify(owner.meta.assembly_key));
+    const coverage = reads.filter(r => r.enabled_consumers.includes('read_coverage'));
+    if (coverage.length) tracks.push(multiWiggle(identity(['read_coverage', inventory.group, owner.meta.assembly_key]),
+      'Read coverage: absolute depth', owner.id, coverage.map(r => ({ name: `${r.meta.sample} / ${r.meta.read_input}`,
+        uri: `${r.directory}/coverage.bw`, color: colors.get(JSON.stringify([r.meta.sample, r.meta.read_input])) })),
+      { evidence: 'read coverage', group: inventory.group, coordinate_assembly: owner.meta.assembly_key, origin_frame: 'original',
+        policy: coverage[0].coverage_policy, units: 'absolute depth; each line is one sample/read input', frame_policy: 'selected owning-frame values; no sums across inputs or frames' }, ['Read coverage']));
+  }
+  for (const read of readEntries) {
+    const { meta, directory } = read, owner = get(meta.assembly_key), label = `${meta.sample} / ${meta.read_input}`;
+    const metadata = { evidence: 'read alignments', ...meta, coordinate_assembly: meta.assembly_key, origin_frame: 'original',
+      record_filter: 'none; complete mapper output', coordinate_note: 'BAMs retain native frame coordinates; selected coverage/composition may differ at an origin' };
+    tracks.push(bam(identity(['reads', inventory.group, meta.sample, meta.read_input, meta.target, 'original']),
+      `${label}: original full read BAM`, owner.id, `${directory}/original.bam`, false, metadata));
+    if (inventory.options.bundle_rotated_reads && read.frames.includes('rotated')) {
+      const rotated = get(['rotated', meta.assembly_key]);
+      tracks.push(bam(identity(['reads', inventory.group, meta.sample, meta.read_input, meta.target, 'rotated']),
+        `${label}: rotated full read BAM`, rotated.id, `${directory}/rotated.bam`, false,
+        { ...metadata, origin_frame: 'rotated', coordinate_assembly: ['rotated', meta.assembly_key] }));
+    }
+    if (read.enabled_consumers.includes('read_composition')) {
+      const info = { evidence: 'read composition', ...meta, coordinate_assembly: meta.assembly_key, origin_frame: 'original', denominator: 'A+C+G+T summed across strands',
+        missing_values: 'undefined fractions are gaps, defined zero is zero', policy: read.composition_policy };
+      const palette = { ref: '#238b45', nonref: '#88419d', A: '#33a02c', C: '#1f78b4', G: '#ff7f00', T: '#e31a1c' };
+      for (const [view, metrics] of [['ref/nonref', ['ref', 'nonref']], ['A/C/G/T', ['A', 'C', 'G', 'T']]]) {
+        const defined = metrics.filter(metric => read.metrics[metric]?.status === 'available');
+        if (defined.length) tracks.push(multiWiggle(identity(['composition', inventory.group, meta.sample, meta.read_input, meta.target, view]),
+          `${label}: ${view} fractions (A+C+G+T denominator)`, owner.id,
+          defined.map(metric => ({ name: metric, uri: `${directory}/composition.${metric}.bw`, color: palette[metric] })), info,
+          ['Read composition', label]));
+      }
+      const id = identity(['composition', inventory.group, meta.sample, meta.read_input, meta.target, 'depth']);
+      tracks.push({ type: 'QuantitativeTrack', trackId: id, name: `${label}: ACGT supporting depth`, assemblyNames: [owner.id], category: ['Read composition', label],
+        metadata: info, adapter: { type: 'BigWigAdapter', bigWigLocation: location(`${directory}/composition.depth.bw`) },
+        displays: [{ type: 'LinearWiggleDisplay', displayId: `${id}-LinearWiggleDisplay`, defaultRendering: 'line', scaleType: 'linear' }] });
+    }
+  }
+  const donorMain = inventory.donors.length > 0 && !inventory.comparisons.length && !inventory.summary && !readEntries.length;
   const visibleFor = entry => {
     const visible = [];
     const add = id => { if (tracks.some(t => t.trackId === id)) visible.push(id); };
     add(`${entry.id}_assemblies`);
+    add(identity(['read_coverage', inventory.group, entry.meta.assembly_key]));
     add(`${entry.id}_review${inventory.options.sequence_end_filter ? '_filtered' : ''}`);
     if (donorMain) for (const donor of inventory.donors.filter(d => JSON.stringify(d.meta.assembly_key) === JSON.stringify(entry.meta.assembly_key)))
       add(`${identity(['donors', inventory.group, donor.meta.target, donor.meta.sample, 'focused'])}_gff`);
@@ -147,7 +207,7 @@ export function buildConfig(inventory) {
   const linearView = entry => {
     const first = entry.meta.contigs[0], ids = visibleFor(entry);
     const noEvidence = entry.meta.owner_kind === 'observed' && !ids.some(id => !id.endsWith('_annotation'));
-    return { id: `${entry.id}_view`, type: 'LinearGenomeView', displayName: entry.meta.owner_kind === 'observed' ? entry.meta.sample + (noEvidence ? ' (no milestone 1 evidence)' : '') : `${inventory.group}: ${entry.meta.owner_kind}`,
+    return { id: `${entry.id}_view`, type: 'LinearGenomeView', displayName: entry.meta.owner_kind === 'observed' ? entry.meta.sample + (noEvidence ? ' (no selected evidence)' : '') : `${inventory.group}: ${entry.meta.owner_kind}`,
       displayedRegions: [{ refName: first.seqid, start: 0, end: Math.min(first.length, 100000), assemblyName: entry.id }],
       bpPerPx: Math.max(0.1, Math.min(first.length, 100000) / 1000), offsetPx: 0,
       tracks: ids.map(id => {
@@ -160,17 +220,19 @@ export function buildConfig(inventory) {
     init: { views: [{ assembly: pair.reference.id, tracks: visibleFor(pair.reference) },
       { assembly: pair.query.id, tracks: visibleFor(pair.query) }], tracks: [[pair.id]] } });
   let first;
-  if (reference && (inventory.summary || inventory.comparisons.length || inventory.donors.some(d => d.meta.target === 'reference'))) first = reference;
+  const hasReads = entry => readEntries.some(r => JSON.stringify(r.meta.assembly_key) === JSON.stringify(entry.meta.assembly_key));
+  if (reference && (inventory.summary || inventory.comparisons.length || inventory.donors.some(d => d.meta.target === 'reference') || hasReads(reference))) first = reference;
   else {
     const candidates = inventory.sample_order.map(sample => byKey.get(JSON.stringify(['observed', sample])));
-    first = reference ? candidates.find(entry => entry && inventory.donors.some(d => JSON.stringify(d.meta.assembly_key) === JSON.stringify(entry.meta.assembly_key))) : candidates[0];
+    first = reference ? candidates.find(entry => entry && (hasReads(entry) || inventory.donors.some(d => JSON.stringify(d.meta.assembly_key) === JSON.stringify(entry.meta.assembly_key)))) : candidates.find(Boolean);
     if (!first) throw new Error('first assigned observed coordinates unavailable');
   }
   const config = { assemblies, tracks, configuration: { disableAnalytics: true }, internetAccounts: [],
     defaultSession: { id: identity(['session', inventory.group]), name: inventory.group,
       views: pairs.length && (pairs.length === 1 || !inventory.summary) ? [syntenyView(pairs[0])] : [linearView(first)] } };
   for (const entry of byKey.values()) {
-    const name = entry.meta.owner_kind === 'observed' ? `view.observed.${entry.meta.sample}` : `view.${entry.meta.owner_kind}`;
+    const name = entry.meta.owner_kind === 'rotated' ? `view.rotated.${entry.meta.target}${entry.meta.sample ? '.' + entry.meta.sample : ''}`
+      : entry.meta.owner_kind === 'observed' ? `view.observed.${entry.meta.sample}` : `view.${entry.meta.owner_kind}`;
     presets.push({ name, label: entry.meta.sample || entry.meta.owner_kind, config: { ...config,
       defaultSession: { id: identity(['preset', inventory.group, entry.meta.assembly_key]), name: `${inventory.group}: ${entry.meta.sample || entry.meta.owner_kind}`, views: [linearView(entry)] } } });
   }
@@ -282,6 +344,20 @@ export function buildBundle(inventory, products, prepared, outdir, versions, ind
     const subdir = donor.meta.target === 'reference' ? 'reference' : `observed/${donor.meta.sample}`;
     copyTree(join(products, 'donors', subdir), join(outdir, donor.directory));
   }
+  for (const read of inventory.reads || []) {
+    const source = join(products, 'reads', read.meta.sample, read.meta.read_input, read.meta.target);
+    const destination = join(outdir, read.directory);
+    mkdirSync(destination, { recursive: true });
+    const names = ['original.bam', 'original.bam.bai', 'frames.tsv', 'read_evidence.json'];
+    if (read.enabled_consumers.includes('read_coverage')) names.push('coverage.bw');
+    if (read.enabled_consumers.includes('read_composition')) {
+      names.push('composition.counts.tsv.gz', 'composition.counts.tsv.gz.tbi', 'composition.depth.bw');
+      for (const metric of ['A', 'C', 'G', 'T', 'ref', 'nonref'])
+        if (read.metrics[metric]?.status === 'available') names.push(`composition.${metric}.bw`);
+    }
+    if (inventory.options.bundle_rotated_reads && read.frames.includes('rotated')) names.push('rotated.bam', 'rotated.bam.bai');
+    for (const name of names) copyReadFile(join(source, name), join(destination, name));
+  }
   const built = buildConfig(inventory);
   json(join(outdir, 'config.json'), built.config);
   if (indexFeatures) textIndex(outdir, built.config.tracks);
@@ -299,11 +375,13 @@ export function buildBundle(inventory, products, prepared, outdir, versions, ind
     json(join(outdir, 'view.multisample.template.jbrowse'), localizeUris(built.multisample));
   }
   writeResolvers(inventory.group, outdir);
-  writeFileSync(join(outdir, 'README.txt'), `${inventory.group} — JBrowse Desktop/Web 4.3.0\n\nKeep this folder together; all data are local. Run ./resolve-local.sh and open ${inventory.group}.local.jbrowse in Desktop 4.3.0. On Windows run resolve-local.cmd. Web uses config.json with a locally served pinned Web 4.3.0 runtime.\n\nCoordinate presets (./resolve-local.sh <name>, or Web <name>.config.json):\n${built.presets.map(p => `${p.name}: ${p.label}`).join('\n')}\n\nVCFs and donor BAMs start closed. Query presets restore review regions and annotations. Coverage is assembly-alignment coverage, not read depth or copy number. Donor-main-evidence groups open focused placement GFFs and supplied annotations. Donor sources remain separate coordinates. Reads are validated but not analysed in milestone 1.\n\n${built.multisample ? 'The native multisample synteny candidate repeats reference rows so every ribbon uses an existing independent reference alignment. The native multisample view renders; combined BAM and per-sample synteny remain available.\n' : ''}Circular origin-crossing GFF features retain supplied coordinates and display only the segment up to the sequence end; the wrapped portion is not shown. Review BED upper padding remains unbounded; display navigation may clamp to sequence length.\n`);
+  writeFileSync(join(outdir, 'README.txt'), `${inventory.group} — JBrowse Desktop/Web 4.3.0\n\nKeep this folder together; all data are local. Run ./resolve-local.sh and open ${inventory.group}.local.jbrowse in Desktop 4.3.0. On Windows run resolve-local.cmd. Web uses config.json with a locally served pinned Web 4.3.0 runtime.\n\nCoordinate presets (./resolve-local.sh <name>, or Web <name>.config.json):\n${built.presets.map(p => `${p.name}: ${p.label}`).join('\n')}\n\nVCFs, read BAMs and composition start closed. Query presets restore review regions and annotations. Read coverage opens as absolute-depth lines per sample/input, initially linear; use the native Score > Scale type menu for Log scale. Assembly-alignment coverage is separately labelled and is not read depth or copy number. Composition ref/nonref fractions come first on demand, with A/C/G/T and supporting ACGT depth; undefined fractions are gaps, defined zero is zero. Donor-main-evidence groups open focused placement GFFs and supplied annotations. Donor sources remain separate coordinates.\n\nCircular selected tracks use original coordinates and complete owning-frame rows. Full BAMs retain native original/rotated coordinates and can disagree with selected tracks near an origin. Two-frame ownership guarantees one row per coordinate, not one contribution per biological molecule; long/multi-lap reads can lose/duplicate contributions across placements. No trimming, lap normalization or correction is applied. Rotated BAM/FASTA inclusion is ${inventory.options.bundle_rotated_reads ? 'enabled' : 'disabled'}; external circular products retain both frames.\n\n${built.multisample ? 'The native multisample synteny candidate repeats reference rows so every ribbon uses an existing independent reference alignment. Combined BAM and per-sample synteny remain available.\n' : ''}Circular origin-crossing GFF features retain supplied coordinates and display only the segment up to the sequence end; the wrapped portion is not shown. Review BED upper padding remains unbounded; display navigation may clamp to sequence length.\n`);
   assertNoSymlinks(outdir);
   const ownership = path => {
     for (const assembly of inventory.assemblies) if (path.startsWith(`${assembly.directory}/`)) return [assembly.meta.assembly_key];
     for (const donor of inventory.donors) if (path.startsWith(`${donor.directory}/`)) return [donor.meta.assembly_key];
+    for (const read of inventory.reads || []) if (path.startsWith(`${read.directory}/`))
+      return [/^rotated\.bam(?:\.bai)?$/.test(basename(path)) ? ['rotated', read.meta.assembly_key] : read.meta.assembly_key];
     for (const comp of inventory.comparisons) if (path.startsWith(`${comp.directory}/`)) {
       const name = basename(path);
       return name.startsWith('query.') ? [comp.meta.query_key] : name.startsWith('reference.') ? [comp.meta.reference_key] : [comp.meta.reference_key, comp.meta.query_key];
@@ -312,13 +390,19 @@ export function buildBundle(inventory, products, prepared, outdir, versions, ind
   };
   const files = allFiles(outdir).map(path => {
     const name = relative(outdir, path).split(sep).join('/');
+    const assembly = inventory.assemblies.find(a => name.startsWith(`${a.directory}/`));
+    const read = (inventory.reads || []).find(r => name.startsWith(`${r.directory}/`));
+    const frame = assembly?.meta.origin_frame || (read && /^rotated\.bam(?:\.bai)?$/.test(basename(name)) ? 'rotated' : 'original');
     return { path: name, bytes: statSync(path).size, sha256: sha256File(path), coordinate_assemblies: ownership(name),
-      role: name.startsWith('data/assemblies/') ? 'coordinate_assets' : name.startsWith('data/donors/') ? 'donor_evidence' : name.startsWith('data/comparisons/') ? 'assembly_evidence' : 'presentation' };
+      origin_frame: frame,
+      role: name.startsWith('data/assemblies/') ? 'coordinate_assets' : name.startsWith('data/reads/') ? 'read_evidence' : name.startsWith('data/donors/') ? 'donor_evidence' : name.startsWith('data/comparisons/') ? 'assembly_evidence' : 'presentation' };
   });
   json(join(outdir, 'manifest.json'), { schema_version: 1, group: inventory.group, jbrowse_version: '4.3.0', origin_frame: 'original',
     assemblies: inventory.assemblies.map(a => ({ assembly_key: a.meta.assembly_key, contigs: a.meta.contigs, directory: a.directory })),
     donor_main_evidence: built.donorMain, initial_assembly: built.firstAssembly, sample_order: inventory.sample_order,
-    multisample_synteny: built.multisample ? 'native reference-aligned view renders; combined BAM and per-pair views retained' : null,
+    reads: (inventory.reads || []).map(r => ({ meta: r.meta, directory: r.directory, enabled_consumers: r.enabled_consumers, metrics: r.metrics })),
+    bundle_rotated_reads: !!inventory.options.bundle_rotated_reads,
+    multisample_synteny: built.multisample ? 'native reference-aligned view; combined BAM and per-pair views retained' : null,
     circular_gff_rendering: 'supplied coordinates retained; segment up to sequence end displayed; wrapped portion not shown',
     software_versions: versions, files });
   return built;

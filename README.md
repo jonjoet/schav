@@ -1,16 +1,16 @@
 # SCHAV — assembly, donor and read evidence
 
-Milestone 1 compares each observed assembly independently with its group reference,
+SCHAV compares each observed assembly independently with its group reference,
 summarizes assembly alignments in a combined BAM, and places optional donor
 molecules independently on references and observed assemblies. It publishes
-reusable evidence and a portable JBrowse bundle per group.
+reusable evidence and a portable JBrowse bundle per group. ONT and Illumina reads
+provide independent coverage and base composition on the group reference and
+each sample's own assembly.
 There are no automated biological validation verdicts.
 
-**Milestone 2 phase 2 checkpoint:** read mapping, coverage, composition, circular
-frame selection and external [products](docs/interfaces/read-evidence.md) are
-implemented. Browser integration and integrated acceptance are pending. Groups
-with read products publish external evidence and explicitly withhold their bundle
-until phase 3; groups with only M1 products retain M1 bundling. The approved [M2
+**Milestone 2 phase 3 candidate:** analytical products and browser integration are
+implemented. The single small-fixture capstone, browser inspection and independent
+review remain pending; long-read observations have not been made. The approved [M2
 plan](docs/plans/2026-10-28-milestone-2-plan.md), [M1
 plan](docs/plans/2026-10-22-milestone-1-plan.md) and [requirements
 handback](docs/discussions/2026-10-21-requirements-handback.md) govern scope.
@@ -63,6 +63,13 @@ or duplicate columns, wrong widths and duplicate keys fail. Tables may be omitte
 or header-only. Empty/whitespace cells mean absent; `NA`, `none`, `-` are literal
 values. UTF-8 BOM, CRLF and quoted cells work. IDs use `[A-Za-z0-9_-]+` and are
 case-sensitive.
+The example tables illustrate reference/own targets, reference-only reads,
+observed-only samples, ONT and Illumina single/paired input. For coverage only,
+set `read_composition: false`; for own targets only, set `reads_to_reference: false`.
+Set both read consumers false for M1-only work. `bundle_rotated_reads: true` adds
+rotated browser coordinates without changing two-frame calculation. All switches
+are run-wide YAML keys or `--<name> true|false` CLI overrides.
+
 Table diagnostics use “record N (blank lines not counted)”: the header is record
 1, and blank lines do not advance the record number. These are not physical lines.
 
@@ -94,6 +101,8 @@ in placement provenance. Source annotations stay in donor coordinates.
 All supplied inputs validate even for disabled work. Read checks cover readability,
 gzip magic/header and the first FASTQ record only, plus paired technology/path
 rules. Later corruption is outside this bounded check.
+Mapping/compression/indexing failures propagate nonzero status, retain tool stderr
+in Nextflow work storage and identify the group/sample/read input/target/frame.
 
 ## Options and selection
 
@@ -109,7 +118,7 @@ rules. Later corruption is outside this bounded check.
 | `save_intermediates` | false | Publish raw/conversion diagnostics and per-sample BAMs. |
 | `reads_to_reference`, `reads_to_assembly` | true | Independent reference/own-assembly read targets. |
 | `read_coverage`, `read_composition` | true | Independent M2 consumers on both technologies. |
-| `bundle_rotated_reads` | false | Include rotated BAM/FASTA in the future read bundle; never disables two-frame calculation. |
+| `bundle_rotated_reads` | false | Include rotated BAM/FASTA in a separate browser coordinate view; never disables two-frame calculation. |
 | `read_freebayes`, `read_clonal`, `read_sv` | true | Unavailable in M2; SV applies only to ONT. |
 
 | Numeric option | Default | Allowed values |
@@ -136,8 +145,7 @@ Coverage/composition contribute to produced-group and bundle selection, includin
 read-only reference groups and observed-plus-reads groups. Mapping is selected
 only as a dependency of either consumer; unavailable callers alone create no
 mapping job. If nothing is selected, reports are retained and the run fails with
-“no runnable analyses in milestone 2” before preparation. At this checkpoint,
-read-product groups warn that their browser bundles await phase 3. Invalid input anywhere
+“no runnable analyses in milestone 2” before preparation. Invalid input anywhere
 fails the whole run before analysis. Inspect `pipeline_info/validation.json`,
 `pipeline_info/inputs.normalized.json` and selection first. Validation is the only
 initially scheduled process.
@@ -152,6 +160,7 @@ Under `final_outputs/<group>/`:
 | `comparisons/` | `assemblies.bam`/`.bam.bai`, `assemblies.manifest.tsv` with sample, RG, original contig and reversible temporary mapping QNAME. |
 | `donors/reference/`, `donors/observed/<sample>/` | Full/focused BAM/index, `full.placements.tsv`, `focused.placements.tsv`, `differences.tsv`, full/focused `placements.gff3` plus `.gz`/`.gz.tbi`, `placement_inventory.json`, `alignment_policy.json`. |
 | `donors/` | `donors.fasta`/`.fasta.fai` and optional `donors.annotation.source.gff3` with indexed companions. |
+| `reads/<sample>/<read_input>/<target>/` | Full indexed `original.bam`; circles also retain indexed `rotated.bam` and `rotated.fasta`/`.fai`; `frames.tsv`, `read_evidence.json`; enabled `coverage.bw`, indexed `composition.counts.tsv.gz`, `composition.depth.bw`, and defined `composition.{A,C,G,T,ref,nonref}.bw`. Target is `reference` or `observed`. |
 | `<group>.jbrowse/` | Config, checksum/ownership manifest, portable Desktop templates/resolvers, named presets, local data and native text indexes. |
 
 Reference/query annotations publish as `comparisons/reference.annotation.source.gff3`
@@ -166,6 +175,9 @@ external evidence with sources recorded in normalized JSON.
 `<group>/assembly_summary/<sample>/`; raw NucDiff under assembly_comparison;
 donor canonical SAM/PAF/identity/focus keys under
 `<group>/donor_evidence/reference/` or `observed/<sample>/`. Native work is retained.
+Read diagnostics use `<group>/reads/<sample>/<read_input>/<target>/<frame>/`:
+raw pileup, per-frame counts and mosdepth diagnostics. Full BAMs/frame metadata
+remain deliverables independently of `save_intermediates`.
 `pipeline_info/` holds validation, normalized inputs, parameters, versions and
 native trace/report/timeline. Selection decisions differ from task execution.
 
@@ -197,6 +209,43 @@ navigation may clamp it. End filtering precedes padding: for linear inclusive
 Circular events remain `END_CONTEXT=internal` with separate `TOPOLOGY=circular`
 and survive filtered companions. Complete inventories are never filtered in place.
 
+## Read policies and circular coordinates
+
+Reads never map to donors or another sample's assembly. Mapping keeps complete
+target FASTA context and native mapper output, including unmapped, secondary and
+supplementary records. ONT uses minimap2 `-ax map-ont`; Illumina uses `-ax sr -B4`,
+with `--frag=no` for declared single-end input. Consumers use full BAMs independently.
+
+Coverage uses mosdepth mask **1796** (unmapped, secondary, QC-fail and duplicates
+excluded), retains supplementary records and MAPQ0, adds no BQ cutoff, and uses
+native proper-pair overlap correction. Composition uses samtools 1.22.1
+`mpileup -aa -A -B -d 0 -q 1 -Q 1 --ff 1796 --reverse-del`: MAPQ1/BQ1, BAQ off,
+no depth cap, anomalous pairs included and native eligible proper-pair overlap
+adjustment. Anomalous overlaps may count twice; these are not molecule counts.
+
+The all-position table retains `contig,pos,ref,source_frame,pileup_depth,acgt_depth`,
+forward/reverse A/C/G/T/N/DEL/SKIP counts, and A/C/G/T/ref/nonref fractions. `pos`
+is one-based original coordinate. Fractions divide by A+C+G+T across strands;
+N, deletions and skips stay separate outside that denominator. D=0 makes every
+fraction empty; ambiguous REF makes only ref/nonref empty. Defined zero is numeric
+zero. Missing fractions become browser gaps. A metric undefined everywhere has
+no BigWig/track and an explicit JSON reason; depth and complete counts remain.
+`pileup_depth` is not mosdepth depth or caller DP.
+
+For circular length L, shift `s=L//2` gives `seq[s:]+seq[:s]`. Original frame owns
+zero-based `[L//4,(3*L)//4)`; rotated supplies its complement, translated back.
+At L=10 original owns one-based 3–7; at L=11 it owns 3–8. Whole count rows and
+coverage intervals come from one owner with no frame sums/averages. Each contig
+rotates independently within complete assembly context. Outputs retain original
+FAI order and uncovered depth zero; alphabetical sorting is only for BigWig conversion.
+
+Full BAMs keep native frame coordinates and may disagree with selected summary
+tracks near an origin. Ownership guarantees one row per coordinate, not one
+contribution per molecule. Long/short-circle and multi-lap placements can lose
+or duplicate query contributions. Reads are not trimmed, split, lap-normalized,
+corrected or rejected. Capstone-specific passage/clipping observations remain
+**pending phase 4**. See the [read interface](docs/interfaces/read-evidence.md).
+
 ## View a portable bundle
 
 Move the whole `<group>.jbrowse` folder together. Data are relative regular local
@@ -216,7 +265,23 @@ Both-frame VCFs start closed. Donor BAM/GFF normally start closed; if donors are
 the group's only runnable evidence, focused GFF and annotations open, never BAM.
 Reference groups start on reference evidence, otherwise the first observed target
 with evidence. Observed-only groups start in assignment order, without overlay;
-available observed coordinates without M1 evidence say so. Donor sources stay separate.
+available observed coordinates without selected evidence say so. Donor sources stay separate.
+
+Read coverage opens as distinguishable labelled absolute-depth lines per
+sample/input, initially linear. Use the native **Score → Scale type → Log scale**
+track menu; there is no pipeline log option. Reference overlays share only that
+group's inputs; own-assembly overlays contain only that sample's inputs. Relevant
+annotations open. Read BAMs/composition start closed, with ref/nonref fractions
+first on demand, then A/C/G/T details and supporting ACGT depth. Selected summaries
+always use original coordinates.
+
+Only original BAMs enter bundles by default. `bundle_rotated_reads=true` adds
+rotated BAMs and their own indexed FASTA, closed, without original GFFs misassigned.
+External circle products retain both frames regardless. Finished immutable read
+payloads may use local hardlinks while assembling group/bundle outputs, resolving
+staging symlinks and copying on any link failure (including cross-mount or SMB).
+No mount probes occur or linked files mutate. Published portable copies/modes
+are unchanged.
 
 Native multisample synteny renders using independent reference deltas; combined
 BAM and per-pair synteny remain available. Circular origin-crossing GFF features
@@ -226,19 +291,21 @@ or custom renderer is applied. The verification handoff records exact evidence.
 
 ## Versions, limitations and checks
 
-NucDiff 2.0.3/nucmer 3.1; minimap2 2.30-r1287; samtools 1.22.1 (linked HTSlib
-1.23.1); indexing HTSlib 1.22.1; Python 3.12.12; JBrowse 4.3.0.
+M1 uses NucDiff 2.0.3/nucmer 3.1 and minimap2 2.30-r1287/samtools 1.22.1
+(linked HTSlib 1.23.1). Reads pin minimap2 2.31/samtools 1.23.1, mosdepth 0.3.14,
+composition samtools/HTSlib 1.22.1, UCSC BigWig 482, indexing HTSlib 1.22.1;
+utils Python 3.12.12 and JBrowse 4.3.0.
 Exact image identities/recipes: [software_versions.yml](assets/software_versions.yml),
 [container locks](docs/containers/README.md). [Tests](tests/README.md) give fixture
 and verification recipes. Task-7 evidence is retained under
 `~/qbk-code/tmp/schav-m1-task7/`, with exact paths in the completion handoff and
 matching `RUN.txt` per run; historical Phase A/B evidence applies only to its SHA.
 
-M1 excludes read mapping/calling, supplied per-base tracks, effect annotation,
+M2 excludes read callers, supplied per-base tracks, effect annotation,
 parent/expected verdicts, cross-target donor effects, reference review summaries,
 assembly rotation, joint MSA and sample-to-sample alignment. Supplied origins and
-ordinary NucDiff split labels remain visible. Portable copying duplicates bytes;
-preparation shares sources, without cross-group computation deduplication.
+ordinary NucDiff split labels remain visible. Preparation shares sources without
+cross-group mapping deduplication. Final integration/browser acceptance is pending.
 Real-data/full-size work is a separate user decision.
 
 See the [documentation index](docs/README.md), [read interface](docs/interfaces/read-evidence.md), [frozen donor interface](docs/interfaces/donor-evidence.md)

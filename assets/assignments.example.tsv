@@ -1,2 +1,5 @@
 sample	group	assembly_fasta	assembly_gff	topology
 A	example	/data/A.fasta	/data/A.gff3	linear
+A	own_reads	/data/A.fasta	/data/A.gff3	linear
+B	own_reads	/data/B.fasta	""	circular
+reads_only	reference_reads	""	""	""

@@ -1,11 +1,28 @@
 import unittest
 
 from support import options, scratch, validate, write_table
-from make_read_fixtures import make_mapper_fixture
+from make_read_fixtures import make_capstone_fixture, make_mapper_fixture
 from input_formats import fasta_records
 
 
 class ReadSelectionTests(unittest.TestCase):
+    def test_prepared_capstone_tables_have_exact_logical_and_frame_jobs(self):
+        root = scratch("read-capstone-recipe")
+        expected = make_capstone_fixture(root)
+        normalized, report, rows = validate(root)
+        self.assertTrue(normalized["valid"], report)
+        plan = normalized["plan"]
+        self.assertEqual(plan["produced_groups"], expected["produced_groups"])
+        selected = [row for row in rows if row["operation"] == "read_composition" and row["selection"] == "selected"]
+        self.assertEqual(len(selected), expected["logical_jobs"])
+        groups = {group["group"]: group for group in plan["groups"]}
+        samples = {sample["sample"]: sample for sample in plan["samples"]}
+        frames = 0
+        for row in selected:
+            target = groups[row["group"]]["reference"] if row["target"] == "reference" else samples[row["sample"]]["assembly"]
+            frames += 2 if target["topology"] == "circular" else 1
+        self.assertEqual(frames, expected["frame_jobs"])
+
     def test_mapper_recipe_prepares_separate_simple_and_long_inputs(self):
         root = scratch("read-mapper-recipe")
         make_mapper_fixture(root)

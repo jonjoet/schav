@@ -61,3 +61,15 @@ HTSlib lock and UCSC pin below; they do not read BigWig values through another t
 
 Reuse existing SCHAV HTSlib, utils and JBrowse pins. The infrastructure baseline
 remains gcev `ff07be697a62591c2368c833efcd3036fe28b955`, not gcev main.
+
+## JBrowse native scale source check (phase 3)
+
+Pinned browser-test digest `af4db8267645556f47b841ad0ffcf568716fba7a5960afdcfd494ed3541b5276`
+contains Web `version.txt=4.3.0`. `6514.48beaae4.chunk.js.map` retains original
+`plugins/wiggle/src/shared/SharedWiggleConfigSchema.ts`, `SharedWiggleMixin.ts`,
+`MultiLinearWiggleDisplay/model.ts` and `configSchema.ts`: linear default, linear/log
+options, native menu/actions and mixin inheritance. `MultiWiggleAdapter` retains
+source labels/colors. The menu button is defined in
+`plugins/linear-genome-view/src/LinearGenomeView/components/TrackLabelMenu.tsx`.
+Phase 3 inspected this pinned local source without opening a browser; loading,
+rendering and toggle acceptance remain phase 4 work.

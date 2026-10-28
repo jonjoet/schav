@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import fs from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { assertNoSymlinks, assertPortableConfig, buildBundle, buildConfig, identity, localizeUris, sha256File } from '../../bin/build_jbrowse_bundle.mjs';
+import { assertNoSymlinks, assertPortableConfig, buildBundle, buildConfig, copyReadFile, identity, localizeUris, sha256File } from '../../bin/build_jbrowse_bundle.mjs';
 
 function inventory(kind) {
   const group = kind, assemblies = [];
@@ -33,10 +34,37 @@ function visible(config) {
   return view.init ? view.init.views.flatMap(v => v.tracks) : view.tracks.map(t => t.configuration);
 }
 
+function readInventory(observedOnly = false, rotated = false) {
+  const inv = inventory(observedOnly ? 'observed_donor' : 'compare');
+  inv.comparisons = []; inv.summary = null; inv.donors = [];
+  inv.assemblies = inv.assemblies.filter(a => a.meta.owner_kind !== 'donor');
+  inv.options.bundle_rotated_reads = rotated;
+  inv.reads = [];
+  for (const [index, sample] of inv.sample_order.entries()) for (const input of (index === 0 ? ['ont', 'paired'] : ['single'])) {
+    const key = observedOnly ? ['observed', sample] : ['reference', inv.group];
+    const original = inv.assemblies.find(a => JSON.stringify(a.meta.assembly_key) === JSON.stringify(key));
+    inv.reads.push({ meta: { group: inv.group, sample, read_input: input, technology: input === 'ont' ? 'ont' : 'illumina',
+      target: observedOnly ? 'observed' : 'reference', assembly_key: key, coordinate_assembly: JSON.stringify(key), contigs: original.meta.contigs },
+      directory: `data/reads/${sample}/${input}/${observedOnly ? 'observed' : 'reference'}`, enabled_consumers: ['read_coverage', 'read_composition'],
+      frames: ['original', 'rotated'], metrics: Object.fromEntries(['depth', 'A', 'C', 'G', 'T', 'ref', 'nonref'].map(metric => [metric, { status: 'available' }])),
+      coverage_policy: { exclude_flags: 1796 }, composition_policy: { denominator: 'A+C+G+T' } });
+  }
+  if (rotated) {
+    const owners = new Map(inv.reads.map(r => [JSON.stringify(r.meta.assembly_key), r]));
+    for (const read of owners.values()) {
+      const key = ['rotated', read.meta.assembly_key];
+      inv.assemblies.push({ meta: { owner_kind: 'rotated', group: inv.group, sample: observedOnly ? read.meta.sample : '',
+        target: read.meta.target, assembly_key: key, origin_frame: 'rotated', contigs: read.meta.contigs },
+        directory: `data/assemblies/rotated/${observedOnly ? 'observed/' + read.meta.sample : 'reference'}`, has_annotation: false });
+    }
+  }
+  return inv;
+}
+
 function makeFiles(inv, root) {
   const products = join(root, 'products'), prepared = join(root, 'prepared');
   const write = path => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, 'metadata-only unit fixture; no genomic evidence\n'); };
-  for (const assembly of inv.assemblies) for (const name of ['sequence.fasta', 'sequence.fasta.fai', 'annotation.source.gff3', 'annotation.gff3.gz', 'annotation.gff3.gz.tbi'])
+  for (const assembly of inv.assemblies) for (const name of ['sequence.fasta', 'sequence.fasta.fai', ...(assembly.has_annotation ? ['annotation.source.gff3', 'annotation.gff3.gz', 'annotation.gff3.gz.tbi'] : [])])
     write(join(prepared, assembly.directory, name));
   for (const comp of inv.comparisons) {
     const directory = join(products, 'comparisons', comp.meta.sample);
@@ -50,6 +78,12 @@ function makeFiles(inv, root) {
     const directory = join(products, 'donors', donor.meta.target === 'reference' ? 'reference' : `observed/${donor.meta.sample}`);
     for (const mode of ['full', 'focused']) for (const suffix of ['.bam', '.bam.bai', '.placements.gff3', '.placements.gff3.gz', '.placements.gff3.gz.tbi', '.placements.tsv']) write(join(directory, mode + suffix));
     for (const name of ['differences.tsv', 'placement_inventory.json', 'alignment_policy.json']) write(join(directory, name));
+  }
+  for (const read of inv.reads || []) {
+    const directory = join(products, 'reads', read.meta.sample, read.meta.read_input, read.meta.target);
+    for (const name of ['original.bam', 'original.bam.bai', 'frames.tsv', 'read_evidence.json', 'coverage.bw',
+      'composition.counts.tsv.gz', 'composition.counts.tsv.gz.tbi', ...['depth', 'A', 'C', 'G', 'T', 'ref', 'nonref'].map(metric => `composition.${metric}.bw`),
+      'rotated.bam', 'rotated.bam.bai', 'rotated.fasta', 'rotated.fasta.fai', 'unrequested.file']) write(join(directory, name));
   }
   return { products, prepared };
 }
@@ -92,7 +126,7 @@ test('available tracks, owners and opening rules for all three produced groups',
   observed.donors = observed.donors.filter(d => d.meta.sample === 'circle_second');
   const firstWithoutEvidence = buildConfig(observed);
   assert.equal(firstWithoutEvidence.firstAssembly, identity(['observed', 'circle_first']));
-  assert.match(firstWithoutEvidence.config.defaultSession.views[0].displayName, /no milestone 1 evidence/);
+  assert.match(firstWithoutEvidence.config.defaultSession.views[0].displayName, /no selected evidence/);
   const singlePair = inventory('compare'); singlePair.comparisons = singlePair.comparisons.slice(0, 1);
   const paired = buildConfig(singlePair);
   assert.equal(paired.config.defaultSession.views[0].type, 'LinearSyntenyView');
@@ -116,7 +150,7 @@ test('portable copies, checksums, Desktop templates and relocation without a bro
   for (const name of ['config.json', 'view.observed.A.config.json', 'multisample-synteny.candidate.config.json'])
     assertPortableConfig(JSON.parse(readFileSync(join(relocated, name))), relocated);
   const manifest = JSON.parse(readFileSync(join(relocated, 'manifest.json')));
-  assert.match(manifest.multisample_synteny, /renders/);
+  assert.match(manifest.multisample_synteny, /native reference-aligned/);
   assert.match(manifest.circular_gff_rendering, /wrapped portion not shown/);
   assert(!readFileSync(join(relocated, 'README.txt'), 'utf8').includes('pending'));
   for (const file of manifest.files) assert.equal(sha256File(join(relocated, file.path)), file.sha256);
@@ -128,4 +162,88 @@ test('portable copies, checksums, Desktop templates and relocation without a bro
   assert(JSON.stringify(local).includes(relocated.replaceAll('"', '\\"')));
   assert.throws(() => localizeUris({ uri: '/private/source.fasta' }), /nonportable/);
   assert.throws(() => assertPortableConfig({ uri: 'missing.bam' }, relocated), /missing or nonportable/);
+});
+
+test('read coverage ownership, opening defaults and composition order', () => {
+  for (const observedOnly of [false, true]) {
+    const inv = readInventory(observedOnly), built = buildConfig(inv), ids = visible(built.config);
+    const overlays = built.config.tracks.filter(t => t.metadata?.evidence === 'read coverage');
+    assert.equal(overlays.length, observedOnly ? 2 : 1);
+    assert.equal(built.firstAssembly, identity(observedOnly ? ['observed', inv.sample_order[0]] : ['reference', inv.group]));
+    assert.equal(built.config.defaultSession.views[0].type, 'LinearGenomeView');
+    assert(ids.some(id => overlays.some(t => t.trackId === id)) && ids.some(id => id.endsWith('_annotation')));
+    for (const overlay of overlays) {
+      assert.equal(overlay.displays[0].defaultRendering, 'multiline');
+      assert.equal(overlay.displays[0].scaleType, 'linear');
+      const sources = overlay.adapter.subadapters;
+      assert.equal(new Set(sources.map(s => s.color)).size, sources.length);
+      if (observedOnly) {
+        const sample = inv.assemblies.find(a => identity(a.meta.assembly_key) === overlay.assemblyNames[0]).meta.sample;
+        assert(sources.every(s => s.name.startsWith(`${sample} / `)));
+      } else assert.equal(sources.length, 4);
+    }
+    const detail = built.config.tracks.filter(t => t.metadata?.evidence === 'read composition' || t.metadata?.evidence === 'read alignments');
+    assert(detail.every(t => !ids.includes(t.trackId)));
+    assert(detail.filter(t => t.type === 'AlignmentsTrack').every(t => t.metadata.record_filter.includes('complete mapper')));
+    for (const read of inv.reads) {
+      const composition = detail.filter(t => t.metadata.evidence === 'read composition' && t.metadata.sample === read.meta.sample && t.metadata.read_input === read.meta.read_input);
+      assert(composition[0].name.includes('ref/nonref'));
+      assert(composition[1].name.includes('A/C/G/T'));
+      assert(composition[2].name.includes('ACGT supporting depth'));
+      assert(composition.every(t => t.metadata.missing_values.includes('gaps') && t.metadata.origin_frame === 'original'));
+    }
+    const undefinedRead = inv.reads[0];
+    for (const metric of ['ref', 'nonref']) undefinedRead.metrics[metric].status = 'unavailable';
+    assert(!buildConfig(inv).config.tracks.some(t => t.metadata?.read_input === undefinedRead.meta.read_input && t.metadata?.sample === undefinedRead.meta.sample && t.name.includes('ref/nonref')));
+  }
+});
+
+test('rotated option copies exact read assets with separate coordinates', () => {
+  for (const rotated of [false, true]) {
+    const root = mkdtempSync(join(process.env.TMPDIR, 'read-bundle-'));
+    const inv = readInventory(true, rotated), paths = makeFiles(inv, root), bundle = join(root, 'reads.jbrowse');
+    const built = buildBundle(inv, paths.products, paths.prepared, bundle, 'pinned test versions', false);
+    const manifest = JSON.parse(readFileSync(join(bundle, 'manifest.json')));
+    assertNoSymlinks(bundle); assertPortableConfig(built.config, bundle);
+    assert.equal(manifest.bundle_rotated_reads, rotated);
+    assert(!manifest.files.some(f => f.path.endsWith('unrequested.file')));
+    assert(!manifest.files.some(f => f.path.endsWith('rotated.fasta')));
+    assert.equal(manifest.files.some(f => f.path.endsWith('/rotated.bam')), rotated);
+    const rotatedAssemblies = built.config.assemblies.filter(a => a.metadata.origin_frame === 'rotated');
+    assert.equal(rotatedAssemblies.length, rotated ? 2 : 0);
+    for (const assembly of rotatedAssemblies) {
+      assert(!built.config.tracks.some(t => t.type === 'FeatureTrack' && t.assemblyNames.includes(assembly.name)));
+      assert(built.config.tracks.filter(t => t.assemblyNames.includes(assembly.name)).every(t => t.metadata.origin_frame === 'rotated'));
+    }
+    for (const file of manifest.files) {
+      assert.equal(sha256File(join(bundle, file.path)), file.sha256);
+      if (file.path.endsWith('/rotated.bam')) assert.equal(file.coordinate_assemblies[0][0], 'rotated');
+      if (file.path.endsWith('coverage.bw')) assert.notEqual(file.coordinate_assemblies[0][0], 'rotated');
+    }
+  }
+});
+
+test('immutable read copies resolve staged symlinks and fall back on link failure', t => {
+  const root = mkdtempSync(join(process.env.TMPDIR, 'read-copy-'));
+  const source = join(root, 'source'), staged = join(root, 'staged');
+  writeFileSync(source, 'finished read payload'); symlinkSync(source, staged);
+  copyReadFile(staged, join(root, 'linked'));
+  assert.equal(statSync(source).ino, statSync(join(root, 'linked')).ino);
+  const original = readFileSync(source);
+  t.mock.method(fs, 'linkSync', () => { throw Object.assign(new Error('forced cross-device failure'), { code: 'EXDEV' }); });
+  copyReadFile(staged, join(root, 'copied'));
+  assert.notEqual(statSync(source).ino, statSync(join(root, 'copied')).ino);
+  assert.deepEqual(readFileSync(join(root, 'copied')), original);
+  assert.deepEqual(readFileSync(source), original);
+});
+
+test('a sample literally named rotated keeps its original coordinate identity', () => {
+  const root = mkdtempSync(join(process.env.TMPDIR, 'read-identity-'));
+  const inv = readInventory(), read = structuredClone(inv.reads[0]);
+  read.meta.sample = 'rotated'; read.directory = 'data/reads/rotated/ont/reference';
+  inv.reads.push(read); inv.sample_order.push('rotated');
+  const paths = makeFiles(inv, root), bundle = join(root, 'reads.jbrowse');
+  buildBundle(inv, paths.products, paths.prepared, bundle, 'pinned versions', false);
+  const manifest = JSON.parse(readFileSync(join(bundle, 'manifest.json')));
+  assert(manifest.files.filter(f => f.path.startsWith('data/reads/rotated/')).every(f => f.origin_frame === 'original'));
 });

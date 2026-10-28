@@ -1,5 +1,64 @@
 # Bounded checks
 
+## Current M2 phase 3 and phase 4 recipes
+
+Phase 3 affected fast checks are `tests/unit.sh test_group_products.py`,
+`tests/unit.sh test_read_selection.py` for prepared fixture/selection changes,
+`tests/bundle_contract.sh`, and the metadata-only helper when routing changes.
+Node contracts cover read ownership/defaults, composition order, rotated on/off,
+portable ownership/checksums and forced read-link failure fallback. They launch
+no browser. Each fresh run requires its own `SCHAV_RUN_DIR`, `RUN.txt` and snapshot.
+Do not repeat successful scientific/native checks for documentation-only changes;
+keep their original commit/dirty provenance distinct from a later candidate.
+
+Only after explicit phase 4 continuation, run **one** small capstone and **one**
+default-bundle browser pass per round:
+
+```bash
+export SCHAV_RUN_BASE="$HOME/qbk-code/tmp"
+export SCHAV_RUN_DIR="$SCHAV_RUN_BASE/schav-m2-$(date -u +%Y%m%dT%H%M%SZ)-capstone"
+tests/capstone.sh
+# Substitute the exact capstone directory printed above:
+export SCHAV_RUN_DIR="$SCHAV_RUN_BASE/schav-m2-$(date -u +%Y%m%dT%H%M%SZ)-browser"
+tests/browser.sh /absolute/capstone-directory/results
+```
+
+M2 `capstone.sh` generates `--kind capstone`, launches installed Nextflow 26.04.6
+through `run.sh` from that evidence directory (all processes still run in Docker),
+and sets both per-task `--max_cpus 4 --max_memory '4 GB'` and run-local
+`executor { cpus = 4; memory = '4 GB' }`. Java/Nextflow scratch stays under its
+recorded `tmp/`; work storage is retained there. It uses all default analyses and
+`save_intermediates=true`. The four groups exercise shared reference/own circles,
+reference-only reads, two independent observed-only targets and M1 coexistence.
+There are 12 logical read jobs/21 frame mappings, two M1 comparisons (one identical,
+one known SNP) and two donor targets. No mapper-only pre-run, alternate configuration,
+`-resume`, full-size data or additional pileup/CIGAR base counter.
+
+`accept_read_capstone.py` checks exact known interior counts, every coordinate,
+whole-row equality with the retained owning-frame table, full read preservation,
+native BAM/frame identity and M1 coexistence. It writes `acceptance.json` and
+`long-read-observations.tsv`: nominal traversals/origin segments, native mapped
+record counts, primary/secondary/supplementary counts, CIGARs and S/H clipping.
+Mapped records are not independent molecules or guaranteed traversals. Preserve
+`RUN.txt`, `nextflow.log`, `.nextflow.log`, `results/pipeline_info/trace.tsv`,
+`bam-checks/`, `acceptance.log/json`, `long-read-observations.tsv`, source snapshots,
+all outputs and `work/`. Long-read observations are pending until that capstone.
+
+`inspect_reads.mjs` uses one pinned Chromium instance and only the default rotated-off
+bundles/presets, with network restricted to its local byte-range server. It checks
+linear coverage and the native UI log menu, closed BAM/composition defaults,
+on-demand fractions/depth, reference/own navigation, own-sample overlays and M1
+coexistence. Rotated on/off remains a Node file-contract check. Keep screenshots,
+console/network logs, `inspection.json` and `inspection.md`; the agent must inspect
+pixels and add observations before accepting the pass. This recipe is prepared,
+not executed, at phase 3.
+
+A failed capstone gets at most one fix/rerun, then stop/report. Stop on Docker
+failure twice or the same failure three times. No automatic retries or real-data
+run. Independent review is coordinator-owned after phase 4.
+
+## Earlier phase 2 scientific checks
+
 At the M2 phase 2 checkpoint, run only the affected checks:
 
 ```bash
@@ -49,7 +108,11 @@ ONT boundary-neighbor substitutions in `ont_simple`, separate `ont_long` lengths
 or evaluate them. Phase 4 evaluates these from its single capstone's retained
 frame tables/BAMs; long-read clipping/passage observations are still pending.
 
-## Milestone 1 recipes
+## Milestone 1 recipes (historical)
+
+The remainder describes the M1 implementation/acceptance record. Its old capstone
+and browser commands require the M1 source revision; current scripts now run the
+M2 recipes above. Historical M1 run allowances below do not authorize M2 runs.
 
 Container-only standard-library unit checks, a metadata-only Nextflow v2 batch
 and Node bundle file checks provide fast feedback. The integrated fixture and

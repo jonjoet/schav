@@ -229,6 +229,7 @@ workflow {
     def readGroup = groupProductInputs(readPlan, readAssets, [], [], [], [readProduct]).find { it[0].group == 'g' }
     def readJob = new groovy.json.JsonSlurper().parseText(readGroup[1])
     assert readGroup[6] == [source] && readJob.reads[0].meta.read_input == 'ont'
+    assert readGroup[0].bundle_enabled && !readGroup[0].containsKey('read_browser_pending')
     assert readJob.reads[0].directory.startsWith('read_inputs/0001/')
     readPlan.selected_analyses = selectedReadRows.findAll { it.target == 'observed' && it.operation == 'read_composition' }
     def onlyOwn = routeInputs(readPlan, readAssets)

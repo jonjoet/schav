@@ -17,7 +17,7 @@ workflow {
     }
     log.info "Effective per-task maxima: ${maxima.cpus} CPUs, ${maxima.memory}, ${maxima.time}"
     log.info "Nextflow ${workflow.nextflow.version}; parser ${System.getenv('NXF_SYNTAX_PARSER') ?: 'v2 (default)'}"
-    log.info 'SCHAV milestone 2: phase 2 analytical checkpoint; read browser integration pending'
+    log.info 'SCHAV milestone 2: assembly, donor and read coverage/composition evidence'
     def info = new File(params.outdir.toString(), 'pipeline_info')
     info.mkdirs()
     new File(info, 'params.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(
@@ -37,8 +37,6 @@ workflow {
             if (normalized.isFile()) {
                 def data = new groovy.json.JsonSlurperClassic().parse(normalized)
                 if (data.plan != null) {
-                    if (data.plan.options.jbrowse_bundle && data.plan.selected_analyses.any { it.operation in ['read_coverage', 'read_composition'] })
-                        log.warn 'Completion: read-product groups have external evidence; their bundles await M2 phase 3 browser integration'
                     log.info 'Groups with M2 analysis selected: ' + data.plan.produced_groups.join(', ')
                     log.info 'Groups with no M2 analysis: ' + data.plan.groups_without_analysis.join(', ')
                 }

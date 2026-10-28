@@ -4,14 +4,14 @@ Frozen at phase 1 by GPT-6.1 Sol (`gpt-6.1-sol`), following the approved
 [M2 plan](../plans/2026-10-28-milestone-2-plan.md). This is an implementation
 checkpoint. Phase 2 implements mapping, native coverage/pileup, streaming count
 conversion/frame selection, indexing/BigWigs and full-key external publication.
-Integrated mapping behavior remains unverified until phase 4. Browser integration
-is phase 3 work: the workflow warns and withholds bundles for read-product groups;
-M1-only groups retain their existing bundles.
+Phase 3 adds portable read inventory, tracks, native defaults and optional rotated
+coordinates. Integrated mapping/rendering remains unverified until phase 4;
+read bundles are no longer withheld.
 
 ## Selection and identity
 
 `reads_to_reference`, `reads_to_assembly`, `read_coverage`, `read_composition`
-default true. `bundle_rotated_reads=false` controls future browser asset inclusion
+default true. `bundle_rotated_reads=false` controls browser asset inclusion
 only. There is no `coverage_log_scale` parameter; browser controls provide scale.
 Caller switches remain default true with unavailable-M2 selection warnings.
 Only selected coverage/composition creates read jobs, one shared mapping per
@@ -66,8 +66,10 @@ bundle-relative `data/reads/<sample>/<read_input>/<target>` paths. Inventory
 checks every selected read product by the full four-part key; a directory may
 contain a valid empty scientific result. The analytical producer must validate
 the individual required files and metadata before emitting its directory.
-No discovery of published results is permitted. Portable bundle copying and
-optional immutable-read hardlinks are later packaging work.
+No discovery of published results is permitted. Finished immutable read payloads
+can use local hardlinks from resolved regular files with ordinary copy fallback
+on any link failure. Published portable copies/modes stay unchanged. No linked
+payload mutates and no mount capability is probed.
 
 ## Frame files and arithmetic
 
@@ -144,3 +146,28 @@ identical flags 97/145 give depth 2 in both consumers. Q30 A versus Q10 C keeps
 A at Q24 in eligible mpileup overlaps. Source URLs and exact fixtures live in
 `tests/fixtures/make_read_fixtures.py`. Long-read behavior is evaluated only from
 phase 4's single capstone retained frame tables; no standalone mapper run is used.
+
+## Browser inventory and native controls
+
+Read descriptors add `enabled_consumers`, `metrics`, `frames`, `coverage_policy`
+and `composition_policy` from read JSON. Selected consumers are checked by full
+key and availability. Default bundles copy an explicit allowlist: original
+BAM/index, frame/provenance metadata, enabled selected tracks and counts. They
+never copy an entire external read directory. `bundle_rotated_reads=true` adds
+rotated BAM/index and one rotated FASTA/index per logical target, with coordinate
+key `["rotated",assembly_key]` and no original annotation. Manifest files retain
+owners, frames and checksums. Selected tables/BigWigs always belong to original.
+
+Native MultiWiggleAdapter/MultiQuantitativeTrack/MultiLinearWiggleDisplay coverage
+uses `defaultRendering=multiline`, `scaleType=linear` and distinct sample/input
+source labels/colors. Reference overlays contain that group's inputs; observed
+overlays contain only the own sample. Coverage/annotations open; read BAMs and
+composition stay closed, with ref/nonref first, then A/C/G/T and ACGT depth on
+demand. Undefined metrics omit their track. Observed-only defaults follow assignment
+order without cross-sample overlay. M1 visible summary/review/donor behavior stays.
+
+Pinned Web 4.3.0 source-map entries `SharedWiggleConfigSchema` and
+`SharedWiggleMixin.scoreTrackMenuItems()` declare linear/log, the linear default
+and native Score → Scale type → Linear scale / Log scale controls. The multi-line
+model composes that mixin. Source support is confirmed; the phase 4 recipe still
+must click the native controls and inspect rendering.
