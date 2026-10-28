@@ -42,39 +42,17 @@ async function waitOpenTracks(page) {
   await paint(page);
   const ids = await page.evaluate(() => window.JBrowseSession.views.flatMap(v => v.views || [v]).flatMap(v => v.tracks).map(t => t.configuration.trackId));
   for (const id of ids) await waitTrack(page, id);
-  await page.waitForFunction(() => !/(?:^|\n)(?:Loading|Downloading index)(?:\.{3}|…)?(?:\n|$)/.test(document.body.innerText));
-}
-
-async function step(page, name) {
-  page.inspectionStep = name;
-  await page.evaluate(name => { window.__schavStep = name; }, name);
 }
 
 async function load(group, name, label, check) {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1100 } });
-  page.inspectionStep = 'initial load';
-  const pendingFailures = [];
-  await page.addInitScript(() => {
-    window.__schavBlobs = [];
-    const record = (action, url, blob) => window.__schavBlobs.push({ action, url, type: blob?.type, size: blob?.size,
-      step: window.__schavStep || 'initial load', stack: new Error().stack,
-      displays: window.JBrowseSession?.views.flatMap(v => v.views || [v]).flatMap(v => v.tracks).flatMap(t => t.displays.map(d => ({
-        track: t.configuration.trackId, display: d.type, statsToken: d.statsFetchInProgress,
-        blocks: [...(d.blockState?.values() || [])].map(b => ({ filled: b.filled, error: b.error ? String(b.error) : null })) }))) });
-    const create = URL.createObjectURL.bind(URL), revoke = URL.revokeObjectURL.bind(URL);
-    URL.createObjectURL = blob => { const url = create(blob); record('create', url, blob); return url; };
-    URL.revokeObjectURL = url => { record('revoke', url); return revoke(url); };
-  });
   page.on('console', message => log('console.log', `${label} ${message.type()}: ${message.text()}`));
   page.on('pageerror', error => { log('console.log', `${label} pageerror: ${error.message}`); outcome.errors.push({ label, message: error.message }); });
   page.on('response', response => log('network.log', `${label} ${response.status()} ${response.url()}`));
   page.on('requestfailed', request => {
-    const failure = { label, step: page.inspectionStep, url: request.url(), resource: request.resourceType(), error: request.failure()?.errorText };
+    const failure = { label, url: request.url(), resource: request.resourceType(), error: request.failure()?.errorText };
     outcome.networkFailures.push(failure);
     log('network.log', `${label} FAILED ${JSON.stringify(failure)}`);
-    pendingFailures.push(page.evaluate(url => window.__schavBlobs.filter(event => event.url === url), request.url())
-      .then(lifecycle => log('failed-request-context.jsonl', JSON.stringify({ ...failure, lifecycle })))
-      .catch(error => log('failed-request-context.jsonl', JSON.stringify({ ...failure, contextError: error.message }))));
   });
   await page.route('**/*', route => route.request().url().startsWith(server.url) ? route.continue() : route.abort());
   try {
@@ -90,10 +68,9 @@ async function load(group, name, label, check) {
   } catch (error) {
     outcome.checks.push({ label, passed: false });
     outcome.errors.push({ label, message: error.stack || String(error) });
+    throw error;
   } finally {
     await capture(page, label).catch(error => log('console.log', `${label} capture: ${error.message}`));
-    json(`${label}.blobs.json`, await page.evaluate(() => window.__schavBlobs));
-    await Promise.allSettled(pendingFailures);
     await page.close();
   }
 }
@@ -106,16 +83,16 @@ async function scaleMenu(page, label) {
 }
 
 async function navigate(page, locus) {
-  const inputs = page.locator('input');
-  for (let i = 0; i < await inputs.count(); i++) {
-    if (/(circle4096|circle4099|linear6000)/.test(await inputs.nth(i).inputValue())) {
-      const before = await page.evaluate(() => JSON.stringify(window.JBrowseSession.views.flatMap(v => v.views || [v]).map(v => [v.bpPerPx, v.offsetPx])));
-      await inputs.nth(i).fill(locus); await inputs.nth(i).press('Enter');
-      await page.waitForFunction(before => JSON.stringify(window.JBrowseSession.views.flatMap(v => v.views || [v]).map(v => [v.bpPerPx, v.offsetPx])) !== before, before);
-      return;
-    }
-  }
-  throw new Error('location input unavailable');
+  await page.evaluate(async locus => { await window.JBrowseSession.views[0].navToLocString(locus); }, locus);
+  const [refName, range] = locus.split(':'), [start, end] = range.split('..').map(Number);
+  await page.waitForFunction(({ refName, start, end }) => {
+    const regions = window.JBrowseSession.views[0].visibleRegions;
+    // Native dynamic blocks include fractional bases; allow less than one base of rounding.
+    return regions.length > 0 && regions.every(r => r.refName === refName)
+      && Math.abs(regions[0].start - (start - 1)) < 1 && Math.abs(regions.at(-1).end - end) < 1;
+  }, { refName, start, end });
+  await waitOpenTracks(page);
+  await paint(page);
 }
 
 try {
@@ -128,18 +105,14 @@ try {
     assert.equal(await page.evaluate(id => window.JBrowseSession.views[0].tracks.find(t => t.configuration.trackId === id).displays[0].scaleType, coverage.trackId), 'linear');
     await waitOpenTracks(page);
     await capture(page, 'coverage-linear');
-    await step(page, 'native log scale');
     await scaleMenu(page, 'Log scale');
     await page.waitForFunction(id => window.JBrowseSession.views[0].tracks.find(t => t.configuration.trackId === id).displays[0].scaleType === 'log', coverage.trackId);
     await waitTrack(page, coverage.trackId); await capture(page, 'coverage-native-log');
-    await step(page, 'native linear scale');
     await scaleMenu(page, 'Linear scale');
     for (const track of cfg.tracks.filter(t => t.metadata?.evidence === 'read composition')) {
-      await step(page, `open ${track.name}`);
       await page.evaluate(id => window.JBrowseSession.views[0].showTrack(id), track.trackId);
       await waitTrack(page, track.trackId);
     }
-    await step(page, 'navigate circle4096:950..1150');
     await navigate(page, 'circle4096:950..1150');
     await waitOpenTracks(page); await capture(page, 'composition-on-demand');
   });

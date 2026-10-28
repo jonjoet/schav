@@ -48,9 +48,9 @@ all outputs and `work/`. Long-read observations are pending until that capstone.
 bundles/presets, with network restricted to its local byte-range server. It checks
 linear coverage and the native UI log menu, closed BAM/composition defaults,
 on-demand fractions/depth, reference/own navigation, own-sample overlays and M1
-coexistence. Captures wait for all open track blocks, loading/index placeholders
-to disappear and browser paint. Blob URL lifecycle and failed-request display
-context are retained to distinguish native cancellation from display failures.
+coexistence. Captures wait for all open track blocks and browser paint. Navigation
+awaits native `navToLocString` and checks the visible region before rendering checks.
+Failed requests remain recorded without overriding native blob URL behavior.
 Rotated on/off remains a Node file-contract check. Keep screenshots,
 console/network logs, `inspection.json` and `inspection.md`; the agent must inspect
 pixels and add observations before accepting the pass. This recipe is prepared,
