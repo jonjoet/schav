@@ -4,7 +4,7 @@ assignments: assignments.example.tsv
 reads: reads.example.tsv
 outdir: results
 # Omit unused tables. Replace illustrative /data filenames in the tables.
-# Reads validate and receive selection warnings only in milestone 1.
+# M2 candidate: analytical/browser code implemented; integrated acceptance pending.
 assembly_comparison: true
 assembly_summary: true
 review_regions: true
@@ -14,10 +14,13 @@ jbrowse_bundle: true
 allow_unmatched_gff_seqids: false
 sequence_end_filter: false
 save_intermediates: false
+bundle_rotated_reads: false
+# Set true to bundle separate rotated BAM/FASTA coordinates for circles.
 reads_to_reference: true
 reads_to_assembly: true
 read_coverage: true
 read_composition: true
+# Coverage only: read_composition: false. Own targets only: reads_to_reference: false.
 read_freebayes: true
 read_clonal: true
 read_sv: true

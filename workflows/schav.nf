@@ -9,6 +9,7 @@ include { GROUP_PRODUCTS } from '../modules/local/group_products/main'
 include { JBROWSE_BUNDLING } from '../subworkflows/local/jbrowse_bundle'
 include { DONOR_EVIDENCE } from '../subworkflows/local/donor_evidence'
 include { SAVE_DONOR_DIAGNOSTICS } from '../modules/local/save_donor_diagnostics/main'
+include { READ_EVIDENCE } from '../subworkflows/local/read_evidence'
 
 workflow SCHAV {
     take:
@@ -26,11 +27,11 @@ workflow SCHAV {
             "${destination}/pipeline_info/validation.json", "${destination}/summary/selection.tsv")
         decision.report.warnings.each { message -> log.warn message }
         if (decision.report.unavailable_release_rows > 0)
-            log.warn "${decision.report.unavailable_release_rows} requested read operations unavailable in milestone 1; see ${destination}/summary/selection.tsv"
+            log.warn "${decision.report.unavailable_release_rows} requested read operations unavailable in milestone 2; see ${destination}/summary/selection.tsv"
         if (!decision.valid)
             throw new IllegalArgumentException("Input validation failed; see ${destination}/pipeline_info/validation.json: " + decision.report.errors.join('; '))
         if (!decision.runnable)
-            throw new IllegalArgumentException("no runnable analyses in milestone 1; see ${destination}/summary/selection.tsv")
+            throw new IllegalArgumentException("no runnable analyses in milestone 2; see ${destination}/summary/selection.tsv")
         decision.plan
     }
     PREPARE_INPUTS(validated_plan)
@@ -39,6 +40,7 @@ workflow SCHAV {
     ASSEMBLY_EVIDENCE(routed.flatMap { it.comparisons }, options)
     ASSEMBLY_SUMMARY(routed.flatMap { it.summary }, options)
     DONOR_EVIDENCE(routed.flatMap { it.donors }, options)
+    READ_EVIDENCE(routed.flatMap { it.reads }, routed.flatMap { it.read_targets }, options)
     diagnostics = DONOR_EVIDENCE.out.canonical.mix(DONOR_EVIDENCE.out.paf,
         DONOR_EVIDENCE.out.identities, DONOR_EVIDENCE.out.focus_keys)
         .filter { meta, artifact -> options.save_intermediates }
@@ -47,9 +49,10 @@ workflow SCHAV {
     SAVE_DONOR_DIAGNOSTICS(diagnostics)
     group_inputs = prepared_rows.combine(ASSEMBLY_EVIDENCE.out.products.toList().map { [rows: it] })
         .combine(ASSEMBLY_SUMMARY.out.products.toList().map { [rows: it] })
-        .combine(DONOR_EVIDENCE.out.products.toList().map { [rows: it] }).combine(validated_plan)
-        .flatMap { prepared, comparisons, summaries, donors, plan ->
-            groupProductInputs(plan, prepared.rows, comparisons.rows, summaries.rows, donors.rows)
+        .combine(DONOR_EVIDENCE.out.products.toList().map { [rows: it] })
+        .combine(READ_EVIDENCE.out.products.toList().map { [rows: it] }).combine(validated_plan)
+        .flatMap { prepared, comparisons, summaries, donors, reads, plan ->
+            groupProductInputs(plan, prepared.rows, comparisons.rows, summaries.rows, donors.rows, reads.rows)
         }
     GROUP_PRODUCTS(group_inputs)
     JBROWSE_BUNDLING(GROUP_PRODUCTS.out.bundle)

@@ -85,7 +85,7 @@ def normalizeBoolean(name, value) {
 def booleanNames() {
     return ['assembly_comparison', 'assembly_summary', 'review_regions',
         'donors_to_reference', 'donors_to_assembly', 'jbrowse_bundle',
-        'allow_unmatched_gff_seqids', 'sequence_end_filter', 'save_intermediates',
+        'allow_unmatched_gff_seqids', 'sequence_end_filter', 'save_intermediates', 'bundle_rotated_reads',
         'reads_to_reference', 'reads_to_assembly', 'read_coverage', 'read_composition',
         'read_freebayes', 'read_clonal', 'read_sv']
 }

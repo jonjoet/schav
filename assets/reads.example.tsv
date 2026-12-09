@@ -1,2 +1,5 @@
 sample	read_input	technology	file	mate_file
 A	ont_run	ont	/data/A.fastq.gz	""
+A	paired_run	illumina	/data/A_R1.fastq.gz	/data/A_R2.fastq.gz
+B	single_run	illumina	/data/B.fastq.gz	""
+reads_only	ont_run	ont	/data/reference_reads.fastq.gz	""

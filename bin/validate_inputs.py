@@ -20,6 +20,7 @@ FILE_COLUMNS = {"groups": ["reference_fasta", "reference_gff", "donor_fasta", "d
 VALID_MATRIX = frozenset(("0011", "0110", "0111", "1001", "1010", "1011", "1100", "1101", "1110", "1111"))
 SELECTION_FIELDS = ["group", "sample", "read_input", "target", "operation", "selection", "reason", "detail"]
 READ_OPERATIONS = ["read_coverage", "read_composition", "read_freebayes", "read_clonal", "read_sv"]
+READ_CONSUMERS = frozenset(("read_coverage", "read_composition"))
 ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 INPUT_ERRORS = (OSError, ValueError, UnicodeError, EOFError, csv.Error, zlib.error)
 
@@ -253,7 +254,7 @@ def select_analyses(plan):
         elif not technology:
             reason, detail = "unsupported_technology", f"{operation} does not support {read['technology']}"
         elif not release:
-            reason, detail = "unavailable_release", f"{operation} on {target} is unavailable in milestone 1"
+            reason, detail = "unavailable_release", f"{operation} on {target} is unavailable in milestone 2"
         else:
             reason, detail = "", ""
         rows.append(dict(group=group, sample=sample, read_input=read["read_input"] if read else "",
@@ -271,17 +272,17 @@ def select_analyses(plan):
         add(group, "", "reference", "donors_to_reference", bool(g["reference"] and g["donor"]), detail="requires reference and donors")
         for sample in members:
             add(group, sample["sample"], "observed", "donors_to_assembly", bool(sample["assembly"] and g["donor"]), detail="requires observed assembly and donors")
-        has_analysis = any(r["group"] == group and r["selection"] == "selected" for r in rows)
-        add(group, "", "", "jbrowse_bundle")
-        if rows[-1]["selection"] == "selected" and not has_analysis:
-            rows[-1].update(selection="skipped", reason="no_runnable_analysis", detail="no runnable analyses in milestone 1 for this group")
         for sample in members:
             for read in sample["read_inputs"] or [None]:
                 for target, assembly in (("reference", g["reference"]), ("observed", sample["assembly"])):
                     for operation in READ_OPERATIONS:
                         add(group, sample["sample"], target, operation, bool(assembly and read), read=read,
-                            technology=not (read and operation == "read_sv" and read["technology"] != "ont"), release=False,
+                            technology=not (read and operation == "read_sv" and read["technology"] != "ont"), release=operation in READ_CONSUMERS,
                             detail="requires reads and " + target + " assembly")
+        has_analysis = any(r["group"] == group and r["selection"] == "selected" for r in rows)
+        add(group, "", "", "jbrowse_bundle")
+        if rows[-1]["selection"] == "selected" and not has_analysis:
+            rows[-1].update(selection="skipped", reason="no_runnable_analysis", detail="no runnable analyses in milestone 2 for this group")
     return rows
 
 

@@ -1,3 +1,11 @@
+Source adaptations: cc_gcev ff07be697a62591c2368c833efcd3036fe28b955 (M1/resource
+infrastructure); quickalign 7e66592af3f8e4d2b56799f0a3e3e93622888437 (mapping,
+mosdepth and native coverage overlays); quickalign PR17
+426a4fd8e8a72556868fd9bb67f3999ab9c55cdb (byte pileup parser, FAI cache and bedGraph
+writer in bin/read_composition.py). These are Jonathan Turner's MIT licensed
+sources, covered by the notice below. JBrowse 4.3.0 uses native adapters/displays;
+no JBrowse source is copied into this repository.
+
 MIT License
 
 Copyright (c) 2026 Jonathan Turner

@@ -55,7 +55,7 @@ class ValidationTests(unittest.TestCase):
                     self.assertIsNone(normalized["plan"])
                     self.assertEqual(rows, [])
                 elif bits in ("0011", "1001"):
-                    self.assertFalse(normalized["runnable"])
+                    self.assertTrue(normalized["runnable"])
                     self.assertGreater(report["unavailable_release_rows"], 0)
 
     def test_no_sample_and_header_only(self):
@@ -217,7 +217,8 @@ class ValidationTests(unittest.TestCase):
         expected = make_fixtures(root)
         self.assertTrue(expected["insertion"]["left_boundary_unambiguous"])
         self.assertTrue(expected["insertion"]["right_boundary_unambiguous"])
-        normalized, report, rows = validate(root)
+        # Preserve M1 fixture expectations when its read consumers are disabled.
+        normalized, report, rows = validate(root, options(read_coverage=False, read_composition=False))
         self.assertTrue(normalized["valid"], report)
         plan = normalized["plan"]
         self.assertEqual(plan["produced_groups"], expected["produced_groups"])

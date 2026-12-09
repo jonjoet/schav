@@ -17,6 +17,7 @@ workflow {
     }
     log.info "Effective per-task maxima: ${maxima.cpus} CPUs, ${maxima.memory}, ${maxima.time}"
     log.info "Nextflow ${workflow.nextflow.version}; parser ${System.getenv('NXF_SYNTAX_PARSER') ?: 'v2 (default)'}"
+    log.info 'SCHAV milestone 2: assembly, donor and read coverage/composition evidence'
     def info = new File(params.outdir.toString(), 'pipeline_info')
     info.mkdirs()
     new File(info, 'params.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(
@@ -31,13 +32,13 @@ workflow {
         if (reportFile.isFile()) {
             def report = new groovy.json.JsonSlurperClassic().parse(reportFile)
             if (report.unavailable_release_rows > 0)
-                log.warn "Completion: ${report.unavailable_release_rows} requested read operations unavailable in milestone 1; see ${params.outdir}/summary/selection.tsv"
+                log.warn "Completion: ${report.unavailable_release_rows} requested read operations unavailable in milestone 2; see ${params.outdir}/summary/selection.tsv"
             def normalized = new File(params.outdir.toString(), 'pipeline_info/inputs.normalized.json')
             if (normalized.isFile()) {
                 def data = new groovy.json.JsonSlurperClassic().parse(normalized)
                 if (data.plan != null) {
-                    log.info 'Groups with M1 analysis selected: ' + data.plan.produced_groups.join(', ')
-                    log.info 'Groups with no M1 analysis: ' + data.plan.groups_without_analysis.join(', ')
+                    log.info 'Groups with M2 analysis selected: ' + data.plan.produced_groups.join(', ')
+                    log.info 'Groups with no M2 analysis: ' + data.plan.groups_without_analysis.join(', ')
                 }
             }
         }

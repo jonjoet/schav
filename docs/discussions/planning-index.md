@@ -8,7 +8,12 @@ proposals. No pipeline work is authorized.
 
 ## Resume
 
-**Latest checkpoint, 2026-10-22: milestone 1 implemented and accepted.**
+**Coordinator restart, 2026-10-23:** the user asked for fresh agents for milestone 2,
+including a fresh coordinator. Start with
+[the coordinator handoff](../handoffs/2026-10-23-coordinator-handoff.md), which covers
+state, workflow, testing guardrails and lessons learned.
+
+**Checkpoint, 2026-10-22: milestone 1 implemented and accepted.**
 - **Authorization:** on 2026-10-22 the user authorized planning and implementation,
   superseding the "no pipeline work" line above for milestone 1.
 - **Plan:** [the milestone 1 plan](../plans/2026-10-22-milestone-1-plan.md), Revision 4.

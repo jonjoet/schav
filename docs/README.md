@@ -1,6 +1,6 @@
 # Design discussions and research
 
-Start with [the project README](../README.md) for SCHAV's purpose and planning status.
+Start with [the project README](../README.md) for SCHAV's purpose and current checkpoint.
 Historical quickalign implementation specifications remain in the quickalign repository.
 
 Start with the [planning index](discussions/planning-index.md) for the proposed
@@ -25,6 +25,14 @@ contract. The project README covers launch, schemas, options, outputs, coordinat
 and viewing; [container locks](containers/README.md) and [bounded
 verification](../tests/README.md) give versions and recipes. Independent review
 remains a separate gate.
+
+The approved [M2 plan](plans/2026-10-28-milestone-2-plan.md) and frozen [read
+interface](interfaces/read-evidence.md) govern read coverage/composition. The
+phase 3 candidate includes analytical/browser products and durable acceptance
+recipes. The single phase 4 capstone/browser pass, long-read observations and
+independent review remain pending. Historical authorization statements below
+belong to their dated discussions; later explicit user dispatches authorized
+the current implementation.
 
 The [handoff context audit](reviews/2026-10-12-handoff-context-audit.md) checks these
 records against the pre-compaction conversation and original research, and records
