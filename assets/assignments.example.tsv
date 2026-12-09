@@ -1,0 +1,2 @@
+sample	group	assembly_fasta	assembly_gff	topology
+A	example	/data/A.fasta	/data/A.gff3	linear

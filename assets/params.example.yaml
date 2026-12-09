@@ -1,0 +1,36 @@
+# run.sh resolves these paths beside this YAML; table cells resolve beside tables.
+groups: groups.example.tsv
+assignments: assignments.example.tsv
+reads: reads.example.tsv
+outdir: results
+# Omit unused tables. Replace illustrative /data filenames in the tables.
+# Reads validate and receive selection warnings only in milestone 1.
+assembly_comparison: true
+assembly_summary: true
+review_regions: true
+donors_to_reference: true
+donors_to_assembly: true
+jbrowse_bundle: true
+allow_unmatched_gff_seqids: false
+sequence_end_filter: false
+save_intermediates: false
+reads_to_reference: true
+reads_to_assembly: true
+read_coverage: true
+read_composition: true
+read_freebayes: true
+read_clonal: true
+read_sv: true
+sequence_end_window: 5000
+nucmer_minmatch: 150
+region_flank: 3000
+region_coalesce_dist: 3000
+region_min_struct_size: 50
+region_cap: 25
+vcf_sv_threshold: 50
+donor_near_full_fraction: 0.95
+donor_min_alignment_score: 200
+# Per-task caps; use a run-local executor config for aggregate scheduling caps.
+max_cpus: 4
+max_memory: '4 GB'
+max_time: '168h'

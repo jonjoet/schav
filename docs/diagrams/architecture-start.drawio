@@ -1,0 +1,245 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="draw.io" agent="GPT-6.1 Sol" type="device" compressed="false">
+  <diagram id="comparison" name="1 · Parent and observed">
+    <mxGraphModel dx="1600" dy="1040" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="SCHAV · architecture starter" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=28;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="25" width="850" height="45" />
+        </mxCell>
+        <mxCell id="draft" value="Draft for discussion • simplify, move, delete or duplicate freely • formats/schema/callers remain TBD" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="78" width="1510" height="35" />
+        </mxCell>
+        <mxCell id="parent" value="Reference metadata file · schema TBD&#10;Parent / native coordinate frame" style="swimlane;html=0;whiteSpace=wrap;startSize=65;horizontal=1;rounded=1;collapsible=0;fillColor=#eef3fa;swimlaneFillColor=#fafcff;strokeColor=#94a3b8;fontColor=#24364b;fontSize=17;align=left;spacingLeft=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="250" width="430" height="640" />
+        </mxCell>
+        <mxCell id="observed" value="Sample metadata file · schema TBD&#10;Observed sample / native coordinate frame" style="swimlane;html=0;whiteSpace=wrap;startSize=65;horizontal=1;rounded=1;collapsible=0;fillColor=#eef3fa;swimlaneFillColor=#fafcff;strokeColor=#94a3b8;fontColor=#24364b;fontSize=17;align=left;spacingLeft=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1130" y="250" width="430" height="640" />
+        </mxCell>
+        <mxCell id="donor" value="Donor metadata association · optional" style="swimlane;html=0;whiteSpace=wrap;startSize=65;horizontal=1;rounded=1;collapsible=0;fillColor=#eef3fa;swimlaneFillColor=#fafcff;strokeColor=#94a3b8;fontColor=#24364b;fontSize=17;align=left;spacingLeft=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="620" y="125" width="360" height="145" />
+        </mxCell>
+        <mxCell id="donor-fasta" value="Donor sequence file(s)&#10;FASTA · optional" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;" vertex="1" parent="donor">
+          <mxGeometry as="geometry" x="30" y="70" width="300" height="60" />
+        </mxCell>
+        <mxCell id="parent-fasta" value="Parent sequence file&#10;FASTA" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;" vertex="1" parent="parent">
+          <mxGeometry as="geometry" x="90" y="75" width="250" height="75" />
+        </mxCell>
+        <mxCell id="observed-fasta" value="Observed sequence file&#10;FASTA" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;" vertex="1" parent="observed">
+          <mxGeometry as="geometry" x="60" y="75" width="250" height="75" />
+        </mxCell>
+        <mxCell id="donor-parent-track" value="Donor placement track file(s)&#10;Parent coordinates · format TBD" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;fillColor=#e9f5ee;strokeColor=#4f8263;" vertex="1" parent="parent">
+          <mxGeometry as="geometry" x="90" y="220" width="250" height="80" />
+        </mxCell>
+        <mxCell id="donor-observed-track" value="Donor placement track file(s)&#10;Observed coordinates · format TBD" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;fillColor=#e9f5ee;strokeColor=#4f8263;" vertex="1" parent="observed">
+          <mxGeometry as="geometry" x="60" y="220" width="250" height="80" />
+        </mxCell>
+        <mxCell id="parent-differences" value="Difference track file(s)&#10;Parent coordinates · format TBD" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;fillColor=#e9f5ee;strokeColor=#4f8263;" vertex="1" parent="parent">
+          <mxGeometry as="geometry" x="90" y="400" width="250" height="80" />
+        </mxCell>
+        <mxCell id="observed-differences" value="Difference track file(s)&#10;Observed coordinates · format TBD" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;fillColor=#e9f5ee;strokeColor=#4f8263;" vertex="1" parent="observed">
+          <mxGeometry as="geometry" x="60" y="400" width="250" height="80" />
+        </mxCell>
+        <mxCell id="observed-gff" value="Annotation file · GFF&#10;Optional / observed coordinates" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;" vertex="1" parent="observed">
+          <mxGeometry as="geometry" x="60" y="530" width="250" height="65" />
+        </mxCell>
+        <mxCell id="synteny" value="Synteny track file(s)&#10;Relates parent + observed&#10;Format TBD" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;fillColor=#e9f5ee;strokeColor=#4f8263;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="665" y="580" width="270" height="100" />
+        </mxCell>
+        <mxCell id="parent-meta" value="Metadata can include per-contig topology overrides.&#10;Grouping shows association / coordinate ownership." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=15;" vertex="1" parent="parent">
+          <mxGeometry as="geometry" x="25" y="535" width="380" height="75" />
+        </mxCell>
+        <mxCell id="donor-parent-join" value="" style="ellipse;html=0;fillColor=#52677e;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="450" y="205" width="10" height="10" />
+        </mxCell>
+        <mxCell id="donor-observed-join" value="" style="ellipse;html=0;fillColor=#52677e;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1140" y="205" width="10" height="10" />
+        </mxCell>
+        <mxCell id="comparison-join" value="" style="ellipse;html=0;fillColor=#52677e;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="795" y="355" width="10" height="10" />
+        </mxCell>
+        <mxCell id="donor-parent-input" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="donor-fasta" target="donor-parent-join">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="455" y="225" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="donor-observed-input" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="donor-fasta" target="donor-observed-join">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1145" y="225" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="parent-placement-input" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;endArrow=none;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="parent-fasta" target="donor-parent-join">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="255" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="observed-placement-input" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;endArrow=none;exitX=0.5;exitY=0;entryX=1;entryY=0.5;" edge="1" parent="1" source="observed-fasta" target="donor-observed-join">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1315" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="place-parent" value="Align donor to parent&#10;Optional / independently selectable" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="donor-parent-join" target="donor-parent-track">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="455" y="510" />
+            </Array>
+            <mxPoint as="offset" x="0" y="35" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="place-observed" value="Align donor to observed&#10;Optional / independently selectable" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="donor-observed-join" target="donor-observed-track">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1145" y="510" />
+            </Array>
+            <mxPoint as="offset" x="0" y="35" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="parent-compare-input" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="parent-fasta" target="comparison-join">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="600" y="360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="observed-compare-input" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="observed-fasta" target="comparison-join">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1000" y="360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="synteny-process" value="Compare assemblies&#10;Build synteny" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="comparison-join" target="synteny">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="parent-difference-process" value="Derive differences&#10;Method TBD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="comparison-join" target="parent-differences">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="800" y="430" />
+              <mxPoint x="600" y="430" />
+              <mxPoint x="600" y="690" />
+            </Array>
+            <mxPoint as="offset" x="-40" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="observed-difference-process" value="Derive differences&#10;Method TBD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="comparison-join" target="observed-differences">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="800" y="430" />
+              <mxPoint x="1000" y="430" />
+              <mxPoint x="1000" y="690" />
+            </Array>
+            <mxPoint as="offset" x="40" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="annotation-association" value="Native frame&#10;association" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;dashed=1;endArrow=none;strokeColor=#94a3b8;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="observed-gff" target="observed-fasta">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="-45" y="0" />
+            <Array as="points">
+              <mxPoint x="1510" y="812" />
+              <mxPoint x="1510" y="362" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="synteny-note" value="Synteny connects the two sequences.&#10;It does not imply lifting track coordinates." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="625" y="725" width="350" height="60" />
+        </mxCell>
+        <mxCell id="repeat" value="Repeat the observed group and its comparisons for additional samples; shown once here.&#10;ASAT FASTA/GFF replace corresponding vendor files when used." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="910" width="1500" height="60" />
+        </mxCell>
+        <mxCell id="legend" value="File nodes (green = track data files)   •   Solid arrows = labelled processes   •   Dots = shared-input connectors only&#10;Dashed lines = metadata associations   •   Containers are associations, not a required folder hierarchy or finalized schema." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="975" width="1500" height="55" />
+        </mxCell>
+        <mxCell id="open-roles" value="Open: parent / expected / both and observed-only grouping.&#10;Donor-to-expected defaults remain unsettled." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="620" y="835" width="410" height="60" />
+        </mxCell>
+        <mxCell id="donor-default" value="When donors are supplied, both alignments default on.&#10;Each remains independently selectable." style="text;html=0;whiteSpace=wrap;align=center;verticalAlign=middle;fontColor=#475569;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="600" y="285" width="400" height="55" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="optional-evidence" name="2 · Optional evidence and bundle">
+    <mxGraphModel dx="1500" dy="1060" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1060" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Optional evidence · keep only what helps the discussion" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=27;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="25" width="1400" height="50" />
+        </mxCell>
+        <mxCell id="draft" value="Draft • supplied TSV and calculated per-base evidence are independent options; either or both can be retained." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="82" width="1400" height="35" />
+        </mxCell>
+        <mxCell id="evidence" value="Sample metadata association · schema TBD&#10;One assigned native coordinate frame (sequence identity must match the evidence)" style="swimlane;html=0;whiteSpace=wrap;startSize=65;horizontal=1;rounded=1;collapsible=0;fillColor=#eef3fa;swimlaneFillColor=#fafcff;strokeColor=#94a3b8;fontColor=#24364b;fontSize=17;align=left;spacingLeft=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="145" width="1380" height="490" />
+        </mxCell>
+        <mxCell id="fastq" value="Read file(s)&#10;FASTQ · optional" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;" vertex="1" parent="evidence">
+          <mxGeometry as="geometry" x="40" y="90" width="230" height="75" />
+        </mxCell>
+        <mxCell id="assigned-sequence" value="Assigned sequence file&#10;FASTA" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;" vertex="1" parent="evidence">
+          <mxGeometry as="geometry" x="40" y="215" width="230" height="75" />
+        </mxCell>
+        <mxCell id="read-input-join" value="" style="ellipse;html=0;fillColor=#52677e;strokeColor=#52677e;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="410" y="270" width="10" height="10" />
+        </mxCell>
+        <mxCell id="bam" value="Alignment file(s)&#10;BAM · assigned sequence frame" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;" vertex="1" parent="evidence">
+          <mxGeometry as="geometry" x="485" y="90" width="270" height="75" />
+        </mxCell>
+        <mxCell id="calculated-track" value="Calculated per-base track file(s)&#10;Same native frame · format TBD" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;fillColor=#e9f5ee;strokeColor=#4f8263;" vertex="1" parent="evidence">
+          <mxGeometry as="geometry" x="1020" y="90" width="300" height="75" />
+        </mxCell>
+        <mxCell id="tsv" value="Supplied per-base data file&#10;TSV · source sequence frame" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;" vertex="1" parent="evidence">
+          <mxGeometry as="geometry" x="40" y="375" width="300" height="75" />
+        </mxCell>
+        <mxCell id="supplied-track" value="Supplied per-base track file(s)&#10;Source frame retained · format TBD" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;fillColor=#e9f5ee;strokeColor=#4f8263;" vertex="1" parent="evidence">
+          <mxGeometry as="geometry" x="1020" y="375" width="300" height="75" />
+        </mxCell>
+        <mxCell id="reads-input" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="fastq" target="read-input-join">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="sequence-input" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;endArrow=none;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="assigned-sequence" target="read-input-join">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="415" y="397" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="map-reads" value="Align reads&#10;Mapper TBD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="read-input-join" target="bam">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="calculate" value="Calculate per-base evidence&#10;Optional · calculation details TBD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="bam" target="calculated-track">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="adapt-tsv" value="Convert supplied per-base evidence to track data&#10;Optional · fields / conversion TBD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#52677e;strokeWidth=1.6;fontColor=#24364b;fontSize=15;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="tsv" target="supplied-track">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="source-note" value="Identify each source; no pooling or projection is implied. Supplied evidence does not require independent recalculation.&#10;No caller is selected here. The assigned sequence above can belong to an appropriate parent / expected / observed frame." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=15;" vertex="1" parent="evidence">
+          <mxGeometry as="geometry" x="410" y="220" width="875" height="85" />
+        </mxCell>
+        <mxCell id="bundle" value="JBrowse bundle · grouping idea / packaging details TBD" style="swimlane;html=0;whiteSpace=wrap;startSize=65;horizontal=1;rounded=1;collapsible=0;fillColor=#eef3fa;swimlaneFillColor=#fafcff;strokeColor=#94a3b8;fontColor=#24364b;fontSize=17;align=left;spacingLeft=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="480" y="780" width="930" height="210" />
+        </mxCell>
+        <mxCell id="selected-data" value="Selected data files&#10;Sequence + track assets&#10;From either page" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;fillColor=#e9f5ee;strokeColor=#4f8263;" vertex="1" parent="bundle">
+          <mxGeometry as="geometry" x="35" y="85" width="390" height="95" />
+        </mxCell>
+        <mxCell id="browser-config" value="Browser configuration file(s)&#10;Track selection / display settings&#10;Schema TBD" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#64748b;fontColor=#172033;fontSize=17;spacing=10;" vertex="1" parent="bundle">
+          <mxGeometry as="geometry" x="485" y="85" width="410" height="95" />
+        </mxCell>
+        <mxCell id="bundle-note" value="Bundle grouping separates data files from browser configuration.&#10;Select the desired files from either page; packaging / grouping choices remain open." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="480" y="675" width="925" height="70" />
+        </mxCell>
+        <mxCell id="legend" value="Rectangles = files (tracks are files too)   •   Processes label arrows   •   Dot = shared-input connector only&#10;Metadata containers express association, not a folder layout. This page is optional; delete or split it freely." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontColor=#475569;fontSize=15;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="1005" width="1410" height="45" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
