@@ -22,6 +22,11 @@ This supersedes the old before-M2 sequence and the M2 plan's after-M2 instructio
 Do not request or launch that run during the decision or implementation sessions;
 after M3, the user decides whether and how to run it.
 
+> **Superseded 2026-12-09 (real-data timing):** the user moved the representative
+> real-data run to after M2 and **before M3**; it comes next. This overrides the
+> "after M3" timing here and in the launch prompts and testing limits below. See
+> the [M3 Session 1 handoff](2026-12-09-m3-session1-handoff.md).
+
 This handoff supersedes stale operational next steps in older records, without
 replacing their decisions or reasoning. In particular, the M2 plan's historical
 “implementation NOT yet authorized” heading records its approval checkpoint;

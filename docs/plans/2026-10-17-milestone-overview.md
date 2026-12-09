@@ -430,8 +430,9 @@ fixtures remain open.
 Existing issues retain effect annotation (#1), supplied per-base tracks (#2),
 parent/expected/observed comparisons (#3), cross-read-input call comparisons (#4),
 far-future ideas (#5), JBrowse clickable difference-table navigation (#6),
-cross-frame placement effects (#7), assembly-origin correction (#8), and future
-[shared-reference review summaries (#9)](https://github.com/jonjoet/schav/issues/9).
+cross-frame placement effects (#7), assembly-origin correction (#8), future
+[shared-reference review summaries (#9)](https://github.com/jonjoet/schav/issues/9),
+and [GATK HaplotypeCaller as an optional second Illumina clonal caller (#12)](https://github.com/jonjoet/schav/issues/12).
 Mixed-topology input overrides, sampled display BAMs and caller reconciliation
 remain deferred. General HTML reports are deferred without an issue; IGV reports
 are outside current scope. Supplied TSV handling must remain independent of the
