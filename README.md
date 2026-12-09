@@ -312,3 +312,8 @@ Real-data/full-size work is a separate user decision.
 
 See the [documentation index](docs/README.md), [read interface](docs/interfaces/read-evidence.md), [frozen donor interface](docs/interfaces/donor-evidence.md)
 and [third-party notices](THIRD_PARTY_LICENSES.txt).
+
+## License
+
+SCHAV is released under the [MIT License](LICENSE). Code adapted from other
+projects is listed, with its notices, in [third-party notices](THIRD_PARTY_LICENSES.txt).
