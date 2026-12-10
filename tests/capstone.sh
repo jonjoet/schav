@@ -5,11 +5,12 @@ source "$schav_root/tests/lib/provenance.sh"
 schav_init_run capstone capstone
 schav_case_root=$SCHAV_RUN_DIR
 trap 'printf "%s\n" "$?" > "$schav_case_root/exit-code.txt"' EXIT
+utils_image_id=$(schav_resolve_and_record_image schav/utils:0.1.0)
 printf 'capstone_artifacts: %s\n' "$schav_case_root"
 printf "executor { cpus = 4; memory = '4 GB' }\n" > "$schav_case_root/run-resources.config"
-docker run --rm --network none --cpus 2 --memory 2g --user "$(id -u):$(id -g)" \
+docker run --rm --pull=never --network none --cpus 2 --memory 2g --user "$(id -u):$(id -g)" \
     -v "$schav_root:$schav_root:ro" -v "$schav_case_root:$schav_case_root" \
-    --entrypoint python3 schav/utils@sha256:1a382fede064855a39ead32a269e0406490632c590fa7128b3383e8e0091b4fc \
+    --entrypoint python3 "$utils_image_id" \
     "$schav_root/tests/fixtures/make_read_fixtures.py" --kind capstone --out "$schav_case_root/fixtures"
 cd "$schav_case_root"
 mkdir -p "$schav_case_root/tmp"
@@ -34,9 +35,9 @@ docker run --rm --network none --cpus 2 --memory 2g --user "$(id -u):$(id -g)" \
         samtools view -h "$bam" > "$out"
       done
     ' 2>&1 | tee "$schav_case_root/bam-checks.log"
-docker run --rm --network none --cpus 2 --memory 2g --user "$(id -u):$(id -g)" \
+docker run --rm --pull=never --network none --cpus 2 --memory 2g --user "$(id -u):$(id -g)" \
     -v "$schav_root:$schav_root:ro" -v "$schav_case_root:$schav_case_root" \
     -e PYTHONDONTWRITEBYTECODE=1 --entrypoint python3 \
-    schav/utils@sha256:1a382fede064855a39ead32a269e0406490632c590fa7128b3383e8e0091b4fc \
+    "$utils_image_id" \
     "$schav_root/tests/integration/accept_read_capstone.py" "$schav_case_root" \
     2>&1 | tee "$schav_case_root/acceptance.log"

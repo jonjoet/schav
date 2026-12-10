@@ -2,8 +2,8 @@
 
 ## Scoped verification recipe for sequence-end companions
 
-Commit the candidate before these checks. Confirm the pinned utils,
-browser-test and Nextflow images are local with `docker image inspect`. From
+Commit the candidate before these checks. Confirm the local build tags for
+utils and browser-test and the pinned Nextflow image with `docker image inspect`. From
 the isolated checkout, record fresh paths for the two fast batches and the
 single enabled capstone. The metadata wrapper prints its own run directory.
 The capstone may pull the digest-pinned process images listed in
@@ -43,10 +43,11 @@ mkdir tmp
 export TMPDIR="$cap_dir/tmp" NXF_TEMP="$cap_dir/tmp" NXF_VER=26.04.6
 export NXF_OPTS="-Xmx768m -Djava.io.tmpdir=$TMPDIR" NXF_DISABLE_CHECK_LATEST=true
 printf "executor { cpus = 4; memory = '4 GB' }\n" > run-resources.config
+utils_image_id=$(schav_resolve_and_record_image schav/utils:0.1.0)
 docker run --rm --pull=never --network none --cpus 2 --memory 2g \
   --user "$(id -u):$(id -g)" -v "$worktree:$worktree:ro" -v "$cap_dir:$cap_dir" \
   -e PYTHONDONTWRITEBYTECODE=1 --entrypoint python3 \
-  schav/utils@sha256:1a382fede064855a39ead32a269e0406490632c590fa7128b3383e8e0091b4fc \
+  "$utils_image_id" \
   "$worktree/tests/fixtures/make_read_fixtures.py" --kind capstone --out "$cap_dir/fixtures"
 "$worktree/run.sh" "$cap_dir/fixtures/run.yaml" -c "$cap_dir/run-resources.config" \
   --outdir "$cap_dir/results" --max_cpus 4 --max_memory '4 GB' \
@@ -63,6 +64,12 @@ bundles for manifest checksums, coordinate owners and observed presets with
 filtered review open and VCFs closed. Verify `params.json` and the validation-first
 trace with task and executor caps. Retain the command, image IDs, engine log,
 `check.py` and `acceptance.log` with the run provenance and products.
+
+The fixture command and local-image test wrappers record the build tag and full
+image ID in their `RUN.txt`. The pipeline launcher resolves the utils tag for
+its own run and records the ID as `utils_image_id` in
+`pipeline_info/software_versions.yml`. JBrowse bundles embed the checked-in
+file with static build tags and recipe paths.
 
 Stop after a failed pipeline launch, the second Docker failure or the third
 occurrence of the same failure. This checkpoint uses one launch without a
@@ -225,7 +232,7 @@ ranking and cap rules with explicit topology. Group publication checks cover
 donor-only layouts and bundle-disabled external evidence. The merged donor tests
 check canonical lineage and full/focused selection without invoking aligners.
 
-`bundle_contract.sh` runs only Node in the pinned browser-test image; it launches
+`bundle_contract.sh` runs only Node in the local browser-test image and launches
 no browser or server. Its metadata-only placeholder files test track ownership,
 opening rules, observed ordering, Desktop resolution, checksums and relocation.
 It does not test binary indexes, native text indexing or rendering. Those belong
@@ -233,9 +240,8 @@ to the integrated run/browser pass. Native multisample synteny renders alongside
 the combined-BAM and per-pair presets. Circular origin-crossing features retain
 their coordinates and are searchable, but their wrapped portion is not displayed.
 
-The reused launcher accepts ordinary Nextflow argv too; task mode is reserved for
-the task-7 capstone (`SCHAV_NXF_DOCKER_MODE=tasks`) and uses the existing Docker
-socket group without changing host groups. Preserve explicit
+The capstone calls `run.sh` to launch the installed Nextflow engine with Docker
+tasks. The task mode of `tests/lib/nextflow_docker.sh` has no caller. Preserve explicit
 `--max_cpus 4 --max_memory '4 GB'` and a run-local executor cap of 4 CPUs/4 GiB.
 `RUN.txt`, source snapshot/checksum and contract/fixture hashes start each fresh
 run directory. Never reuse a result from another commit or dirty snapshot.
@@ -250,14 +256,13 @@ tests/browser.sh "$SCHAV_RUN_BASE/capstone-<timestamp>-<pid>/results"
 ```
 
 The capstone starts a fresh RUN.txt before generating the seeded fixture family.
-Its Nextflow child starts in another fresh recorded run directory under the same
-base, with the pinned engine, v2, Docker socket, source read-only and identical
-host/container paths. A run-local executor cap limits aggregate scheduling to
+It calls `run.sh` from the same recorded run directory, with the pinned engine,
+v2 parser and Docker tasks. A run-local executor cap limits aggregate scheduling to
 4 CPUs/4 GiB; explicit pipeline caps limit each task too. No test data download.
 All default analyses run once: three comparisons, three assembly alignments,
 one combined BAM, seven donor targets and three group bundles. The read-only
-group gets warnings/selection but no bundle. `nextflow.log` records the child
-run path, whose `work/`, command and engine logs remain inspectable.
+group gets warnings/selection but no bundle. The run directory retains the
+`work/`, command and engine logs.
 
 `tests/integration/accept_capstone.py` checks the known SNP/insertion and both
 frames, query review, identical-sample empties, donor exact/focused membership,
@@ -267,7 +272,7 @@ run in utils. Inspect `acceptance.json`, `acceptance.log`, `bam-checks/`,
 `results/pipeline_info/trace.tsv`, `results/summary/selection.tsv` and the matching
 RUN.txt. A failed fixture assumption is reported, never tuned away.
 
-The browser recipe runs one Chromium instance in the pinned Playwright/JBrowse
+The browser recipe runs one Chromium instance in the local Playwright/JBrowse
 image, serves only the local runtime/bundles with byte ranges and no external
 network, and closes browser/server in finally blocks. It captures default combined
 coverage, detailed alignments, observed A/B/C review/annotations, both-frame VCFs,

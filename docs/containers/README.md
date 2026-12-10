@@ -1,31 +1,39 @@
 # Container locks
 
-Tags from the approved plan were resolved on 2026-10-22. The full identities and
-observed versions are in [software_versions.yml](../../assets/software_versions.yml).
-Process references use those digests. Every inspected image contains `/bin/bash`.
+Third-party tags from the approved plan were resolved on 2026-10-22. The pinned
+digests and observed versions are in [software_versions.yml](../../assets/software_versions.yml).
+Third-party processes use those digests. Every inspected image contains `/bin/bash`.
 Docker runs as the caller's UID/GID; Conda and Singularity are disabled.
 
 The mapper image contains minimap2 2.30-r1287 and samtools 1.22.1 **linked to
 HTSlib 1.23.1**. This is an observed transitive version, not the separately pinned
 HTSlib 1.22.1 track-indexing image. NucDiff 2.0.3 bundles nucmer 3.1.
 
-Build the local images sequentially from the checked-in recipes:
+Build the local images sequentially from the SCHAV repo root.
 
 ```bash
 docker build -t schav/utils:0.1.0 containers/schav-utils
 docker build -t schav/browser-test:4.3.0 containers/schav-browser-test
 ```
 
-The frozen utils image ID is
-`sha256:1a382fede064855a39ead32a269e0406490632c590fa7128b3383e8e0091b4fc`;
-its exact Python base digest is in its Dockerfile. The only added package is
-Debian procps `2:4.0.2-3`. Scripts mount from the checkout, not into the image.
-The frozen browser image ID is
-`sha256:af4db8267645556f47b841ad0ffcf568716fba7a5960afdcfd494ed3541b5276`;
-its recipe pins Playwright 1.55.0, JBrowse CLI/Web 4.3.0 and the base digest.
-Rebuilding against changed apt/npm repositories can yield a new image ID;
-record and deliberately update the lock and process/test references together.
-No runtime installs or mutable latest tags are used.
+The utils Dockerfile records the exact Python base digest. The only added
+package is Debian procps `2:4.0.2-3`. Scripts are mounted from the checkout.
+The browser-test recipe pins Playwright 1.55.0, JBrowse CLI/Web 4.3.0 and the
+base digest. Rebuilding against changed apt/npm repositories can yield a new
+image ID.
+
+`run.sh` resolves the local utils build tag once. Utils tasks run by the full
+image ID with `--pull=never`. Keep `docker.registry` empty or unset so Nextflow
+uses the bare ID. A custom config that replaces a container or its pull
+policy can bypass these settings. Test wrappers resolve only their own local
+build tag once and record its full ID in `RUN.txt`.
+
+JBrowse bundles embed the checked-in software versions file with the static
+build tags and Dockerfile paths. The run copy in
+`pipeline_info/software_versions.yml` includes the actual `utils_image_id`.
+The historical local references were
+`schav/utils@sha256:1a382fede064855a39ead32a269e0406490632c590fa7128b3383e8e0091b4fc`
+and `schav/browser-test@sha256:af4db8267645556f47b841ad0ffcf568716fba7a5960afdcfd494ed3541b5276`.
 
 The resource implementation was adapted from cc_gcev `ff07be6`; its MIT notice
 is retained in [THIRD_PARTY_LICENSES.txt](../../THIRD_PARTY_LICENSES.txt).
@@ -59,17 +67,18 @@ HTSlib lock and UCSC pin below; they do not read BigWig values through another t
 | Composition pileup | PR17 `426a4fd8e8a72556868fd9bb67f3999ab9c55cdb`, `modules/local/samtools/composition_pileup/main.nf` | `quay.io/biocontainers/samtools:1.22.1--h96c455f_0@sha256:23dc2c29f457a448a0d341fb97b2632a2c8004925214cb6420562a5b12adf8a2` |
 | BigWig conversion | PR17 `426a4fd8e8a72556868fd9bb67f3999ab9c55cdb`, `modules/local/ucsc/composition_bigwig/main.nf` | `quay.io/biocontainers/ucsc-bedgraphtobigwig:482--hdc0a859_0@sha256:40ace9b457123ecd48fc58497b3bf1a1e7c39938f36752bcc8d4bf7a488ec31a` |
 
-Reuse existing SCHAV HTSlib, utils and JBrowse pins. The infrastructure baseline
+Reuse existing SCHAV HTSlib and JBrowse pins and the local utils recipe. The infrastructure baseline
 remains gcev `ff07be697a62591c2368c833efcd3036fe28b955`, not gcev main.
 
 ## JBrowse native scale source check (phase 3)
 
-Pinned browser-test digest `af4db8267645556f47b841ad0ffcf568716fba7a5960afdcfd494ed3541b5276`
-contains Web `version.txt=4.3.0`. `6514.48beaae4.chunk.js.map` retains original
+The browser-test image used for the historical phase 3 source check had digest
+`af4db8267645556f47b841ad0ffcf568716fba7a5960afdcfd494ed3541b5276`
+and contained Web `version.txt=4.3.0`. `6514.48beaae4.chunk.js.map` retains original
 `plugins/wiggle/src/shared/SharedWiggleConfigSchema.ts`, `SharedWiggleMixin.ts`,
 `MultiLinearWiggleDisplay/model.ts` and `configSchema.ts`: linear default, linear/log
 options, native menu/actions and mixin inheritance. `MultiWiggleAdapter` retains
 source labels/colors. The menu button is defined in
 `plugins/linear-genome-view/src/LinearGenomeView/components/TrackLabelMenu.tsx`.
-Phase 3 inspected this pinned local source without opening a browser; loading,
-rendering and toggle acceptance remain phase 4 work.
+Phase 3 inspected this local source without opening a browser. Loading, rendering
+and toggle acceptance remain phase 4 work.

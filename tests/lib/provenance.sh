@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 # Shared provenance initializer for preserved test and probe artifacts.
 
+source "$(dirname "${BASH_SOURCE[0]}")/../../bin/schav_local_image.sh"
+
+schav_resolve_and_record_image() {
+    local tag="$1"
+    local id
+    id=$(schav_local_image_id "$tag") || return
+    printf 'image_tag: %s\nimage_id: %s\n' "$tag" "$id" >> "$SCHAV_RUN_DIR/RUN.txt" || return
+    printf '%s\n' "$id"
+}
+
 schav_init_run() {
     local slug="$1"
     local purpose="$2"

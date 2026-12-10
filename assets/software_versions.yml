@@ -20,12 +20,14 @@ utils:
   python: '3.12.12'
   procps: '2:4.0.2-3'
   base: 'python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c'
-  image: 'schav/utils@sha256:1a382fede064855a39ead32a269e0406490632c590fa7128b3383e8e0091b4fc'
+  image: 'schav/utils:0.1.0'
+  recipe: 'containers/schav-utils/Dockerfile'
 browser_test:
   playwright: '1.55.0'
   jbrowse: '4.3.0'
   node: '22.18.0'
-  image: 'schav/browser-test@sha256:af4db8267645556f47b841ad0ffcf568716fba7a5960afdcfd494ed3541b5276'
+  image: 'schav/browser-test:4.3.0'
+  recipe: 'containers/schav-browser-test/Dockerfile'
 resource_contract:
   name: 'cc-resource-v1'
   source: 'cc_gcev ff07be697a62591c2368c833efcd3036fe28b955'
