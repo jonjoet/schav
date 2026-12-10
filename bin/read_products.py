@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import platform
 
-from group_products import copy_read_payload
+from group_products import link_payload
 from read_composition import FRACTIONS
 
 COVERAGE_POLICY = dict(exclude_flags=1796, min_mapping_quality=0, min_base_quality=None,
@@ -26,7 +26,7 @@ def package(job, selected, bigwigs, counts, out, image):
         source = Path(source)
         if not source.is_file() or source.stat().st_size == 0:
             raise ValueError(f"missing/empty required read product: {name}")
-        copy_read_payload(source, out / name)
+        link_payload(source, out / name)
         files[name] = dict(size=(out / name).stat().st_size)
 
     frames = job["frames"]
@@ -65,7 +65,8 @@ def package(job, selected, bigwigs, counts, out, image):
                                                reason="" if consumer in consumers else "disabled_switch")
                                 for consumer in ("read_coverage", "read_composition")},
                   metrics=selection["metrics"], files=files, provenance=provenance)
-    (out / "read_evidence.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    with (out / "read_evidence.json").open("x") as handle:
+        handle.write(json.dumps(report, indent=2, allow_nan=False) + "\n")
     return report
 
 

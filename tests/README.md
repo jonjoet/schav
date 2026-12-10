@@ -81,8 +81,9 @@ Phase 3 affected fast checks are `tests/unit.sh test_group_products.py`,
 `tests/unit.sh test_read_selection.py` for prepared fixture/selection changes,
 `tests/bundle_contract.sh`, and the metadata-only helper when routing changes.
 Node contracts cover read ownership/defaults, composition order, rotated on/off,
-portable ownership/checksums and forced read-link failure fallback. They launch
-no browser. Each fresh run requires its own `SCHAV_RUN_DIR`, `RUN.txt` and snapshot.
+portable ownership/checksums, staged payload symlink resolution and rejection of
+invalid links. They launch no browser. Each fresh run requires its own
+`SCHAV_RUN_DIR`, `RUN.txt` and snapshot.
 Do not repeat successful scientific/native checks for documentation-only changes;
 keep their original commit/dirty provenance distinct from a later candidate.
 

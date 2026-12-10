@@ -1,8 +1,5 @@
-import errno
 import json
-import os
 import unittest
-from unittest.mock import patch
 
 from support import scratch
 from read_products import package
@@ -41,7 +38,6 @@ class ReadProductsTests(unittest.TestCase):
                 self.assertEqual(report["identity"]["read_input"], "r")
                 self.assertEqual(report["enabled_consumers"], consumers)
                 self.assertEqual((root / "products/rotated.bam").read_bytes(), (root / "bam").read_bytes())
-                self.assertFalse((root / "products/original.bam").is_symlink())
                 if "read_composition" in consumers:
                     self.assertEqual(report["metrics"]["ref"]["reason"], "no_defined_positions")
 
@@ -51,19 +47,21 @@ class ReadProductsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing/empty required read product.*tbi"):
             package(job, root / "selected", root / "bigwigs", root / "counts", root / "products", "utils-test-pin")
 
-    def test_resolved_payload_links_and_copy_fallback(self):
-        for failure in (None, errno.EXDEV, errno.EOPNOTSUPP):
-            with self.subTest(link_failure=failure):
-                root, job = self.case(["read_coverage", "read_composition"])
-                staged = root / "staged.bam"
-                staged.symlink_to(root / "bam")
-                job["frames"]["original"]["bam"] = str(staged)
-                with patch("group_products.os.link", wraps=os.link,
-                           side_effect=OSError(failure, "unsupported link") if failure else None):
-                    package(job, root / "selected", root / "bigwigs", root / "counts", root / "products", "utils-test-pin")
-                for name, source in (("original.bam", "bam"), ("rotated.bam", "bam"), ("rotated.bam.bai", "bai"),
-                                     ("rotated.fasta", "rotated.fa"), ("rotated.fasta.fai", "rotated.fa.fai")):
-                    output = root / "products" / name
-                    self.assertFalse(output.is_symlink())
-                    self.assertEqual(output.read_bytes(), (root / source).read_bytes())
-                    self.assertEqual(output.stat().st_ino == (root / source).stat().st_ino, failure is None)
+    def test_payload_links_resolve_staging_and_preserve_bytes(self):
+        root, job = self.case(["read_coverage", "read_composition"])
+        staged = root / "staged.bam"
+        staged.symlink_to(root / "bam")
+        job["frames"]["original"]["bam"] = str(staged)
+        package(job, root / "selected", root / "bigwigs", root / "counts", root / "products", "utils-test-pin")
+        for name, source in (("original.bam", "bam"), ("rotated.bam", "bam"), ("rotated.bam.bai", "bai"),
+                             ("rotated.fasta", "rotated.fa"), ("rotated.fasta.fai", "rotated.fa.fai")):
+            output = root / "products" / name
+            self.assertTrue(output.is_symlink())
+            self.assertEqual(output.readlink(), (root / source).resolve())
+            self.assertEqual(output.read_bytes(), (root / source).read_bytes())
+
+    def test_payload_directory_fails(self):
+        root, job = self.case(["read_coverage"])
+        job["frames"]["original"]["bam"] = str(root / "selected")
+        with self.assertRaisesRegex(ValueError, "missing/empty required read product: original.bam"):
+            package(job, root / "selected", root / "bigwigs", root / "counts", root / "products", "utils-test-pin")
