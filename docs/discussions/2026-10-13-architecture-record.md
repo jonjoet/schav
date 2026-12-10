@@ -745,7 +745,7 @@ behavior in reference-bearing groups; implementation milestones remain unplanned
 | Keep donor placements | Reference plus each observed assembly: **n+1 alignments** for n samples and one active reference. Shared reference placement is the implied reuse. Independent switches/default-on carry over from 2026-10-12. No separate expected-target routing in v1. |
 | Keep annotations | Carry reference, observed and donor GFFs through in their owning coordinates. A separate expected GFF belongs to the later extension. Effect annotation is separate, deferred below. |
 | Keep differences as data — accepted 2026-10-14 | Retain complete difference TSVs in reference and observed coordinates, review-region BEDs and summary JSONs outside JBrowse, with sample/group identity preserved. Clickable table-to-locus navigation must be inside JBrowse; deferred for near-term follow-up in [#6](https://github.com/jonjoet/schav/issues/6). |
-| Keep sequence-end filtering — accepted 2026-10-14 | Off by default; retain gcev's configurable 5 kb default window when enabled and its whole-interval/single-end rule for linear contigs. Always create the filtered companion track, including for entirely circular assemblies: circular-contig events pass through unchanged. Complete difference data remain available. |
+| Keep sequence-end filtering — accepted 2026-10-14 | Off by default; retain gcev's configurable 5 kb default window when enabled and its whole-interval/single-end rule for linear contigs. Always create the filtered companion track, including for entirely circular assemblies: circular-contig events pass through unchanged. Complete difference data remain available. **2026-12-10:** The circular clarification applies when the filter is enabled, including all-circular inputs. With the switch off, publish complete evidence only, omit end annotations and ignore the window. |
 | Port review regions as-is — accepted 2026-10-14 | User finds gcev's review regions extremely useful and says they work well. Include their existing selection behavior and BED/summary JSON products in the initial assembly-comparison port; preserve current behavior/defaults while adapting sample/group plumbing. Improvements are later work, not a prerequisite. This does not reinstate deferred HTML/IGV reports or three-way comparison. |
 | Add multisample assembly tracks — clarified 2026-10-14 | One combined BAM track containing independently reference-aligned sample assemblies, treated like reads for display, analogous to donor alignments. Retain the SNP/coverage summary to reveal recurring differences. Also add a multisample reference-aligned synteny track if supported. No joint MSA. Wanted for plasmids/amplicons; consider genomes. |
 | Read evidence | Reads belong to samples. Analyze against the assigned group reference and sample's own observed assembly when supplied, both default-on with independent switches. Keep ONT/Illumina separate. Many BAMs expected; user anticipates generally low depth in many-sample runs. Coverage and read-BAM viewing defaults are settled below. |
@@ -876,6 +876,10 @@ not the review-region size/padding/merge/ranking/cap logic. It fits the agreed
 internal per-contig metadata without bringing mixed-topology input support forward.
 Topology declarations are now resolved in section 1. Source: clean gcev `002b0aa` README,
 sequence-end filtering section, re-read 2026-10-14; no implementation or tests run.
+
+**2026-12-10:** The circular clarification applies when `sequence_end_filter=true`,
+including comparisons where both owners are circular. With the switch off,
+publish complete evidence only, omit end annotations and ignore the window.
 
 ## 3. Deferrals and questions to retain
 

@@ -33,7 +33,9 @@ def read_lengths(path):
 
 class SequenceEndContext:
     def __init__(self, lengths, topologies, window=5000):
-        self.window = nonnegative_integer(window, "sequence_end_window")
+        if isinstance(window, bool) or not re.fullmatch(r"[0-9]+", str(window)) or int(window) < 1:
+            raise ValueError("sequence_end_window must be an integer >= 1")
+        self.window = int(window)
         self.lengths = lengths
         if topologies is None or set(topologies) != set(lengths) or any(t not in ("linear", "circular") for t in topologies.values()):
             raise ValueError("explicit topology required for every coordinate contig")

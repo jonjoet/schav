@@ -278,7 +278,7 @@ def construct_record(row, frame, threshold, fasta, classifier):
         raise VcfError(
             f"{event_id}: end={end} exceeds {chrom} length {fasta.by_name[chrom][1]}")
 
-    context = classifier.classify(chrom, start, end)
+    context = None if classifier is None else classifier.classify(chrom, start, end)
 
     vtype = (row.get("vtype") or "").upper()
     size = as_int(row.get("size"), "size", event_id)
@@ -362,7 +362,7 @@ def read_rows(path):
 
 def write_vcf(tsv, fasta_path, fai, out, frame, sample, threshold, topologies,
               window=5000):
-    classifier = SequenceEndContext.from_fai(fai, topologies, window)
+    classifier = None if window is None else SequenceEndContext.from_fai(fai, topologies, window)
     indexed = IndexedFasta(fasta_path, fai)
     try:
         contig_order = {entry[0]: i for i, entry in enumerate(indexed.entries)}
@@ -376,7 +376,9 @@ def write_vcf(tsv, fasta_path, fai, out, frame, sample, threshold, topologies,
             handle.write("##source=SCHAV_NucDiff_assembly_differences\n")
             for name, length, _offset, _bases, _width in indexed.entries:
                 handle.write(f"##contig=<ID={name},length={length}>\n")
-            info_headers = list(INFO_HEADERS) + END_INFO_HEADERS
+            info_headers = list(INFO_HEADERS)
+            if classifier is not None:
+                info_headers.extend(END_INFO_HEADERS)
             for key, number, value_type, desc in info_headers:
                 handle.write(
                     f'##INFO=<ID={key},Number={number},Type={value_type},Description="{desc}">\n')

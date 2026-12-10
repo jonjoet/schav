@@ -110,11 +110,12 @@ export function buildConfig(inventory) {
     return entry;
   };
   const reference = byKey.get(JSON.stringify(['reference', inventory.group]));
+  const filterModes = inventory.options.sequence_end_filter ? [false, true] : [false];
   for (const comparison of inventory.comparisons) {
     const { meta, directory } = comparison;
     const query = get(meta.query_key), ref = get(meta.reference_key);
     for (const [frame, owner] of [['query', query], ['reference', ref]]) {
-      for (const filtered of [false, true]) for (const structural of [false, true]) {
+      for (const filtered of filterModes) for (const structural of [false, true]) {
         const base = `${frame}.${filtered ? 'filtered.' : ''}${structural ? 'structural' : 'full'}`;
         const trackId = identity(['differences', inventory.group, meta.sample, frame, filtered, structural]);
         tracks.push({ type: 'VariantTrack', trackId, name: `${meta.sample}: ${frame} ${filtered ? 'filtered' : 'complete'} ${structural ? 'structural/indel' : 'full'} assembly differences`,
@@ -124,7 +125,7 @@ export function buildConfig(inventory) {
           adapter: { type: 'VcfTabixAdapter', vcfGzLocation: location(`${directory}/${base}.vcf.gz`), index: index(`${directory}/${base}.vcf.gz.tbi`) } });
       }
     }
-    if (inventory.options.review_regions) for (const filtered of [false, true]) {
+    if (inventory.options.review_regions) for (const filtered of filterModes) {
       const id = `${query.id}_review${filtered ? '_filtered' : ''}`;
       tracks.push(feature(id, `${meta.sample}: ${filtered ? 'filtered' : 'complete'} query review regions`, query.id,
         `${directory}/query.${filtered ? 'filtered.' : ''}review_regions.bed.gz`, true));

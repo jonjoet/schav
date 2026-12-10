@@ -1,5 +1,73 @@
 # Bounded checks
 
+## Scoped verification recipe for sequence-end companions
+
+Commit the candidate before these checks. Confirm the pinned utils,
+browser-test and Nextflow images are local with `docker image inspect`. From
+the isolated checkout, record fresh paths for the two fast batches and the
+single enabled capstone. The metadata wrapper prints its own run directory.
+The capstone may pull the digest-pinned process images listed in
+`conf/modules.config`, including NucDiff and the mulled FASTA-indexing image.
+
+```bash
+set -euo pipefail
+worktree=$(git rev-parse --show-toplevel)
+cd "$worktree"
+export SCHAV_RUN_BASE="$HOME/qbk-code/tmp"
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+unit_dir="$SCHAV_RUN_BASE/schav-endfilter-$stamp-unit"
+node_dir="$SCHAV_RUN_BASE/schav-endfilter-$stamp-node"
+cap_dir="$SCHAV_RUN_BASE/schav-endfilter-$stamp-capstone"
+printf 'Capstone directory %s\n' "$cap_dir"
+SCHAV_RUN_DIR="$unit_dir" tests/unit.sh test_assembly_products.py
+SCHAV_RUN_DIR="$node_dir" tests/bundle_contract.sh
+tests/lib/nextflow_docker.sh --metadata-batch 2>&1 | tee "$unit_dir/metadata-batch.stdout.log"
+```
+
+The unit and Node batches check switch-off acceptance using real product
+content and serialized Web and Desktop configs. The metadata batch exercises
+window normalization. For the single enabled capstone, confirm the installed
+engine and selected images in `conf/modules.config`, then use the exact
+`cap_dir` printed above in the following block.
+
+```bash
+set -euo pipefail
+worktree=$(git rev-parse --show-toplevel)
+export SCHAV_RUN_BASE="$HOME/qbk-code/tmp"
+cap_dir="<exact capstone directory printed above>"
+export SCHAV_RUN_DIR="$cap_dir"
+source "$worktree/tests/lib/provenance.sh"
+schav_init_run capstone capstone
+cd "$cap_dir"
+mkdir tmp
+export TMPDIR="$cap_dir/tmp" NXF_TEMP="$cap_dir/tmp" NXF_VER=26.04.6
+export NXF_OPTS="-Xmx768m -Djava.io.tmpdir=$TMPDIR" NXF_DISABLE_CHECK_LATEST=true
+printf "executor { cpus = 4; memory = '4 GB' }\n" > run-resources.config
+docker run --rm --pull=never --network none --cpus 2 --memory 2g \
+  --user "$(id -u):$(id -g)" -v "$worktree:$worktree:ro" -v "$cap_dir:$cap_dir" \
+  -e PYTHONDONTWRITEBYTECODE=1 --entrypoint python3 \
+  schav/utils@sha256:1a382fede064855a39ead32a269e0406490632c590fa7128b3383e8e0091b4fc \
+  "$worktree/tests/fixtures/make_read_fixtures.py" --kind capstone --out "$cap_dir/fixtures"
+"$worktree/run.sh" "$cap_dir/fixtures/run.yaml" -c "$cap_dir/run-resources.config" \
+  --outdir "$cap_dir/results" --max_cpus 4 --max_memory '4 GB' \
+  --sequence_end_filter true --sequence_end_window 6000 \
+  --read_coverage false --read_composition false --assembly_summary false \
+  --donors_to_reference false --donors_to_assembly false --save_intermediates false \
+  2>&1 | tee "$cap_dir/nextflow.log"
+```
+
+Check `coexist/A` for the frame-owned SNP at 6001 in both complete VCFs and its
+exclusion from filtered VCFs and review. Check `shared_circle/circle_sample` for
+valid indexed empty companions and zero exclusions. Check both comparison
+bundles for manifest checksums, coordinate owners and observed presets with
+filtered review open and VCFs closed. Verify `params.json` and the validation-first
+trace with task and executor caps. Retain the command, image IDs, engine log,
+`check.py` and `acceptance.log` with the run provenance and products.
+
+Stop after a failed pipeline launch, the second Docker failure or the third
+occurrence of the same failure. This checkpoint uses one launch without a
+retry, browser pass or full suite.
+
 ## Current M2 phase 3 and phase 4 recipes
 
 Phase 3 affected fast checks are `tests/unit.sh test_group_products.py`,
@@ -122,6 +190,10 @@ frame tables/BAMs; long-read clipping/passage observations are still pending.
 The remainder describes the M1 implementation/acceptance record. Its old capstone
 and browser commands require the M1 source revision; current scripts now run the
 M2 recipes above. Historical M1 run allowances below do not authorize M2 runs.
+M1's `tests/integration/accept_capstone.py` expects four VCF variants per frame,
+and M1's `tests/browser/inspect.mjs` expects four query VCF tracks with complete
+review open. The current M2 wrappers use `accept_read_capstone.py` and
+`inspect_reads.mjs`.
 
 Container-only standard-library unit checks, a metadata-only Nextflow v2 batch
 and Node bundle file checks provide fast feedback. The integrated fixture and
