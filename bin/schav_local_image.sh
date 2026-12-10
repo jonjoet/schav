@@ -9,7 +9,7 @@ schav_local_image_id() {
         *) printf 'ERROR: unknown SCHAV build tag: %s\n' "$tag" >&2; return 2 ;;
     esac
 
-    if id=$(docker image inspect --format '{{.Id}}' "$tag" 2>/dev/null) &&
+    if id=$(docker image inspect --format '{{.Id}}' "$tag") &&
         [[ "$id" =~ ^sha256:[0-9a-f]{64}$ ]]; then
         printf '%s\n' "$id"
     else
