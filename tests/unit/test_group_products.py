@@ -1,9 +1,8 @@
 import unittest
-from unittest.mock import patch
 import json
 
 from support import options, scratch
-from group_products import build_group, copy_read_payload
+from group_products import build_group, link_payload
 
 
 class GroupPublicationTests(unittest.TestCase):
@@ -83,20 +82,22 @@ class GroupPublicationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "selected read_composition product missing"):
                     build_group(job, root)
 
-    def test_immutable_read_links_resolve_staging_and_copy_on_failure(self):
-        root = scratch("read-copy")
-        source, staged = root / "source", root / "staged"
+    def test_payload_link_resolves_staging_and_preserves_bytes(self):
+        root = scratch("payload-link")
+        source, staged, linked = root / "source", root / "staged", root / "linked"
         source.write_bytes(b"finished immutable read product\n")
         staged.symlink_to(source)
-        before = source.read_bytes()
-        copy_read_payload(staged, root / "linked")
-        self.assertEqual(source.stat().st_ino, (root / "linked").stat().st_ino)
-        self.assertFalse((root / "linked").is_symlink())
-        with patch("group_products.os.link", side_effect=OSError("forced cross-mount failure")):
-            copy_read_payload(staged, root / "copied")
-        self.assertNotEqual(source.stat().st_ino, (root / "copied").stat().st_ino)
-        self.assertEqual((root / "copied").read_bytes(), before)
-        self.assertEqual(source.read_bytes(), before)
+        link_payload(staged, linked)
+        self.assertTrue(linked.is_symlink())
+        self.assertEqual(linked.readlink(), source.resolve())
+        self.assertEqual(linked.read_bytes(), source.read_bytes())
+
+    def test_payload_link_rejects_nonfiles(self):
+        root = scratch("invalid-payload-link")
+        with self.assertRaisesRegex(ValueError, "not a regular file"):
+            link_payload(root, root / "linked")
+        with self.assertRaises(FileNotFoundError):
+            link_payload(root / "missing", root / "linked")
 
     def test_rotated_coordinates_prepare_once_without_original_annotations(self):
         root, job = self.case()

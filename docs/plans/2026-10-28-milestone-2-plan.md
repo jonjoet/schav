@@ -211,6 +211,8 @@ tables and mosdepth diagnostics publish only with `save_intermediates`, under
 remain available normally. Full BAMs and frame metadata are deliverables, not
 optional diagnostics. No redundant per-frame final BigWigs are needed.
 
+The hard-link approach below was superseded by the [packaging links plan](2026-12-10-packaging-links-plan.md) because Docker staging mounts caused `EXDEV`.
+
 For immutable read payloads only, intermediate `GROUP_PRODUCTS`/bundle packaging
 may hard-link resolved regular source files, with ordinary copy fallback when
 linking fails (including unsupported links, permissions or cross-filesystem
