@@ -62,7 +62,9 @@ workflow {
     rejects({ normalizeOptions(enabled + [sequence_end_window: 0]) }, "--sequence_end_window must be an integer >= 1; received '0'.")
     assert normalizeOptions(enabled + [sequence_end_window: 1]).sequence_end_window == 1
     [0, 'abc', null].each { window ->
-        assert normalizeOptions(values + [sequence_end_filter: false, sequence_end_window: window]).sequence_end_window == null
+        def normalized = normalizeOptions(values + [sequence_end_filter: false, sequence_end_window: window])
+        assert normalized.containsKey('sequence_end_window')
+        assert normalized.sequence_end_window == null
     }
     def hugeWindow = normalizeOptions(enabled + [sequence_end_window: '214748364812345678901234567890']).sequence_end_window
     assert hugeWindow instanceof BigInteger && hugeWindow.toString() == '214748364812345678901234567890'

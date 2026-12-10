@@ -86,9 +86,13 @@ class AssemblyProductsTests(unittest.TestCase):
             self.assertEqual(product_bytes(build(f"off-{window}", sequence_end_window=window)), product_bytes(off))
         out = build("on", sequence_end_filter=True)
         narrow = build("on-narrow", sequence_end_filter=True, sequence_end_window=1)
-        for path in off.iterdir():
-            if path.suffix != ".vcf":
-                self.assertEqual(path.read_bytes(), (out / path.name).read_bytes(), path.name)
+        for name in ("query.differences.tsv", "reference.differences.tsv", "query.blocks.gff3",
+                     "reference.blocks.gff3", "alignment.delta", "query.review_regions.bed",
+                     "query.review_summary.json"):
+            off_path, on_path = off / name, out / name
+            self.assertTrue(off_path.is_file(), off_path)
+            self.assertTrue(on_path.is_file(), on_path)
+            self.assertEqual(off_path.read_bytes(), on_path.read_bytes(), name)
         for frame, path, index, expected in (("reference", ref, rfi, ("A", "C")), ("query", qry, qfi, ("C", "A"))):
             with (out / f"{frame}.differences.tsv").open() as handle:
                 reader = csv.DictReader(handle, delimiter="\t")

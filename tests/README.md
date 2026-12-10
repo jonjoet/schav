@@ -1,11 +1,13 @@
 # Bounded checks
 
-## Sequence-end companion checkpoint
+## Scoped verification recipe for sequence-end companions
 
 Commit the candidate before these checks. Confirm the pinned utils,
 browser-test and Nextflow images are local with `docker image inspect`. From
 the isolated checkout, record fresh paths for the two fast batches and the
 single enabled capstone. The metadata wrapper prints its own run directory.
+The capstone may pull the digest-pinned process images listed in
+`conf/modules.config`, including NucDiff and the mulled FASTA-indexing image.
 
 ```bash
 set -euo pipefail
