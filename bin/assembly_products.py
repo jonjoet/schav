@@ -13,6 +13,8 @@ from variants_to_vcf import write_vcf
 
 def build_products(job, raw, reference, reference_fai, query, query_fai, outdir):
     meta, options = job["meta"], job["options"]
+    filter_ends = options["sequence_end_filter"]
+    window = options["sequence_end_window"] if filter_ends else None
     raw, outdir = Path(raw), Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     for frame, source_frame, fasta, fai, contigs in (
@@ -26,9 +28,13 @@ def build_products(job, raw, reference, reference_fai, query, query_fai, outdir)
         write_tsv(tsv, rows)
         full = outdir / f"{frame}.full.vcf"
         write_vcf(tsv, fasta, fai, full, frame, meta["sample"], options["vcf_sv_threshold"],
-                  {c["seqid"]: c["topology"] for c in contigs}, options["sequence_end_window"])
-        split_vcf(full, outdir / f"{frame}.structural.vcf", outdir / f"{frame}.filtered.full.vcf",
-                  outdir / f"{frame}.filtered.structural.vcf")
+                  {c["seqid"]: c["topology"] for c in contigs}, window=window)
+        structural = outdir / f"{frame}.structural.vcf"
+        if filter_ends:
+            split_vcf(full, structural, outdir / f"{frame}.filtered.full.vcf",
+                      outdir / f"{frame}.filtered.structural.vcf")
+        else:
+            split_vcf(full, structural)
         shutil.copyfile(raw / f"results/alignment_{source_frame}_blocks.gff", outdir / f"{frame}.blocks.gff3")
     shutil.copyfile(raw / "alignment.delta", outdir / "alignment.delta")
     if options["review_regions"]:

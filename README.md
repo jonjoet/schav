@@ -20,7 +20,8 @@ handback](docs/discussions/2026-10-21-requirements-handback.md) govern scope.
 Use Linux, Docker with permission to run containers, and Nextflow **26.04.6 or
 newer** with parser v2 (the default on 26.04). Every task uses Docker with the
 caller's UID/GID and bash. No host Python, samtools, minimap2 or JBrowse CLI is
-needed. Build the local utility image first; the browser image is verification only:
+needed. From the SCHAV repo root, build the local utility image. The browser
+image is used only by the browser and bundle tests.
 
 ```bash
 docker build -t schav/utils:0.1.0 containers/schav-utils
@@ -28,10 +29,10 @@ docker build -t schav/utils:0.1.0 containers/schav-utils
 docker build -t schav/browser-test:4.3.0 containers/schav-browser-test
 ```
 
-Process references are digest-qualified. Compare local builds with the recorded
-image IDs in [container locks](docs/containers/README.md); changed package
-repositories can require a deliberate lock update. Public pinned images are
-pulled by Docker. All images require bash.
+Third-party process images use pinned digests. The launcher resolves
+`schav/utils:0.1.0` once and all utils tasks use its full local Docker image ID
+with `--pull=never`. Leave `docker.registry` empty or unset so Nextflow can use
+the bare ID. Docker pulls public pinned images as needed. All images require bash.
 
 Copy [the example YAML](assets/params.example.yaml) and its three example tables,
 replace the illustrative `/data/` paths, then launch from a separate work directory:
@@ -41,11 +42,11 @@ replace the illustrative `/data/` paths, then launch from a separate work direct
     --max_cpus 4 --max_memory '4 GB'
 ```
 
-The launcher preserves the launch directory for Nextflow's `work/`. Table paths
-resolve beside the YAML through native `-params-file`; file cells resolve beside
-their table. CLI overrides YAML, which overrides config. Direct Nextflow invocation
-with relative table paths must include `--input_base /absolute/yaml-directory`.
-Absolute table paths need no base. No glob expansion or download occurs.
+Use `run.sh` for pipeline runs. The launcher preserves the launch directory for
+Nextflow's `work/`. Table paths resolve beside the YAML through native
+`-params-file`; file cells resolve beside their table. CLI overrides YAML, which
+overrides config. Absolute table paths need no base. No glob expansion or
+download occurs.
 `outdir` defaults to `results` relative to launch. Populated `final_outputs/` is
 refused; choose a fresh destination. Failed-validation reports may be overwritten.
 
@@ -114,7 +115,7 @@ in Nextflow work storage and identify the group/sample/read input/target/frame.
 | `donors_to_reference`, `donors_to_assembly` | true | Independent donor targets, neither requiring the other. |
 | `jbrowse_bundle` | true | Presentation; disabling retains external evidence. |
 | `allow_unmatched_gff_seqids` | false | Preserve unknown annotation seqids with warnings. |
-| `sequence_end_filter` | false | Prefer filtered review tracks; retain all complete/filtered products. |
+| `sequence_end_filter` | false | Generate sequence-end VCF annotations and filtered companions, and open filtered review tracks when available. |
 | `save_intermediates` | false | Publish raw/conversion diagnostics and per-sample BAMs. |
 | `reads_to_reference`, `reads_to_assembly` | true | Independent reference/own-assembly read targets. |
 | `read_coverage`, `read_composition` | true | Independent M2 consumers on both technologies. |
@@ -124,7 +125,7 @@ in Nextflow work storage and identify the group/sample/read input/target/frame.
 | Numeric option | Default | Allowed values |
 | --- | --- | --- |
 | `nucmer_minmatch` | 150 | Positive integer. |
-| `sequence_end_window` | 5000 | Nonnegative bp, arbitrary-size integer. |
+| `sequence_end_window` | 5000 | Integer `>= 1` in bp, with no upper bound, when `sequence_end_filter=true`. Ignored when off. |
 | `region_flank`, `region_coalesce_dist` | 3000 | Nonnegative bp. |
 | `region_min_struct_size` | 50 | Nonnegative event size. |
 | `region_cap` | 25 | Nonnegative count; zero keeps no review regions. |
@@ -133,6 +134,10 @@ in Nextflow work storage and identify the group/sample/read input/target/frame.
 | `donor_min_alignment_score` | 200 | Positive integer. |
 
 Unknown options and invalid boolean/numeric/resource values fail before tasks.
+With the end filter off, the window is neither validated nor used.
+`pipeline_info/params.json`, `pipeline_info/inputs.normalized.json` and the group
+inventory (`bundle_input.json`) record `sequence_end_window: null` even when
+a value was supplied.
 Booleans accept case-insensitive trimmed true/false. `summary/selection.tsv` has
 eight tab-separated columns: `group sample read_input target operation selection
 reason detail`. These are selected/skipped decisions in input order, not task
@@ -156,7 +161,7 @@ Under `final_outputs/<group>/`:
 
 | Location | Products |
 | --- | --- |
-| `comparisons/<sample>/` | Query/reference `differences.tsv`; each frame's `full`, `structural`, `filtered.full`, `filtered.structural` VCFs (`.vcf.gz`/`.tbi`); query complete/filtered `review_regions.bed`, `review_summary.json`, indexed BED companions; `alignment.delta`, both-frame `blocks.gff3`. |
+| `comparisons/<sample>/` | Query/reference `differences.tsv`, `full` and `structural` VCFs (`.vcf.gz` and `.tbi`), `alignment.delta` and both-frame `blocks.gff3`. With `review_regions=true`, query `review_regions.bed`, `review_summary.json` and indexed BED. With `sequence_end_filter=true`, both frames also have `filtered.full` and `filtered.structural` VCFs and indexes, and review adds the corresponding query `filtered.*` products when enabled. |
 | `comparisons/` | `assemblies.bam`/`.bam.bai`, `assemblies.manifest.tsv` with sample, RG, original contig and reversible temporary mapping QNAME. |
 | `donors/reference/`, `donors/observed/<sample>/` | Full/focused BAM/index, `full.placements.tsv`, `focused.placements.tsv`, `differences.tsv`, full/focused `placements.gff3` plus `.gz`/`.gz.tbi`, `placement_inventory.json`, `alignment_policy.json`. |
 | `donors/` | `donors.fasta`/`.fasta.fai` and optional `donors.annotation.source.gff3` with indexed companions. |
@@ -204,10 +209,14 @@ Membership uses exact canonical SAM record keys without realignment.
 
 Query review selects sufficiently large events, pads/coalesces and caps by largest
 member size with deterministic ties. External BED upper padding remains unbounded;
-navigation may clamp it. End filtering precedes padding: for linear inclusive
-`[start,end]` on length L, exclude only if `end-1 <= window` or `L-start <= window`.
-Circular events remain `END_CONTEXT=internal` with separate `TOPOLOGY=circular`
-and survive filtered companions. Complete inventories are never filtered in place.
+navigation may clamp it. When enabled, end filtering runs before padding. For
+linear inclusive `[start,end]` on length L, exclude only if `end-1 <= window` or
+`L-start <= window`. Circular events always survive in filtered companions with
+`END_CONTEXT=internal` and `TOPOLOGY=circular`, including all-circular comparisons.
+Complete inventories retain every event. VCFs include `END_DISTANCE`, `END_SIDE`,
+`END_CONTEXT`, `TOPOLOGY` and their INFO header lines only when the filter is on.
+Runs with the switch off publish complete products only. To get filtered
+products and tracks from such a run, rerun with `sequence_end_filter=true`.
 
 ## Read policies and circular coordinates
 
@@ -260,9 +269,11 @@ then load `?config=<served-bundle>/config.json`; presets have `.config.json` too
 Combined reference SNP/assembly-alignment coverage opens when generated; coverage
 is not read depth or copy number. Detailed alignments use the same BAM. A single
 comparison opens its synteny pair; multiple comparisons prefer the combined
-summary, otherwise the first pair. Observed presets restore review/annotation.
-Both-frame VCFs start closed. Donor BAM/GFF normally start closed; runnable donor
-placements open focused GFF and annotations when the group has neither a runnable
+summary, otherwise the first pair. Observed views open annotations and, when
+`review_regions=true`, the complete review track with the end filter off or the
+filtered review track with it on. Both-frame VCFs start closed. Donor BAM/GFF
+normally start closed. Runnable donor placements open focused GFF and
+annotations when the group has neither a runnable
 assembly comparison nor an assembly summary, including alongside read coverage.
 Donor BAM remains closed.
 Reference groups start on reference evidence, otherwise the first observed target
@@ -297,9 +308,11 @@ M1 uses NucDiff 2.0.3/nucmer 3.1 and minimap2 2.30-r1287/samtools 1.22.1
 (linked HTSlib 1.23.1). Reads pin minimap2 2.31/samtools 1.23.1, mosdepth 0.3.14,
 composition samtools/HTSlib 1.22.1, UCSC BigWig 482, indexing HTSlib 1.22.1;
 utils Python 3.12.12 and JBrowse 4.3.0.
-Exact image identities/recipes: [software_versions.yml](assets/software_versions.yml),
-[container locks](docs/containers/README.md). [Tests](tests/README.md) give fixture
-and verification recipes. Task-7 evidence is retained under
+JBrowse bundles embed the checked-in [software_versions.yml](assets/software_versions.yml),
+which lists build tags and recipes for the two local images. The pipeline run
+adds the actual `utils_image_id` to `pipeline_info/software_versions.yml`.
+See the [container locks](docs/containers/README.md) and [test recipes](tests/README.md).
+Task-7 evidence is retained under
 `~/qbk-code/tmp/schav-m1-task7/`, with exact paths in the completion handoff and
 matching `RUN.txt` per run; historical Phase A/B evidence applies only to its SHA.
 
@@ -312,3 +325,8 @@ Real-data/full-size work is a separate user decision.
 
 See the [documentation index](docs/README.md), [read interface](docs/interfaces/read-evidence.md), [frozen donor interface](docs/interfaces/donor-evidence.md)
 and [third-party notices](THIRD_PARTY_LICENSES.txt).
+
+## License
+
+SCHAV is released under the [MIT License](LICENSE). Code adapted from other
+projects is listed, with its notices, in [third-party notices](THIRD_PARTY_LICENSES.txt).

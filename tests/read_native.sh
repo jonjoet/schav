@@ -4,13 +4,14 @@ schav_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$schav_root/tests/lib/provenance.sh"
 schav_init_run read-native unit
 trap 'printf "%s\n" "$?" > "$SCHAV_RUN_DIR/exit-code.txt"' EXIT
+utils_image_id=$(schav_resolve_and_record_image schav/utils:0.1.0)
 mkdir -p "$SCHAV_RUN_DIR/tmp"
 printf 'native_artifacts: %s\n' "$SCHAV_RUN_DIR"
 schav_docker=(docker run --rm --cpus 2 --memory 2g --user "$(id -u):$(id -g)" --network none
     -v "$schav_root:$schav_root:ro" -v "$SCHAV_RUN_DIR:$SCHAV_RUN_DIR" -w "$SCHAV_RUN_DIR"
     -e "TMPDIR=$SCHAV_RUN_DIR/tmp" -e PYTHONDONTWRITEBYTECODE=1 --entrypoint /bin/bash)
 {
-    "${schav_docker[@]}" schav/utils@sha256:1a382fede064855a39ead32a269e0406490632c590fa7128b3383e8e0091b4fc -euo pipefail -c \
+    "${schav_docker[@]}" --pull=never "$utils_image_id" -euo pipefail -c \
         'python3 "$1/tests/fixtures/make_read_fixtures.py" --kind native --out "$PWD"' bash "$schav_root"
     "${schav_docker[@]}" quay.io/biocontainers/samtools:1.22.1--h96c455f_0@sha256:23dc2c29f457a448a0d341fb97b2632a2c8004925214cb6420562a5b12adf8a2 -euo pipefail -c '
         samtools --version > samtools-version.txt
@@ -25,7 +26,7 @@ schav_docker=(docker run --rm --cpus 2 --memory 2g --user "$(id -u):$(id -g)" --
         mosdepth --version > mosdepth-version.txt
         mosdepth --flag 1796 --threads 1 coverage full.bam 2> mosdepth.stderr.log
       '
-    "${schav_docker[@]}" schav/utils@sha256:1a382fede064855a39ead32a269e0406490632c590fa7128b3383e8e0091b4fc -euo pipefail -c \
+    "${schav_docker[@]}" --pull=never "$utils_image_id" -euo pipefail -c \
         'python3 "$1/tests/integration/accept_read_native.py" "$PWD"' bash "$schav_root"
     "${schav_docker[@]}" quay.io/biocontainers/htslib@sha256:ff9d466929dc2d587128afc213fc4516d936ccc5e7fa39f39d3769f76b471293 -euo pipefail -c '
         bgzip --version > bgzip-version.txt

@@ -12,6 +12,8 @@ donors_to_reference: true
 donors_to_assembly: true
 jbrowse_bundle: true
 allow_unmatched_gff_seqids: false
+# Enable to generate filtered companions and sequence-end VCF INFO fields.
+# Circular events pass through. To add filtered tracks to an off run, rerun with true.
 sequence_end_filter: false
 save_intermediates: false
 bundle_rotated_reads: false
@@ -24,6 +26,8 @@ read_composition: true
 read_freebayes: true
 read_clonal: true
 read_sv: true
+# Enabled runs require an integer >= 1 in bp. Off runs ignore this value without
+# validation and record null in params.json, inputs.normalized.json and bundle_input.json.
 sequence_end_window: 5000
 nucmer_minmatch: 150
 region_flank: 3000

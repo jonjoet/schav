@@ -58,7 +58,15 @@ workflow {
         rejects({ normalizeOptions(values + [donor_near_full_fraction: fraction]) }, 'must be in (0,1]')
     }
     assert normalizeOptions(values + [region_cap: 0]).region_cap == 0
-    def hugeWindow = normalizeOptions(values + [sequence_end_window: '214748364812345678901234567890']).sequence_end_window
+    def enabled = values + [sequence_end_filter: true]
+    rejects({ normalizeOptions(enabled + [sequence_end_window: 0]) }, "--sequence_end_window must be an integer >= 1; received '0'.")
+    assert normalizeOptions(enabled + [sequence_end_window: 1]).sequence_end_window == 1
+    [0, 'abc', null].each { window ->
+        def normalized = normalizeOptions(values + [sequence_end_filter: false, sequence_end_window: window])
+        assert normalized.containsKey('sequence_end_window')
+        assert normalized.sequence_end_window == null
+    }
+    def hugeWindow = normalizeOptions(enabled + [sequence_end_window: '214748364812345678901234567890']).sequence_end_window
     assert hugeWindow instanceof BigInteger && hugeWindow.toString() == '214748364812345678901234567890'
     assert new groovy.json.JsonSlurperClassic().parseText(groovy.json.JsonOutput.toJson([window: hugeWindow])).window == hugeWindow
     def root = new File(workflow.launchDir.toString(), 'gate-cases')

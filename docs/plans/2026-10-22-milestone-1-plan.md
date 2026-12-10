@@ -94,8 +94,8 @@ early Groovy parameter layer specified in §3.
 | `donors_to_assembly` | `true` | Placement on each supplied observed assembly with group donors. |
 | `jbrowse_bundle` | `true` | Package available evidence; disabling it does not suppress external analysis products. |
 | `allow_unmatched_gff_seqids` | `false` | Accept extra GFF seqids with explicit seqid/feature warnings; preserve the supplied records. |
-| `sequence_end_filter` | `false` | Prefer the filtered companion review/difference tracks in presentation. Full evidence is always retained. |
-| `sequence_end_window` | `5000` | Nonnegative bp cutoff, preserving gcev's inclusive whole-interval/single-end rule. |
+| `sequence_end_filter` | `false` | Prefer the filtered companion review/difference tracks in presentation. Full evidence is always retained. **2026-12-10:** Only enabled runs generate filtered companions and end annotation. |
+| `sequence_end_window` | `5000` | Nonnegative bp cutoff, preserving gcev's inclusive whole-interval/single-end rule. **2026-12-10:** Enabled runs require an integer `>= 1` in bp. Off runs ignore this option. |
 | `save_intermediates` | `false` | Publish additional diagnostics, never a crosstab. Does not remove files required for accepted products. |
 | `reads_to_reference`, `reads_to_assembly` | `true` each | Independent requested read targets, reserved and reported in M1. |
 | `read_coverage`, `read_composition`, `read_freebayes`, `read_clonal`, `read_sv` | `true` each | Selection only in M1. No mapper/caller implementation or caller/model configuration. |
@@ -463,7 +463,7 @@ The accepted group-first layout remains authoritative. Use these inner names:
 
 | Location below `final_outputs/<group>/` | Contents |
 | --- | --- |
-| `comparisons/<sample>/` | `query.differences.tsv`, `reference.differences.tsv`; `query.full.vcf.gz`, `query.structural.vcf.gz`, `reference.full.vcf.gz`, `reference.structural.vcf.gz`, each with `.tbi`; `query.filtered.full.vcf.gz`, `query.filtered.structural.vcf.gz`, and equivalent `reference.filtered.*`, each with `.tbi`; `query.review_regions.bed`, `query.review_summary.json`, `query.filtered.review_regions.bed`, `query.filtered.review_summary.json`; indexed `.bed.gz`/`.tbi` companions for browser use; `alignment.delta`, `query.blocks.gff3`, `reference.blocks.gff3`. Per-sample assembly BAMs are intermediates only. |
+| `comparisons/<sample>/` | `query.differences.tsv`, `reference.differences.tsv`; `query.full.vcf.gz`, `query.structural.vcf.gz`, `reference.full.vcf.gz`, `reference.structural.vcf.gz`, each with `.tbi`; `query.filtered.full.vcf.gz`, `query.filtered.structural.vcf.gz`, and equivalent `reference.filtered.*`, each with `.tbi`; `query.review_regions.bed`, `query.review_summary.json`, `query.filtered.review_regions.bed`, `query.filtered.review_summary.json`; indexed `.bed.gz`/`.tbi` companions for browser use; `alignment.delta`, `query.blocks.gff3`, `reference.blocks.gff3`. Per-sample assembly BAMs are intermediates only. Filtered availability follows the [2026-12-10 companion decision](#sequence-end-companions-2026-12-10). |
 | `comparisons/` | `assemblies.bam`, `assemblies.bam.bai`, `assemblies.manifest.tsv` identifying sample/read-group/source-contig names. No fake sample directory for group products. |
 | `donors/reference/` or `donors/observed/<sample>/` | `full.bam`/`.bam.bai`, `focused.bam`/`.bam.bai`; `full.placements.tsv`, `focused.placements.tsv`, `differences.tsv`; `full.placements.gff3`, `focused.placements.gff3`, both also `.gz`/`.gz.tbi`; `placement_inventory.json`, `alignment_policy.json`. |
 | `<group>.jbrowse/` | `config.json`, `manifest.json`, portable Desktop resolver/template files and bundle README; regular local data files under `data/assemblies/`, `data/comparisons/`, `data/donors/`. Text indexes if used by retained native search. |
@@ -508,6 +508,16 @@ derivation keeps the selector behavior independent of file availability.
 start closed. Empty results retain valid headers, empty review BED plus JSON
 counts, and valid empty BAM/index where applicable. Do not copy gcev's behavior
 of deleting structural files when they have zero records.
+
+#### Sequence-end companions, 2026-12-10
+
+This decision supersedes the always-available selector behavior above. Create
+filtered companions and their tracks only with `sequence_end_filter=true`,
+including all-circular comparisons that pass every event through. The window
+then defaults to 5000 bp and must be an integer `>= 1`. With the switch off,
+publish complete evidence without end annotation and ignore the window without
+validation. VCF end INFO fields and their headers are emitted only when enabled.
+Adding filtered tracks to an off run requires rerunning with the filter on.
 
 ### Difference and review contracts
 
@@ -570,6 +580,8 @@ in VCF metadata and summary provenance. Linear contigs use the unchanged rule an
 `TOPOLOGY=linear`. Do not emit a new `END_CONTEXT=circular` value: gcev's
 `split_vcf` rejects anything except `end_proximal`/`internal`. Keep existing
 distance/side values as represented-coordinate diagnostics, not biological ends.
+The [2026-12-10 companion decision](#sequence-end-companions-2026-12-10) makes
+these VCF annotations conditional on the enabled switch.
 The same classifier feeds VCF creation and review eligibility, so circular
 events survive filtered VCF, BED and JSON companions consistently and
 `excluded_end_events=0` for a circular-only input. This does not wrap assembly
@@ -676,8 +688,8 @@ preparation, not downloading biological test data.
 | Combined reference assembly BAM SNP/coverage summary | Open when generated; detailed alignment display remains available from the same BAM. |
 | Per-sample reference/query synteny | Retained and selectable. Open the first pair for a single comparison; with multiple samples prefer the combined reference view and keep individual pairs selectable. |
 | Multisample reference-aligned synteny | Attempt below; retain alongside combined BAM if it works. Never required to suppress the accepted fallback. |
-| Query review regions | Open on observed comparison views; use filtered companion when `sequence_end_filter=true`, otherwise complete review regions. Companion remains selectable. |
-| Both-frame full and structural/indel VCFs and their filtered companions | Closed, available by sample and owning coordinate assembly. |
+| Query review regions | Open on observed comparison views; use filtered companion when `sequence_end_filter=true`, otherwise complete review regions. Companion remains selectable. Filtered availability follows the [2026-12-10 companion decision](#sequence-end-companions-2026-12-10). |
+| Both-frame full and structural/indel VCFs and their filtered companions | Closed, available by sample and owning coordinate assembly. Filtered availability follows the [2026-12-10 companion decision](#sequence-end-companions-2026-12-10). |
 | Annotation GFFs | Open on every coordinate view with an open evidence track, if supplied. |
 | Full/focused donor GFF and BAM | Normally closed; donor-main-evidence exception opens focused GFF and annotations, never donor BAM. |
 
@@ -817,6 +829,8 @@ batch these small script checks; “fast” does not mean “outside containers.
    remain eligible in filtered BED/JSON, and pass the existing VCF splitter into
    both filtered VCF views. Circular-only `excluded_end_events` is zero.
    Include cap zero, an empty inventory and unchanged generic counts.
+   For VCF annotations and companions, run these end-filter assertions with
+   the switch enabled per the [2026-12-10 companion decision](#sequence-end-companions-2026-12-10).
 
 These are a few parameterized tests, not independent pipeline executions.
 
@@ -931,7 +945,7 @@ are part of this implementation plan's routine verification.
 | --- | --- | --- |
 | 1 | Input/selection contracts, shared parser/resource contract, launcher and fixture generator | Single container validator stages all referenced inputs and retains failure reports before workflow failure; container unit cases cover all 16 combinations, identity/topology/GFF bounds, bounded read checks and skipping; fixture B asserts both insertion boundaries. Use the utils image prepared in task 2 to execute tests; drafting this task needs no host Python. |
 | 2 | Containers, shared preparation and reused verification helpers | Exact versions/digests and cc-resource-v1 limits configured; every process uses Docker UID/GID/bash; small parameter/parser and gate-function checks pass in the existing v2 helper batch and config check; shared preparation preserves IDs, origins, annotations and group identity. This task owns `bin/prepare_donor_reference.py`, `modules/local/{donor_prepare,donor_index}/main.nf` and `tests/unit/test_donor_reference.py`: circular-header cases warn, retain bases/IDs and prepare/index donors linearly. Utils unit checks from task 1 pass. Tasks 1–2 together freeze interfaces before any optional split. |
-| 3 | Assembly comparison/products and review | Direct query/reference TSV-to-VCF path and query-only BED/JSON; converter/review fast checks pass; full and filtered companions retained, including empty/circular cases; no crosstab or inherited parent/expected classification. |
+| 3 | Assembly comparison/products and review | Direct query/reference TSV-to-VCF path and query-only BED/JSON; converter/review fast checks pass; full and filtered companions retained, including empty/circular cases; no crosstab or inherited parent/expected classification. Filtered availability follows the [2026-12-10 companion decision](#sequence-end-companions-2026-12-10). |
 | 4 | Independent donor targets/full/focused products | Generic target interface handles reference-only and observed-only, consuming task 2's prepared linear donors and optional annotation; SAM→PAF and summarization run in utils, focused BAM filtering in samtools; exact record-key lineage and fast selection checks pass; not-found is valid. |
 | 5 | Combined assembly BAM and group publication | Named query-renaming step, per-sample RG/QNAME identity, one final combined BAM/group; per-sample BAMs only under save_intermediates; no copied input FASTAs under comparisons; explicit products/metadata and no read analysis. |
 | 6 | JBrowse group manifest/config/resolvers | All required tracks registered in their correct coordinate assemblies; accepted opening rules implemented; no mandatory pair in donor-only bundles; bounded multisample-synteny attempt prepared without new sample-to-sample work. |
