@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, readdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, readdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
@@ -250,7 +250,8 @@ test('portable copies, checksums, Desktop templates and relocation without a bro
   const bundle = join(root, 'compare.jbrowse');
   buildBundle(inv, products, prepared, bundle, 'pinned test versions', false);
   const relocated = join(root, 'relocated " bundle.jbrowse');
-  cpSync(bundle, relocated, { recursive: true, dereference: true });
+  const copied = spawnSync('cp', ['-RL', bundle, relocated], { encoding: 'utf8' });
+  assert.equal(copied.status, 0, copied.stderr);
   assertNoSymlinks(relocated);
   for (const name of ['config.json', 'view.observed.A.config.json', 'multisample-synteny.candidate.config.json'])
     assertPortableConfig(JSON.parse(readFileSync(join(relocated, name))), relocated);
