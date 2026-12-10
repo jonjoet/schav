@@ -6,6 +6,7 @@ import json
 from collections import Counter
 from pathlib import Path
 import re
+import shlex
 import sys
 
 from accept_capstone import sam, table, vcf
@@ -33,11 +34,14 @@ def fastq_names(path):
 
 
 def check_packaging_links(work, final, trace):
+    work_mount = f"{work}:{work}:ro"
     checked = Counter()
     for row in trace:
         name, _, tag = row["name"].partition(" (")
         process, group = name.rsplit(":", 1)[-1], tag.removesuffix(")")
-        if process == "GROUP_PRODUCTS":
+        if process == "READ_PRODUCTS":
+            work_reads, published_reads = "products", None
+        elif process == "GROUP_PRODUCTS":
             work_reads, published_reads = "products/reads", final / group / "reads"
         elif process == "JBROWSE_BUNDLE":
             work_reads = f"{group}.jbrowse/data/reads"
@@ -48,11 +52,23 @@ def check_packaging_links(work, final, trace):
         assert len(tasks) == 1 and tasks[0].is_dir(), (row["name"], row["hash"], tasks)
         reads = tasks[0] / work_reads
         relative_bams = {p.relative_to(reads) for p in reads.rglob("*.bam")}
-        assert relative_bams == {p.relative_to(published_reads) for p in published_reads.rglob("*.bam")}, row["name"]
+        if published_reads is None:
+            frames = json.loads((reads / "read_evidence.json").read_text())["frames"]
+            assert relative_bams == {Path(f"{frame}.bam") for frame in frames}, row["name"]
+        else:
+            wrapper = tasks[0] / ".command.run"
+            docker_run = next((line for line in wrapper.read_text().splitlines() if line.lstrip().startswith("docker run ")), "")
+            args = shlex.split(docker_run)
+            assert ("-v", work_mount) in zip(args, args[1:]), (wrapper, work_mount)
+            if process == "GROUP_PRODUCTS":
+                assert "--pull=never" in args, wrapper
+            assert relative_bams == {p.relative_to(published_reads) for p in published_reads.rglob("*.bam")}, row["name"]
         for relative in relative_bams:
-            staged, published = reads / relative, published_reads / relative
+            staged = reads / relative
             assert staged.is_symlink() and staged.is_file(), staged
-            assert published.is_file() and not published.is_symlink(), published
+            if published_reads is not None:
+                published = published_reads / relative
+                assert published.is_file() and not published.is_symlink(), published
             checked[process] += 1
     assert checked["GROUP_PRODUCTS"] and checked["JBROWSE_BUNDLE"], checked
     return dict(checked)
@@ -85,6 +101,7 @@ def accept(root):
         assert 0 < int(row["time"]) <= 168 * 3600 * 1000, row
     assert jobs["GROUP_PRODUCTS"] == len(expected["produced_groups"])
     linked_bams = check_packaging_links(root / "work", final, trace)
+    assert linked_bams["READ_PRODUCTS"] == expected["frame_jobs"], linked_bams
     selected_keys = {(r["group"], r["sample"], r["read_input"], r["target"]) for r in selection
                      if r["operation"] == "read_composition" and r["selection"] == "selected"}
     assert len(selected_keys) == expected["logical_jobs"]
@@ -170,7 +187,7 @@ def accept(root):
         assert not any(file["origin_frame"] == "rotated" for file in manifest["files"])
         assert not any(p.is_symlink() for p in (final / group).rglob("*"))
     result = dict(passed=True, jobs=dict(jobs), logical_read_products=len(paths), work_bam_symlinks=linked_bams,
-        checks=["full_BAMs", "known_counts", "all_positions", "owning_frame_rows",
+        checks=["full_BAMs", "packaging_work_root_mounts", "known_counts", "all_positions", "owning_frame_rows",
         "native_overlap_integration", "group_coordinates", "read_only_bundles", "M1_coexistence", "caps", "long_read_observations"])
     (root / "acceptance.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

@@ -6,10 +6,12 @@ Status: approved direction 2026-12-10 (user); plan by claude-opus-5-5. Branch
 **Decision.** The packaging steps (`READ_PRODUCTS`, `GROUP_PRODUCTS`, `JBROWSE_BUNDLE`)
 stop copying or hard-linking payloads into their work directories. They build real
 directories containing **file-level symlinks** to their staged inputs. `publishDir
-mode: 'copy'` makes the only real copy, on the destination. **Why:** the LEXseq444
+mode: 'copy'` writes real copies to the destination. **Why:** the LEXseq444
 run was OOM-killed in `GROUP_PRODUCTS` because copying about 5 GiB per group filled
-its 2 GiB container with dirty page cache. Hard links never worked under the Docker
-executor (EXDEV), so every run made three local copies of each read BAM. **Out of
+its 2 GiB container with dirty page cache. The Docker probe reproduced `EXDEV`
+across its separate read-only work and writable task mounts. Where the old
+fallback copied, a read BAM could incur up to three local packaging copies,
+depending on the enabled products. **Out of
 scope:** resource tiers, `maxForks`, the publish step itself, cloud-executor testing,
 and any change to published layout or content.
 
@@ -20,10 +22,10 @@ Verified facts:
   `probe.config`, `results.txt`; Nextflow 26.04.6, docker, `writableInputMounts = false`):
   - `publishDir mode: 'copy'` turns nested file links, relative links and directory
     links inside a published directory into real, independent, byte-identical files.
-  - A downstream docker task reads through those links: Nextflow mounts the whole
-    work dir read-only.
-  - `ln` from a staged input fails with EXDEV, because the work dir is a ro mount and
-    the task dir is a separate rw mount.
+  - A downstream Docker task read through those links with the whole work dir
+    mounted read-only in the probe.
+  - `ln` from a staged input failed with `EXDEV` across the probe's read-only work
+    mount and separate writable task mount.
 - History: `~/qbk-code/tmp/schav-copyA-history-20261210/findings.md`. No recorded
   reason requires physical copies in work directories. The only recorded constraints
   apply to *published* output.
@@ -31,8 +33,11 @@ Verified facts:
   cache, and Python at about 10 MiB RSS.
 
 Inferences:
-- None of the three steps writes any large file once payloads are links, so the 2 GiB
-  `process_single` tier becomes sufficient again.
+- Linking payloads removes the copy-related dirty-page pressure from
+  `READ_PRODUCTS` and `GROUP_PRODUCTS` at the 2 GiB `process_single` tier.
+  `JBROWSE_BUNDLE` uses `process_low` and still writes generated files, including
+  a text index whose size depends on the features and indexed attributes. The
+  capstone does not establish JBrowse's memory requirements on production data.
 - Under Batch-style S3 staging, links target the task's own downloaded inputs and the
   upload copies real bytes. See "Cloud executors"; this is unverified.
 
@@ -41,6 +46,7 @@ Inferences:
 1. **Keep the channel rule.** Every dependency arrives as a declared Nextflow input.
    A link may target only a path the current task has staged as an input. Never
    construct a path into another task's work dir or into `params.outdir`.
+   See Decisions for the temporary exception for nested link targets.
 2. **Resolve at run time.** The target is `realpath` of the staged input, absolute,
    taken inside the task. Never link to the staging symlink itself.
 3. **Directories are real; only files are links.** Do not link directories. Later
@@ -124,17 +130,17 @@ Inferences:
 
 ## Cloud executors (Batch)
 
-This is not implemented or tested here. It is recorded so the design does not close
-the door on Batch.
+The current Docker mount assumes a local or shared-filesystem work dir.
+The following describes possible link behavior on Batch.
 - The links are a **shared-filesystem optimization**. On AWS Batch with an S3 work dir
   and classic staging, each task downloads its inputs into local scratch. `realpath`
   then points at that local copy, and the output upload (AWS CLI, which follows symlinks
   by default) sends real bytes. The result is correct, with about the same cost as
   copying today. This is unverified.
 - Fusion and Google Batch/gcsfuse: symlink semantics are unverified. Probe there first.
-- Rules 1 and 2 keep this possible: there are no cross-task paths, and targets are
-  resolved inside the task. A Batch-native alternative that avoids the intermediate
-  tree entirely is Nextflow's workflow `output {}` block; that is not evaluated here.
+- Resolving staged input paths inside the task keeps the link targets local under
+  classic staging. Nextflow's workflow `output {}` block is the planned alternative
+  described under Decisions.
 
 ## Decisions (user, 2026-12-10)
 
@@ -145,6 +151,10 @@ the door on Batch.
    The expectation is "none", because assemblies and annotations pass through
    preparation tasks.
 3. **Step 0 outcome.** The only external input is `assets/software_versions.yml`, read as text and never linked.
+4. **Temporary exception to the channel rule.** Packaging directories arrive
+   through channels. `GROUP_PRODUCTS` and `JBROWSE_BUNDLE` reach nested link
+   targets through a read-only bind of the whole local or shared-filesystem work
+   dir. Issue #17 will use workflow `output {}` to remove the link tree and the mount.
 
 ## Step 0 (do first, before any code change): input origin check
 
