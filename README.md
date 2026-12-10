@@ -290,11 +290,9 @@ always use original coordinates.
 
 Only original BAMs enter bundles by default. `bundle_rotated_reads=true` adds
 rotated BAMs and their own indexed FASTA, closed, without original GFFs misassigned.
-External circle products retain both frames regardless. Finished immutable read
-payloads may use local hardlinks while assembling group/bundle outputs, resolving
-staging symlinks and copying on any link failure (including cross-mount or SMB).
-No mount probes occur or linked files mutate. Published portable copies/modes
-are unchanged.
+External circle products retain both frames regardless. Read, group, and bundle
+packaging use file symlinks to resolved inputs in Nextflow work directories.
+Publishing dereferences those links to create regular, portable files.
 
 Native multisample synteny renders using independent reference deltas; combined
 BAM and per-pair synteny remain available. Circular origin-crossing GFF features

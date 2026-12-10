@@ -144,6 +144,7 @@ the door on Batch.
 2. **Inputs from outside the work dir: the implementer checks this first** (Step 0).
    The expectation is "none", because assemblies and annotations pass through
    preparation tasks.
+3. **Step 0 outcome.** The only external input is `assets/software_versions.yml`, read as text and never linked.
 
 ## Step 0 (do first, before any code change): input origin check
 

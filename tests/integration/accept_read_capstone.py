@@ -32,6 +32,32 @@ def fastq_names(path):
     return {lines[i][1:].split()[0]: lines[i + 1] for i in range(0, len(lines), 4)}
 
 
+def check_packaging_links(work, final, trace):
+    checked = Counter()
+    for row in trace:
+        name, _, tag = row["name"].partition(" (")
+        process, group = name.rsplit(":", 1)[-1], tag.removesuffix(")")
+        if process == "GROUP_PRODUCTS":
+            work_reads, published_reads = "products/reads", final / group / "reads"
+        elif process == "JBROWSE_BUNDLE":
+            work_reads = f"{group}.jbrowse/data/reads"
+            published_reads = final / group / work_reads
+        else:
+            continue
+        tasks = list(work.glob(row["hash"] + "*"))
+        assert len(tasks) == 1 and tasks[0].is_dir(), (row["name"], row["hash"], tasks)
+        reads = tasks[0] / work_reads
+        relative_bams = {p.relative_to(reads) for p in reads.rglob("*.bam")}
+        assert relative_bams == {p.relative_to(published_reads) for p in published_reads.rglob("*.bam")}, row["name"]
+        for relative in relative_bams:
+            staged, published = reads / relative, published_reads / relative
+            assert staged.is_symlink() and staged.is_file(), staged
+            assert published.is_file() and not published.is_symlink(), published
+            checked[process] += 1
+    assert checked["GROUP_PRODUCTS"] and checked["JBROWSE_BUNDLE"], checked
+    return dict(checked)
+
+
 def accept(root):
     root = Path(root)
     results, fixtures = root / "results", root / "fixtures"
@@ -57,6 +83,8 @@ def accept(root):
         assert row["status"] == "COMPLETED" and row["exit"] == "0", row
         assert 1 <= int(row["cpus"]) <= 4 and 0 < int(row["memory"]) <= 4 * 1024**3, row
         assert 0 < int(row["time"]) <= 168 * 3600 * 1000, row
+    assert jobs["GROUP_PRODUCTS"] == len(expected["produced_groups"])
+    linked_bams = check_packaging_links(root / "work", final, trace)
     selected_keys = {(r["group"], r["sample"], r["read_input"], r["target"]) for r in selection
                      if r["operation"] == "read_composition" and r["selection"] == "selected"}
     assert len(selected_keys) == expected["logical_jobs"]
@@ -140,8 +168,9 @@ def accept(root):
         assert manifest["sample_order"] == expected["sample_order"][group]
         assert not manifest["bundle_rotated_reads"]
         assert not any(file["origin_frame"] == "rotated" for file in manifest["files"])
-        assert not any(p.is_symlink() for p in bundle.rglob("*"))
-    result = dict(passed=True, jobs=dict(jobs), logical_read_products=len(paths), checks=["full_BAMs", "known_counts", "all_positions", "owning_frame_rows",
+        assert not any(p.is_symlink() for p in (final / group).rglob("*"))
+    result = dict(passed=True, jobs=dict(jobs), logical_read_products=len(paths), work_bam_symlinks=linked_bams,
+        checks=["full_BAMs", "known_counts", "all_positions", "owning_frame_rows",
         "native_overlap_integration", "group_coordinates", "read_only_bundles", "M1_coexistence", "caps", "long_read_observations"])
     (root / "acceptance.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

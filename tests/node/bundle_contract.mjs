@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, readdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { assertNoSymlinks, assertPortableConfig, buildBundle, buildConfig, copyReadFile, identity, localizeUris, sha256File } from '../../bin/build_jbrowse_bundle.mjs';
+import { assertNoSymlinks, assertPortableConfig, assertResolvedLinks, buildBundle, buildConfig, identity, linkFile, localizeUris, sha256File } from '../../bin/build_jbrowse_bundle.mjs';
 
 function inventory(kind) {
   const group = kind, assemblies = [];
@@ -251,7 +250,7 @@ test('portable copies, checksums, Desktop templates and relocation without a bro
   const bundle = join(root, 'compare.jbrowse');
   buildBundle(inv, products, prepared, bundle, 'pinned test versions', false);
   const relocated = join(root, 'relocated " bundle.jbrowse');
-  cpSync(bundle, relocated, { recursive: true });
+  cpSync(bundle, relocated, { recursive: true, dereference: true });
   assertNoSymlinks(relocated);
   for (const name of ['config.json', 'view.observed.A.config.json', 'multisample-synteny.candidate.config.json'])
     assertPortableConfig(JSON.parse(readFileSync(join(relocated, name))), relocated);
@@ -304,13 +303,13 @@ test('read coverage ownership, opening defaults and composition order', () => {
   }
 });
 
-test('rotated option copies exact read assets with separate coordinates', () => {
+test('rotated option links exact read assets with separate coordinates', () => {
   for (const rotated of [false, true]) {
     const root = mkdtempSync(join(process.env.TMPDIR, 'read-bundle-'));
     const inv = readInventory(true, rotated), paths = makeFiles(inv, root), bundle = join(root, 'reads.jbrowse');
     const built = buildBundle(inv, paths.products, paths.prepared, bundle, 'pinned test versions', false);
     const manifest = JSON.parse(readFileSync(join(bundle, 'manifest.json')));
-    assertNoSymlinks(bundle); assertPortableConfig(built.config, bundle);
+    assertResolvedLinks(bundle); assertPortableConfig(built.config, bundle);
     assert.equal(manifest.bundle_rotated_reads, rotated);
     assert(!manifest.files.some(f => f.path.endsWith('unrequested.file')));
     assert(!manifest.files.some(f => f.path.endsWith('rotated.fasta')));
@@ -329,18 +328,30 @@ test('rotated option copies exact read assets with separate coordinates', () => 
   }
 });
 
-test('immutable read copies resolve staged symlinks and fall back on link failure', t => {
-  const root = mkdtempSync(join(process.env.TMPDIR, 'read-copy-'));
-  const source = join(root, 'source'), staged = join(root, 'staged');
+test('payload links resolve staged symlinks and preserve bytes', () => {
+  const root = mkdtempSync(join(process.env.TMPDIR, 'payload-link-'));
+  const source = join(root, 'source'), staged = join(root, 'staged'), linked = join(root, 'linked');
   writeFileSync(source, 'finished read payload'); symlinkSync(source, staged);
-  copyReadFile(staged, join(root, 'linked'));
-  assert.equal(statSync(source).ino, statSync(join(root, 'linked')).ino);
-  const original = readFileSync(source);
-  t.mock.method(fs, 'linkSync', () => { throw Object.assign(new Error('forced cross-device failure'), { code: 'EXDEV' }); });
-  copyReadFile(staged, join(root, 'copied'));
-  assert.notEqual(statSync(source).ino, statSync(join(root, 'copied')).ino);
-  assert.deepEqual(readFileSync(join(root, 'copied')), original);
-  assert.deepEqual(readFileSync(source), original);
+  linkFile(staged, linked);
+  assert(lstatSync(linked).isSymbolicLink());
+  assert.equal(readlinkSync(linked), realpathSync(source));
+  assert.deepEqual(readFileSync(linked), readFileSync(source));
+});
+
+test('payload links reject nonfiles', () => {
+  const root = mkdtempSync(join(process.env.TMPDIR, 'invalid-payload-link-'));
+  assert.throws(() => linkFile(root, join(root, 'linked')), /not a regular file/);
+  assert.throws(() => linkFile(join(root, 'missing'), join(root, 'linked')), { code: 'ENOENT' });
+});
+
+test('bundle validation rejects dangling and directory links with their relative paths', () => {
+  const root = mkdtempSync(join(process.env.TMPDIR, 'invalid-bundle-link-'));
+  for (const [name, target] of [['dangling', join(root, 'missing')], ['directory', root]]) {
+    const bundle = join(root, name);
+    mkdirSync(join(bundle, 'data'), { recursive: true });
+    symlinkSync(target, join(bundle, 'data', name));
+    assert.throws(() => assertResolvedLinks(bundle), new RegExp(`data/${name}$`));
+  }
 });
 
 test('a sample literally named rotated keeps its original coordinate identity', () => {

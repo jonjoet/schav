@@ -3,7 +3,6 @@
 import argparse
 import json
 import os
-import shutil
 from pathlib import Path
 
 
@@ -15,23 +14,30 @@ def assembly_directory(meta):
 
 def copy_annotations(files, destination, prefix):
     for source, suffix in zip(files, ("annotation.source.gff3", "annotation.gff3.gz", "annotation.gff3.gz.tbi")):
-        shutil.copyfile(source, destination / (prefix + suffix))
+        link_payload(source, destination / (prefix + suffix))
 
 
 def read_key(meta):
     return tuple(meta[field] for field in ("group", "sample", "read_input", "target"))
 
 
-def copy_read_payload(source, destination):
-    """Only completed immutable read products use links; published outputs copy."""
+def link_payload(source, destination):
     source = Path(source).resolve(strict=True)
     if not source.is_file():
-        raise ValueError(f"read payload is not a regular file: {source}")
-    try:
-        os.link(source, destination)
-    except OSError:
-        shutil.copyfile(source, destination)
-    return destination
+        raise ValueError(f"payload is not a regular file: {source}")
+    os.symlink(source, destination)
+
+
+def link_tree(source, destination, *, dirs_exist_ok=False):
+    if destination.is_symlink():
+        raise FileExistsError(f"payload directory is a symlink: {destination}")
+    destination.mkdir(exist_ok=dirs_exist_ok)
+    for entry in source.iterdir():
+        output = destination / entry.name
+        if entry.is_dir():
+            link_tree(entry, output, dirs_exist_ok=dirs_exist_ok)
+        else:
+            link_payload(entry, output)
 
 
 def build_group(job, root=Path(".")):
@@ -45,19 +51,18 @@ def build_group(job, root=Path(".")):
         sample = comp["meta"]["sample"]
         destination = products / "comparisons" / sample
         destination.parent.mkdir(exist_ok=True)
-        shutil.copytree(root / comp["directory"], destination)
+        link_tree(root / comp["directory"], destination)
         manifest["comparisons"].append(dict(meta=comp["meta"], directory="data/comparisons/" + sample))
     for summary in job["summaries"]:
         destination = products / "comparisons"
-        destination.mkdir(exist_ok=True)
-        shutil.copytree(root / summary["directory"], destination, dirs_exist_ok=True)
+        link_tree(root / summary["directory"], destination, dirs_exist_ok=True)
         manifest["summary"] = "data/comparisons"
     for donor in job["donors"]:
         meta = donor["meta"]
         relative = "reference" if meta["target"] == "reference" else "observed/" + meta["sample"]
         destination = products / "donors" / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(root / donor["directory"], destination)
+        link_tree(root / donor["directory"], destination)
         manifest["donors"].append(dict(meta=meta, directory="data/donors/" + relative))
     seen_reads = set()
     for read in job.get("reads", []):
@@ -69,7 +74,7 @@ def build_group(job, root=Path(".")):
         relative = "/".join((meta["sample"], meta["read_input"], meta["target"]))
         destination = products / "reads" / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(root / read["directory"], destination, copy_function=copy_read_payload)
+        link_tree(root / read["directory"], destination)
         analysis = json.loads((destination / "read_evidence.json").read_text())
         if read_key(analysis["identity"]) != key:
             raise ValueError(f"read product metadata identity differs: {key}")
@@ -80,8 +85,8 @@ def build_group(job, root=Path(".")):
         annotations = [root / path for path in assembly["annotation_files"]]
         if meta["owner_kind"] == "donor" and job["donors"]:
             destination = products / "donors"
-            shutil.copyfile(root / assembly["fasta"], destination / "donors.fasta")
-            shutil.copyfile(root / assembly["fai"], destination / "donors.fasta.fai")
+            link_payload(root / assembly["fasta"], destination / "donors.fasta")
+            link_payload(root / assembly["fai"], destination / "donors.fasta.fai")
             copy_annotations(annotations, destination, "donors.")
         if meta["owner_kind"] == "reference":
             destination, prefix = products / "comparisons", "reference."
@@ -93,8 +98,8 @@ def build_group(job, root=Path(".")):
             relative = "data/assemblies/" + assembly_directory(meta)
             destination = assets / relative
             destination.mkdir(parents=True)
-            shutil.copyfile(root / assembly["fasta"], destination / "sequence.fasta")
-            shutil.copyfile(root / assembly["fai"], destination / "sequence.fasta.fai")
+            link_payload(root / assembly["fasta"], destination / "sequence.fasta")
+            link_payload(root / assembly["fai"], destination / "sequence.fasta.fai")
             copy_annotations(annotations, destination, "")
             manifest["assemblies"].append(dict(meta=meta, directory=relative, has_annotation=bool(annotations)))
     if job["options"]["jbrowse_bundle"] and job["options"].get("bundle_rotated_reads", False):
@@ -109,8 +114,8 @@ def build_group(job, root=Path(".")):
             destination = assets / relative
             destination.mkdir(parents=True)
             source = root / read["directory"]
-            copy_read_payload(source / "rotated.fasta", destination / "sequence.fasta")
-            copy_read_payload(source / "rotated.fasta.fai", destination / "sequence.fasta.fai")
+            link_payload(source / "rotated.fasta", destination / "sequence.fasta")
+            link_payload(source / "rotated.fasta.fai", destination / "sequence.fasta.fai")
             coordinate = ["rotated", meta["assembly_key"]]
             rotated = dict(owner_kind="rotated", group=job["group"], sample=meta["sample"] if meta["target"] == "observed" else "",
                 target=meta["target"], source_assembly_key=meta["assembly_key"], assembly_key=coordinate,
@@ -132,7 +137,8 @@ def build_group(job, root=Path(".")):
         if not present:
             identity = "/".join(read_key(selected)) if operation in ("read_coverage", "read_composition") else f"{job['group']}/{sample}"
             raise ValueError(f"selected {operation} product missing for {identity}")
-    (root / "bundle_input.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    with (root / "bundle_input.json").open("x") as handle:
+        handle.write(json.dumps(manifest, indent=2) + "\n")
     return manifest
 
 

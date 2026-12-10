@@ -490,12 +490,13 @@ sources when the bundle is disabled). Retain the prepared donor source
 annotations as `donors/donors.annotation.source.gff3`,
 `donors/donors.annotation.gff3.gz`/`.tbi` for donor product reuse.
 
-Bundle paths refer only within the bundle. Copy each needed analysis file once
-into it, reusing that local copy for multiple displays. The external analysis
-files and portable bundle therefore duplicate some bytes. Accept that simple,
-portable tradeoff; no symlinks to work directories, hard-link dependence,
-cross-bundle storage service or content-addressed cache. Prepared input/index
-work is shared in channels, not by pointing a published file at work storage.
+Published bundle paths refer only within the bundle. Publish one real copy of
+each needed analysis file and reuse it for multiple displays. The external
+analysis files and portable bundle therefore duplicate some bytes.
+Work-directory intermediates may link to staged inputs as described in the
+[packaging links plan](2026-12-10-packaging-links-plan.md). This layout rules out
+cross-bundle storage services and content-addressed caching. Prepared inputs and
+indexes are shared through channels.
 The group bundle can be moved alone. Manifest entries use relative paths, roles,
 owning assemblies, tool versions and streaming checksums (reuse gcev's bounded
 hashing); no private absolute source paths in browser config.
@@ -850,9 +851,9 @@ resource-vector/transport matrix. The actual v2 capstone supplies task traces
 with raw `cpus,memory,time` to check ceilings against its explicit small caps.
 This adopts the shared policy, not a claim to rerun gcev's exhaustive acceptance.
 
-For relocation use a file-level check of one copied bundle: adapt
-`assertNoSymlinks` and `localizeUris`, assert every portable config/manifest data
-URI resolves inside the new root, and reject absolute paths or work-directory
+For relocation, dereference the work bundle when copying it, as publish does.
+Use `assertNoSymlinks` and `localizeUris`, assert every portable config/manifest
+data URI resolves inside the new root, and reject absolute paths or work-directory
 links. The Desktop template may contain its deliberate root placeholder; test
 substitution against the new root. A generated local Desktop session is expected
 to contain resolved local paths and is not the portable source config. No extra

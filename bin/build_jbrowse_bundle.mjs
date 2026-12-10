@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /** Group-local JBrowse 4.3.0 bundle. Track/resolver/hash patterns adapted from gcev (MIT). */
 import { createHash } from 'node:crypto';
-import fs from 'node:fs';
-import { chmodSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync,
-  readdirSync, readSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync,
+  readdirSync, readSync, realpathSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -19,17 +18,15 @@ function copyTree(source, destination, skip = () => false) {
   for (const name of readdirSync(source).sort()) {
     if (skip(name)) continue;
     const input = join(source, name), output = join(destination, name);
-    // Dereference staged dependencies so the portable result has regular files.
     if (statSync(input).isDirectory()) copyTree(input, output, skip);
-    else copyFileSync(input, output);
+    else linkFile(input, output);
   }
 }
 
-export function copyReadFile(source, destination) {
-  const resolved = fs.realpathSync(source);
-  if (!statSync(resolved).isFile()) throw new Error(`read payload is not a regular file: ${source}`);
-  try { fs.linkSync(resolved, destination); }
-  catch { copyFileSync(resolved, destination); }
+export function linkFile(source, destination) {
+  const resolved = realpathSync(source);
+  if (!statSync(resolved).isFile()) throw new Error(`payload is not a regular file: ${source}`);
+  symlinkSync(resolved, destination);
 }
 
 export function assertNoSymlinks(root, directory = root) {
@@ -37,6 +34,15 @@ export function assertNoSymlinks(root, directory = root) {
     const path = join(directory, name), entry = lstatSync(path);
     if (entry.isSymbolicLink()) throw new Error(`bundle symlink: ${relative(root, path)}`);
     if (entry.isDirectory()) assertNoSymlinks(root, path);
+  }
+}
+
+export function assertResolvedLinks(root, directory = root) {
+  for (const name of readdirSync(directory)) {
+    const path = join(directory, name), entry = lstatSync(path);
+    if (entry.isSymbolicLink() && !statSync(path, { throwIfNoEntry: false })?.isFile())
+      throw new Error(`bundle symlink must resolve to a regular file: ${relative(root, path)}`);
+    if (entry.isDirectory()) assertResolvedLinks(root, path);
   }
 }
 
@@ -334,12 +340,15 @@ function textIndex(outdir, tracks) {
 
 export function buildBundle(inventory, products, prepared, outdir, versions, indexFeatures = true) {
   mkdirSync(outdir, { recursive: true });
+  // Payload paths are under data/. Generated files and the text index start in this empty directory.
+  if (!lstatSync(outdir).isDirectory() || readdirSync(outdir).length)
+    throw new Error(`bundle output must be an empty directory: ${outdir}`);
   copyTree(join(prepared, 'data'), join(outdir, 'data'));
   for (const comp of inventory.comparisons) copyTree(join(products, 'comparisons', comp.meta.sample), join(outdir, comp.directory), name => name.startsWith('query.annotation.'));
   if (inventory.summary) {
     const destination = join(outdir, inventory.summary); mkdirSync(destination, { recursive: true });
     for (const name of ['assemblies.bam', 'assemblies.bam.bai', 'assemblies.manifest.tsv'])
-      copyFileSync(join(products, 'comparisons', name), join(destination, name));
+      linkFile(join(products, 'comparisons', name), join(destination, name));
   }
   for (const donor of inventory.donors) {
     const subdir = donor.meta.target === 'reference' ? 'reference' : `observed/${donor.meta.sample}`;
@@ -357,7 +366,7 @@ export function buildBundle(inventory, products, prepared, outdir, versions, ind
         if (read.metrics[metric]?.status === 'available') names.push(`composition.${metric}.bw`);
     }
     if (inventory.options.bundle_rotated_reads && read.frames.includes('rotated')) names.push('rotated.bam', 'rotated.bam.bai');
-    for (const name of names) copyReadFile(join(source, name), join(destination, name));
+    for (const name of names) linkFile(join(source, name), join(destination, name));
   }
   const built = buildConfig(inventory);
   json(join(outdir, 'config.json'), built.config);
@@ -377,7 +386,7 @@ export function buildBundle(inventory, products, prepared, outdir, versions, ind
   }
   writeResolvers(inventory.group, outdir);
   writeFileSync(join(outdir, 'README.txt'), `${inventory.group} — JBrowse Desktop/Web 4.3.0\n\nKeep this folder together; all data are local. Run ./resolve-local.sh and open ${inventory.group}.local.jbrowse in Desktop 4.3.0. On Windows run resolve-local.cmd. Web uses config.json with a locally served pinned Web 4.3.0 runtime.\n\nCoordinate presets (./resolve-local.sh <name>, or Web <name>.config.json):\n${built.presets.map(p => `${p.name}: ${p.label}`).join('\n')}\n\nVCFs, read BAMs and composition start closed. Query presets restore review regions and annotations. Read coverage opens as absolute-depth lines per sample/input, initially linear; use the native Score > Scale type menu for Log scale. Assembly-alignment coverage is separately labelled and is not read depth or copy number. Composition ref/nonref fractions come first on demand, with A/C/G/T and supporting ACGT depth; undefined fractions are gaps, defined zero is zero. Donor-main-evidence groups open focused placement GFFs and supplied annotations. Donor sources remain separate coordinates.\n\nCircular selected tracks use original coordinates and complete owning-frame rows. Full BAMs retain native original/rotated coordinates and can disagree with selected tracks near an origin. Two-frame ownership guarantees one row per coordinate, not one contribution per biological molecule; long/multi-lap reads can lose/duplicate contributions across placements. No trimming, lap normalization or correction is applied. Rotated BAM/FASTA inclusion is ${inventory.options.bundle_rotated_reads ? 'enabled' : 'disabled'}; external circular products retain both frames.\n\n${built.multisample ? 'The native multisample synteny candidate repeats reference rows so every ribbon uses an existing independent reference alignment. Combined BAM and per-sample synteny remain available.\n' : ''}Circular origin-crossing GFF features retain supplied coordinates and display only the segment up to the sequence end; the wrapped portion is not shown. Review BED upper padding remains unbounded; display navigation may clamp to sequence length.\n`);
-  assertNoSymlinks(outdir);
+  assertResolvedLinks(outdir);
   const ownership = path => {
     for (const assembly of inventory.assemblies) if (path.startsWith(`${assembly.directory}/`)) return [assembly.meta.assembly_key];
     for (const donor of inventory.donors) if (path.startsWith(`${donor.directory}/`)) return [donor.meta.assembly_key];
