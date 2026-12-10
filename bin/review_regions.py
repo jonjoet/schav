@@ -74,6 +74,8 @@ def review_products(tsv, meta, contigs, options, outdir):
         raise ValueError("review products require query-frame differences")
     outdir = Path(outdir)
     summarize(events, meta, options, outdir / "query.review_regions.bed", outdir / "query.review_summary.json")
+    if not options["sequence_end_filter"]:
+        return
     classifier = SequenceEndContext({c["seqid"]: c["length"] for c in contigs},
         {c["seqid"]: c["topology"] for c in contigs}, options["sequence_end_window"])
     eligible = [e for e in events if classifier.annotate_review(e)["END_CONTEXT"] == "internal"]

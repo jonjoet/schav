@@ -63,14 +63,17 @@ function readInventory(observedOnly = false, rotated = false) {
 
 function makeFiles(inv, root) {
   const products = join(root, 'products'), prepared = join(root, 'prepared');
+  const modes = inv.options.sequence_end_filter ? ['', 'filtered.'] : [''];
   const write = path => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, 'metadata-only unit fixture; no genomic evidence\n'); };
   for (const assembly of inv.assemblies) for (const name of ['sequence.fasta', 'sequence.fasta.fai', ...(assembly.has_annotation ? ['annotation.source.gff3', 'annotation.gff3.gz', 'annotation.gff3.gz.tbi'] : [])])
     write(join(prepared, assembly.directory, name));
   for (const comp of inv.comparisons) {
     const directory = join(products, 'comparisons', comp.meta.sample);
-    for (const frame of ['query', 'reference']) for (const filtered of ['', 'filtered.']) for (const type of ['full', 'structural'])
+    for (const frame of ['query', 'reference']) for (const filtered of modes) for (const type of ['full', 'structural'])
       for (const suffix of ['.vcf.gz', '.vcf.gz.tbi']) write(join(directory, `${frame}.${filtered}${type}${suffix}`));
-    for (const filtered of ['', 'filtered.']) for (const suffix of ['.bed.gz', '.bed.gz.tbi']) write(join(directory, `query.${filtered}review_regions${suffix}`));
+    if (inv.options.review_regions) for (const filtered of modes)
+      for (const name of ['review_regions.bed', 'review_regions.bed.gz', 'review_regions.bed.gz.tbi', 'review_summary.json'])
+        write(join(directory, `query.${filtered}${name}`));
     write(join(directory, 'alignment.delta'));
   }
   if (inv.summary) for (const name of ['assemblies.bam', 'assemblies.bam.bai', 'assemblies.manifest.tsv']) write(join(products, 'comparisons', name));
@@ -99,7 +102,7 @@ test('available tracks, owners and opening rules for all three produced groups',
     if (kind === 'compare') {
       assert.equal(built.donorMain, false);
       assert(ids.includes(`${identity(['reference', kind])}_assemblies`));
-      assert.equal(built.config.tracks.filter(t => t.type === 'VariantTrack').length, 24);
+      assert.equal(built.config.tracks.filter(t => t.type === 'VariantTrack').length, 12);
       const preset = built.presets.find(p => p.name === 'view.observed.A');
       assert(visible(preset.config).includes(`${identity(['observed', 'A'])}_review`));
       assert(visible(preset.config).includes(`${identity(['observed', 'A'])}_annotation`));
@@ -107,8 +110,6 @@ test('available tracks, owners and opening rules for all three produced groups',
       assert.equal(built.multisample.defaultSession.views[0].init.tracks.length,
         built.multisample.defaultSession.views[0].init.views.length - 1);
       assert(built.multisample.defaultSession.views[0].init.tracks.flat().every(id => built.config.tracks.find(t => t.trackId === id).adapter.type === 'DeltaAdapter'));
-      const filtered = buildConfig({ ...inv, options: { ...inv.options, sequence_end_filter: true } });
-      assert(visible(filtered.presets.find(p => p.name === 'view.observed.A').config).includes(`${identity(['observed', 'A'])}_review_filtered`));
     } else {
       assert.equal(built.donorMain, true);
       assert(ids.some(id => id.endsWith('_gff')));
@@ -137,6 +138,93 @@ test('available tracks, owners and opening rules for all three produced groups',
   const withoutSummary = buildConfig(comparisonsOnly);
   assert.equal(withoutSummary.config.defaultSession.views[0].type, 'LinearSyntenyView');
   assert.match(withoutSummary.config.defaultSession.views[0].displayName, /^A /);
+});
+
+function assertClosedVariants(config) {
+  const tracks = new Map(config.tracks.map(track => [track.trackId, track]));
+  for (const view of config.defaultSession.views) {
+    const ids = view.init ? [...view.init.views.flatMap(row => row.tracks), ...view.init.tracks.flat()]
+      : view.tracks.map(track => track.configuration);
+    for (const id of ids) {
+      assert(tracks.has(id), `unregistered session track ${id}`);
+      assert.notEqual(tracks.get(id).type, 'VariantTrack', `open VCF track ${id}`);
+    }
+  }
+}
+
+const isReview = id => /_review(_filtered)?$/.test(id);
+
+test('end companions, adapters and portable sessions follow the filter switch', () => {
+  for (const enabled of [false, true]) {
+    const root = mkdtempSync(join(process.env.TMPDIR, `end-filter-${enabled}-`));
+    const inv = inventory('compare');
+    inv.options.sequence_end_filter = enabled;
+    const { products, prepared } = makeFiles(inv, root), bundle = join(root, 'compare.jbrowse');
+    buildBundle(inv, products, prepared, bundle, 'pinned test versions', false);
+    const manifest = JSON.parse(readFileSync(join(bundle, 'manifest.json')));
+    const payloads = new Map(manifest.files.map(file => [file.path, file]));
+    if (!enabled) assert(!manifest.files.some(file => file.path.includes('.filtered.')));
+
+    const readConfig = name => JSON.parse(readFileSync(join(bundle, name)));
+    for (const name of readdirSync(bundle).filter(name => /config\.json$|\.template\.jbrowse$/.test(name))) {
+      const config = readConfig(name);
+      const desktop = name.endsWith('.template.jbrowse');
+      const pathKey = desktop ? 'localPath' : 'uri';
+      const prefix = desktop ? '__SCHAV_BUNDLE_ROOT__/' : '';
+      if (!desktop) assertPortableConfig(config, bundle);
+      assertClosedVariants(config);
+      assert.equal(config.tracks.filter(track => track.type === 'VariantTrack').length, enabled ? 24 : 12);
+      assert.equal(config.tracks.filter(track => isReview(track.trackId)).length, enabled ? 6 : 3);
+      const byId = new Map(config.tracks.map(track => [track.trackId, track]));
+      function checkTrack(id, owner, adapterType, locationKey, path) {
+        const track = byId.get(id);
+        assert(track, `missing ${name} track ${id}`);
+        assert.deepEqual(track.assemblyNames, [identity(owner)]);
+        assert.equal(track.adapter.type, adapterType);
+        assert.equal(track.adapter[locationKey][pathKey], prefix + path);
+        assert.equal(track.adapter.index.location[pathKey], prefix + path + '.tbi');
+        for (const filename of [path, path + '.tbi']) {
+          const payload = payloads.get(filename);
+          assert(payload, `missing manifest entry ${filename}`);
+          assert.deepEqual(payload.coordinate_assemblies, [owner]);
+          assert(existsSync(join(bundle, filename)));
+        }
+      }
+      for (const sample of ['A', 'B', 'C']) {
+        const directory = `data/comparisons/${sample}`;
+        const query = ['observed', sample];
+        if (!enabled) assert(!readdirSync(join(bundle, directory)).some(file => file.includes('.filtered.')));
+        for (const filtered of (enabled ? [false, true] : [false])) {
+          const tag = filtered ? 'filtered.' : '';
+          for (const [frame, owner] of [['query', query], ['reference', ['reference', 'compare']]]) {
+            for (const [partition, structural] of [['full', false], ['structural', true]]) {
+              checkTrack(identity(['differences', 'compare', sample, frame, filtered, structural]), owner,
+                'VcfTabixAdapter', 'vcfGzLocation', `${directory}/${frame}.${tag}${partition}.vcf.gz`);
+            }
+          }
+          checkTrack(`${identity(query)}_review${filtered ? '_filtered' : ''}`, query,
+            'BedTabixAdapter', 'bedGzLocation', `${directory}/query.${tag}review_regions.bed.gz`);
+        }
+      }
+      const expectedReview = `${identity(['observed', 'A'])}_review${enabled ? '_filtered' : ''}`;
+      if (name.startsWith('view.observed.A.')) assert.deepEqual(visible(config).filter(isReview), [expectedReview]);
+      if (name.startsWith('view.synteny.A.')) {
+        const rows = config.defaultSession.views[0].init.views;
+        assert.equal(rows[1].assembly, identity(['observed', 'A']));
+        assert.deepEqual(rows[1].tracks.filter(isReview), [expectedReview]);
+        assert.deepEqual(rows[0].tracks.filter(isReview), []);
+      }
+    }
+
+    inv.options.review_regions = false;
+    const built = buildConfig(inv);
+    assert(!built.config.tracks.some(track => isReview(track.trackId)));
+    assert.equal(built.config.tracks.filter(track => track.type === 'VariantTrack').length, enabled ? 24 : 12);
+    for (const config of [built.config, ...built.presets.map(preset => preset.config), built.multisample]) {
+      assertClosedVariants(config);
+      assert(!visible(config).some(isReview));
+    }
+  }
 });
 
 test('focused donors open alongside reads only without comparisons and assembly summary', () => {

@@ -203,6 +203,9 @@ required, and read analyses arrive in later milestones.
   are deferred in [#9](https://github.com/jonjoet/schav/issues/9). Preserve the optional
   sequence-end filter, off by default and 5 kb when enabled. Circular contigs pass
   unchanged through the filtered companion track, which must still be produced.
+  **2026-12-10:** This requirement and the circular examples below apply when
+  the filter is enabled, including all-circular comparisons. Off runs publish
+  complete evidence without end annotation and ignore the window.
 - Place donors on the reference and each observed assembly, independently
   switchable and default-on where the targets exist. Count available observed
   assembly targets plus the reference when present, subject to enabled placement

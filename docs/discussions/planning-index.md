@@ -282,6 +282,12 @@ for later mixed assemblies. Complete evidence stays available. External differen
 TSVs in both coordinate frames, review BEDs/summary JSONs and sample/group identity
 are accepted. Clickable navigation must be inside JBrowse, deferred for near-term
 follow-up in #6.
+
+**2026-12-10:** Create filtered companions, tracks and end annotations only when
+`sequence_end_filter=true`. Circular events still pass through when enabled,
+including in all-circular comparisons. Off runs publish complete evidence only
+and ignore the window.
+
 Coverage presentation accepted 2026-10-15: shared-reference overlay open by default,
 one line per read input; individual tracks available, initially closed where
 redundant. Each observed assembly's view opens its own coverage. Observed-only

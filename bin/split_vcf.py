@@ -18,13 +18,17 @@ def is_literal_substitution(ref, alt, info):
             and bool(LITERAL_ALLELE.fullmatch(ref)) and bool(LITERAL_ALLELE.fullmatch(alt)))
 
 
-def split_vcf(source, structural, filtered_full, filtered_structural):
+def split_vcf(source, structural, filtered_full=None, filtered_structural=None):
+    if (filtered_full is None) != (filtered_structural is None):
+        raise ValueError("filtered_full and filtered_structural must be supplied together")
     counts = dict(full=0, structural=0, filtered_full=0, filtered_structural=0)
     saw_header = False
     with ExitStack() as stack:
         source_handle = stack.enter_context(open(source))
-        outputs = {name: stack.enter_context(open(path, "w")) for name, path in (
-            ("structural", structural), ("filtered_full", filtered_full), ("filtered_structural", filtered_structural))}
+        outputs = {"structural": stack.enter_context(open(structural, "w"))}
+        if filtered_full is not None:
+            outputs["filtered_full"] = stack.enter_context(open(filtered_full, "w"))
+            outputs["filtered_structural"] = stack.enter_context(open(filtered_structural, "w"))
         for number, line in enumerate(source_handle, 1):
             if line.startswith("#"):
                 for handle in outputs.values():
@@ -37,15 +41,17 @@ def split_vcf(source, structural, filtered_full, filtered_structural):
             if not saw_header or len(fields) < 8:
                 raise ValueError(f"{source}:{number}: malformed VCF/header")
             info = parse_info(fields[7])
-            if info.get("END_CONTEXT") not in ("end_proximal", "internal"):
+            end_context = info.get("END_CONTEXT")
+            if filtered_full is not None and end_context not in ("end_proximal", "internal"):
                 raise ValueError(f"{source}:{number}: missing/invalid END_CONTEXT")
             structural_record = not is_literal_substitution(fields[3], fields[4], info)
-            internal = info["END_CONTEXT"] == "internal"
+            internal = end_context == "internal"
             counts["full"] += 1
-            for name, selected in (("structural", structural_record), ("filtered_full", internal),
-                                   ("filtered_structural", structural_record and internal)):
-                if selected:
-                    outputs[name].write(line)
+            selected = dict(structural=structural_record, filtered_full=internal,
+                            filtered_structural=structural_record and internal)
+            for name, handle in outputs.items():
+                if selected[name]:
+                    handle.write(line)
                     counts[name] += 1
     if not saw_header:
         raise ValueError(f"{source}: missing #CHROM header")

@@ -91,19 +91,24 @@ def booleanNames() {
 }
 
 def integerMinima() {
-    return [sequence_end_window: 0, nucmer_minmatch: 1, region_flank: 0,
+    return [sequence_end_window: 1, nucmer_minmatch: 1, region_flank: 0,
         region_coalesce_dist: 0, region_min_struct_size: 0, region_cap: 0,
         vcf_sv_threshold: 0, donor_min_alignment_score: 1]
 }
 
 def normalizeOptions(values) {
-    def allowed = booleanNames() + integerMinima().keySet() +
+    def minima = integerMinima()
+    def allowed = booleanNames() + minima.keySet() +
         ['groups', 'assignments', 'reads', 'input_base', 'outdir', 'max_cpus',
          'max_memory', 'max_time', 'donor_near_full_fraction']
     def unknown = values.keySet().findAll { name -> !(name in allowed) }
     if (unknown) throw new IllegalArgumentException('ERROR: unknown SCHAV option(s): ' + unknown.sort().join(', '))
     def options = booleanNames().collectEntries { name -> [(name): normalizeBoolean(name, values[name])] }
-    integerMinima().each { name, minimum ->
+    if (!options.sequence_end_filter) {
+        minima.remove('sequence_end_window')
+        options.sequence_end_window = null
+    }
+    minima.each { name, minimum ->
         def value = values[name]
         def text = value == null ? '' : value.toString().trim()
         def unbounded = name == 'sequence_end_window'
