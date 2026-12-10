@@ -20,7 +20,8 @@ handback](docs/discussions/2026-10-21-requirements-handback.md) govern scope.
 Use Linux, Docker with permission to run containers, and Nextflow **26.04.6 or
 newer** with parser v2 (the default on 26.04). Every task uses Docker with the
 caller's UID/GID and bash. No host Python, samtools, minimap2 or JBrowse CLI is
-needed. Build the local utility image first; the browser image is verification only:
+needed. From the SCHAV repo root, build the local utility image. The browser
+image is used only by the browser and bundle tests.
 
 ```bash
 docker build -t schav/utils:0.1.0 containers/schav-utils
@@ -28,10 +29,10 @@ docker build -t schav/utils:0.1.0 containers/schav-utils
 docker build -t schav/browser-test:4.3.0 containers/schav-browser-test
 ```
 
-Process references are digest-qualified. Compare local builds with the recorded
-image IDs in [container locks](docs/containers/README.md); changed package
-repositories can require a deliberate lock update. Public pinned images are
-pulled by Docker. All images require bash.
+Third-party process images use pinned digests. The launcher resolves
+`schav/utils:0.1.0` once and all utils tasks use its full local Docker image ID
+with `--pull=never`. Leave `docker.registry` empty or unset so Nextflow can use
+the bare ID. Docker pulls public pinned images as needed. All images require bash.
 
 Copy [the example YAML](assets/params.example.yaml) and its three example tables,
 replace the illustrative `/data/` paths, then launch from a separate work directory:
@@ -41,11 +42,11 @@ replace the illustrative `/data/` paths, then launch from a separate work direct
     --max_cpus 4 --max_memory '4 GB'
 ```
 
-The launcher preserves the launch directory for Nextflow's `work/`. Table paths
-resolve beside the YAML through native `-params-file`; file cells resolve beside
-their table. CLI overrides YAML, which overrides config. Direct Nextflow invocation
-with relative table paths must include `--input_base /absolute/yaml-directory`.
-Absolute table paths need no base. No glob expansion or download occurs.
+Use `run.sh` for pipeline runs. The launcher preserves the launch directory for
+Nextflow's `work/`. Table paths resolve beside the YAML through native
+`-params-file`; file cells resolve beside their table. CLI overrides YAML, which
+overrides config. Absolute table paths need no base. No glob expansion or
+download occurs.
 `outdir` defaults to `results` relative to launch. Populated `final_outputs/` is
 refused; choose a fresh destination. Failed-validation reports may be overwritten.
 
@@ -307,9 +308,11 @@ M1 uses NucDiff 2.0.3/nucmer 3.1 and minimap2 2.30-r1287/samtools 1.22.1
 (linked HTSlib 1.23.1). Reads pin minimap2 2.31/samtools 1.23.1, mosdepth 0.3.14,
 composition samtools/HTSlib 1.22.1, UCSC BigWig 482, indexing HTSlib 1.22.1;
 utils Python 3.12.12 and JBrowse 4.3.0.
-Exact image identities/recipes: [software_versions.yml](assets/software_versions.yml),
-[container locks](docs/containers/README.md). [Tests](tests/README.md) give fixture
-and verification recipes. Task-7 evidence is retained under
+JBrowse bundles embed the checked-in [software_versions.yml](assets/software_versions.yml),
+which lists build tags and recipes for the two local images. The pipeline run
+adds the actual `utils_image_id` to `pipeline_info/software_versions.yml`.
+See the [container locks](docs/containers/README.md) and [test recipes](tests/README.md).
+Task-7 evidence is retained under
 `~/qbk-code/tmp/schav-m1-task7/`, with exact paths in the completion handoff and
 matching `RUN.txt` per run; historical Phase A/B evidence applies only to its SHA.
 
