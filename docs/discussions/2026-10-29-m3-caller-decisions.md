@@ -3,8 +3,9 @@
 Session 1 of the [M2-complete/M3 handoff](../handoffs/2026-10-28-m2-complete-m3-handoff.md),
 started 2026-10-28 and recorded by Claude Opus 5.5 (`claude-opus-5-5`) against
 `m2-read-evidence` at `d46f2d9`; updated 2026-12-09 on `m3-callers` (created from
-`origin/main` at `da67193`, after M1/M2 merged as PRs #10 and #11). Session 1
-continues from the [M3 Session 1 handoff](../handoffs/2026-12-09-m3-session1-handoff.md).
+`origin/main` at `da67193`, after M1/M2 merged as PRs #10 and #11); updated
+2026-12-12 by Paseo agent `da2ad1f` after merging `main` (PRs #15, #16, #19) into
+`m3-callers`. Session 1 continues from the [M3 Session 1 handoff](../handoffs/2026-12-09-m3-session1-handoff.md).
 **Discussion and documentation only:** no
 implementation, experiments, real-data runs or M3 task plan. This record governs
 alongside the [milestone overview](../plans/2026-10-17-milestone-overview.md#milestone-3-read-callers)
@@ -255,6 +256,60 @@ above (cite the note; no methylation claim).
    and document the gap on linear contigs?
 6. **FreeBayes clonal `0/0` records** (question 1 leftover). Give candidate sites
    genotyped `0/0` their own FILTER label, or drop them as Snippy does?
+
+### Recommendations offered 2026-12-10 (not answered)
+
+Offered by agent `da2ad1f` in conversation. The user said they would not simply
+accept them and has not answered. Where these differ from the leans above, both
+stand until the user decides.
+
+1. **Model:** as the existing lean: one run-wide setting, bundled
+   bacteria-finetuned default, path override, basecaller-mismatch warning. An
+   organism-dependent setting would reopen the input schema; yeast can use a
+   separate run with the path override.
+2. **Yeast:** yes, an M3 Clair3 target (it is in the representative set). Keep
+   the bacterial default; document that no yeast evidence exists for either
+   model and suggest the general v4.3 model through the path override. **Do not
+   run the comparison as an experiment now:** once M3 exists it is two SCHAV
+   runs the user can make. No local Clair3 image unless the general model later
+   has to be a default; such an image would follow the PR #16 pattern (below).
+3. **Haploid mode:** as the existing lean (diploid output plus SCHAV labels).
+4. and 6. **Treat RefCall and FreeBayes `0/0` alike, and drop both.** Both are
+   candidate sites genotyped as reference, not variant calls, so
+   "label, don't drop" does not apply to them. Sub-threshold alternate signal
+   is already visible in pooled-continuous FreeBayes and the composition
+   tracks, and the callable mask covers "could not call". Keep LowQual records
+   with their label (as the existing lean).
+5. **Head/tail:** as the existing lean (enable).
+
+## Effects of later `main` changes on M3 — recorded 2026-12-12
+
+Read from `main` as merged into `m3-callers` (`522b16e`, `87ed05d`). These are
+constraints on Session 2, not caller decisions.
+
+- **PR #16, local images.** Caller tools are expected to come from third-party
+  images pinned by digest, which #16 does not change. Any SCHAV-built image for
+  M3 (for example a Clair3 image with the general v4.3 model baked in) must
+  follow #16: a `schav/…` build tag and a recipe under `containers/`, an entry in
+  `bin/schav_local_image.sh`, the image ID resolved once at launch in `run.sh`,
+  and `--pull=never` in `conf/modules.config`. See
+  [docs/containers/README.md](../containers/README.md).
+- **PR #15, sequence-end filter.** It affects assembly-comparison products only;
+  no M3 caller is planned to use end context. A caller that does must note that
+  `END_DISTANCE`, `END_SIDE`, `END_CONTEXT` and `TOPOLOGY` exist only when
+  `sequence_end_filter=true`, and that `sequence_end_window` is ignored (and
+  recorded as `null`) when it is off. This is unrelated to Clair3's head/tail
+  flag (pending question 5).
+- **PR #19, packaging by links.** Caller VCFs and tracks will pass through
+  `READ_PRODUCTS`, `GROUP_PRODUCTS` and the JBrowse bundle, so they follow the
+  link rules in the [packaging plan](../plans/2026-12-10-packaging-links-plan.md)
+  (files linked, directories real, never write through a link). Issue #17 may
+  replace this before M3 implementation.
+- **Order of work.** Issues #20, #17 and #18 are fixed in separate sessions
+  before Session 1 resumes, then M3 is planned and implemented in a new session.
+  See the handoff's
+  [order of work](../handoffs/2026-12-09-m3-session1-handoff.md#order-of-work-agreed-2026-12-12).
+  When Session 1 resumes, review what they changed and add M3 effects here.
 
 ## Authorization boundaries
 

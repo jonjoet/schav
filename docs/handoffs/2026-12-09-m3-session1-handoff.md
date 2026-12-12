@@ -7,16 +7,25 @@ This supersedes the [October 28 handoff](2026-10-28-m2-complete-m3-handoff.md)
 where they conflict (branch, real-data timing); its settled-scope list, Session 2
 workflow and testing limits otherwise stand.
 
+**Updated 2026-12-12** by Claude Opus 5.5, Paseo agent `da2ad1f`, which resumed
+Session 1 on 2026-12-10: corrected the worktree path, recorded two merges of
+`main`, and added the [order of work](#order-of-work-agreed-2026-12-12) the user
+agreed. No pending question was answered in that session.
+
 ## Resume here
 
-- **Worktree:** `/home/qbk/.paseo/worktrees/3fz6p72h/m2-read-evidence` (the
-  directory name is historical).
+- **Worktree:** `/home/qbk/.paseo/worktrees/3fz6p72h/m3-callers`. (The
+  earlier `…/m2-read-evidence` worktree was removed in a 2026-12-09 cleanup;
+  the branch moved here.)
 - **Branch:** `m3-callers`, created from `origin/main` at `da67193` (M1 and M2
-  merged as PRs #10 and #11), pushed with upstream `origin/m3-callers`.
+  merged as PRs #10 and #11), pushed with upstream `origin/m3-callers`. `main`
+  was merged in twice with normal merge commits, each authorized by the user:
+  `522b16e` (MIT license, PRs #15 and #16) and `87ed05d` (PR #19). Merge `main`
+  again when resuming; the user authorizes each merge and push.
 - **Verify before editing:**
 
   ```bash
-  W=/home/qbk/.paseo/worktrees/3fz6p72h/m2-read-evidence
+  W=/home/qbk/.paseo/worktrees/3fz6p72h/m3-callers
   git -C "$W" branch --show-current        # m3-callers
   git -C "$W" fetch origin && git -C "$W" status -sb   # in sync with origin/m3-callers?
   git -C "$W" log --oneline -3             # top commit adds this handoff
@@ -145,6 +154,40 @@ Copied verbatim from the decision record (2026-12-09):
 - For Session 2, the preferred Paseo workflow (Astra plans, Opus reviews, user
   approves, Sol implements, light testing) is in the October 28 handoff.
 
+## Order of work (agreed 2026-12-12)
+
+The user agreed this order on 2026-12-12. Session 1 pauses until steps 1–3 are
+done.
+
+0. **Real-data run.** It comes before M3 (below). Issues #17 and #20 refer to a
+   LEXseq444 run and its `-resume`; whether that run covers the representative
+   scope, or another run is still due, is for the user to say.
+1. **[#20](https://github.com/jonjoet/schav/issues/20)**, `SELECT_READ_FRAMES`
+   resume-cache misses from provenance arrival order. Separate session. Small;
+   filed 2026-12-10 by this agent with the cause, a sort key, a regression test
+   and an audit list.
+2. **[#17](https://github.com/jonjoet/schav/issues/17)**, publish through
+   Nextflow's `output {}` block. Separate session. It decides how M3 caller VCFs
+   and tracks are published. If its Batch-like test (cost and user approval
+   needed) stalls, the recommendation was to adopt without it rather than hold
+   up M3.
+3. **[#18](https://github.com/jonjoet/schav/issues/18)**, `bin/` scripts to
+   module templates. Separate session, after #17. It decides how M3's new
+   scripts are written.
+4. **Resume M3 Session 1 here.** Merge `main`; review what #17, #18 and #20
+   changed and record anything that affects M3 in the decision record; settle
+   the six pending questions, then questions 3–6.
+5. **M3 Session 2 in a new session** (plan, review, approve, implement), with
+   M3's modules written in the new publishing, template and sorted-input style.
+
+**Why this order:** the three issues are independent of the caller decisions,
+but M3 implementation touches what they change (new processes and scripts,
+packaging of caller products, `conf/modules.config`, `main.nf`). Run them one
+after another, each merged to `main` before the next starts: #17 and #18 both
+edit `conf/modules.config` and `main.nf`, and #20 and #17 may both touch
+`subworkflows/local/read_evidence.nf`. #18 and #20 each change task cache keys
+once, so neither should land in the middle of a production resume.
+
 ## Real-data timing
 
 **The representative real-data run now happens after M2 and before M3**
@@ -163,6 +206,7 @@ the run is the user's call.
 | Clair3 model side chat | Paseo `df07fb4`; Claude session `b1b9da4c-59d0-4478-b0c8-c2cd76c19c2a` | Bacteria-finetuned model evidence and yeast question; findings in the [research note](../discussions/2026-10-29-m3-clair3-model-research.md) |
 | Illumina caller side chat | Paseo `6aef3af`; Claude session `86a49b11-a1f9-433f-8f35-b7233a05cd37` (restored from backup) | Q1 decisions (in the decision record); GATK reasoning (in [#12](https://github.com/jonjoet/schav/issues/12)) |
 | `2e8e1b7` | — | Trivial; transcript not kept |
+| Resumed Session 1 (2026-12-10 to 2026-12-12) | Paseo agent `da2ad1f` | Merged `main` twice, read PRs #15, #16 and #19 for M3 effects, offered recommendations on the six pending questions (not answered), filed #20, agreed the order of work |
 
 ## Authorization boundaries
 
@@ -176,4 +220,4 @@ record is complete and the user authorizes it.
 
 ## Launch prompt
 
-> Work in /home/qbk/.paseo/worktrees/3fz6p72h/m2-read-evidence on branch m3-callers, using git -C (the main checkout ~/qbk-code/schav is on main). Read docs/handoffs/2026-12-09-m3-session1-handoff.md first, then the decision record docs/discussions/2026-10-29-m3-caller-decisions.md and the research note it links. Verify the branch, sync with origin/m3-callers, status, and Paseo writer ownership. Continue M3 Session 1: help me answer the six pending questions, then work through questions 3–6 with me, recording decisions, leans and rationale durably in the decision record. Discussion and documentation only: no implementation, experiments, agent-launched real-data runs or task plan. The real-data run comes before M3. Keep SCHAV private; no push, PR, merge or branch deletion without my authorization.
+> Work in /home/qbk/.paseo/worktrees/3fz6p72h/m3-callers on branch m3-callers, using git -C (the main checkout ~/qbk-code/schav is on main). Read docs/handoffs/2026-12-09-m3-session1-handoff.md first, then the decision record docs/discussions/2026-10-29-m3-caller-decisions.md and the research note it links. Verify the branch, sync with origin/m3-callers, status, and Paseo writer ownership. Merge origin/main into m3-callers with a normal merge commit and push (I authorize that merge and push), then review what issues #17, #18 and #20 changed and record any M3 effects. Continue M3 Session 1: help me answer the six pending questions, then work through questions 3–6 with me, recording decisions, leans and rationale durably in the decision record. Discussion and documentation only: no implementation, experiments, agent-launched real-data runs or task plan. The real-data run comes before M3. Keep SCHAV private; no push, PR, merge or branch deletion without my authorization.
