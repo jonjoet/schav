@@ -178,8 +178,4 @@ Representative results and separate raw downloads would help establish:
 Example packages can settle packaging and schemas; they cannot by themselves establish
 a general biological sensitivity guarantee or every internal counting rule.
 
-Paseo research agent: `2910eab3-aa8c-4717-833b-7b7fcf926206`.
-Related 2026-10-12 side discussions: `79495927-27cf-4ed4-b3a0-b269e41a5428`
-(software disclosure) and `2567f992-fcc2-4d00-bcf2-e0043660e3e1` (TSV/counts).
-Their substantive findings are preserved above so these session IDs are not required
-to understand the record.
+The 2026-10-12 discussions of software disclosure and TSV counts are summarized above.

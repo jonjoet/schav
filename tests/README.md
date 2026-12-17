@@ -1,4 +1,137 @@
-# Bounded checks
+# Testing SCHAV
+
+Run the commands from a Git checkout after [building the local utility
+image](../README.md#install-and-launch). Choose an absolute output directory
+outside the checkout and any main checkout associated with the worktree.
+Each wrapper creates a new run directory and prints its location. Leave
+`SCHAV_RUN_DIR` unset for automatic names, or set it to a new path inside
+`SCHAV_RUN_BASE` for each invocation.
+
+## Unit tests
+
+```bash
+export SCHAV_RUN_BASE="$HOME/schav-runs"
+tests/unit.sh
+```
+
+The wrapper runs Python in Docker with two CPUs, 2 GiB of memory, read-only
+source and no network. It generates a small fixture and saves `RUN.txt`,
+`source.diff`, checksums, `fast-checks.log` and `exit-code.txt`.
+The [verification record](../README.md#versions-limitations-and-checks)
+distinguishes unit, integration and browser results.
+
+## Synthetic demo
+
+Use installed Nextflow 26.04.6 with Docker. The demo generates
+[synthetic inputs](fixtures/README.md) and can pull pinned process images.
+It does not use the illustrative `/data/` paths in `assets/`.
+
+```bash
+export SCHAV_RUN_BASE="$HOME/schav-runs"
+tests/capstone.sh
+```
+
+Check `acceptance.json` for `"passed": true`. The published group directories
+are under `results/final_outputs/` in the printed run directory.
+
+### Optional bundle and browser checks
+
+Build the browser-test image as shown in the [installation instructions](../README.md#install-and-launch).
+Node contracts cover read ownership/defaults, composition order, rotated on/off,
+portable ownership/checksums, staged payload symlink resolution and rejection of
+invalid links. The Node checks launch no browser. For the browser test, use
+the results directory from the synthetic demo.
+
+```bash
+export SCHAV_RUN_BASE="$HOME/schav-runs"
+tests/bundle_contract.sh
+tests/browser.sh /absolute/capstone-directory/results
+```
+
+### What the demo checks
+
+M2 `capstone.sh` generates `--kind capstone`, launches installed Nextflow 26.04.6
+through `run.sh` from that evidence directory (all processes still run in Docker),
+and sets both per-task `--max_cpus 4 --max_memory '4 GB'` and run-local
+`executor { cpus = 4; memory = '4 GB' }`. Java/Nextflow scratch stays under its
+recorded `tmp/`; work storage is retained there. It uses all default analyses and
+`save_intermediates=true`. The four groups exercise shared reference/own circles,
+reference-only reads, two independent observed-only targets and M1 coexistence.
+There are 12 logical read jobs/21 frame mappings, two M1 comparisons (one identical,
+one known SNP) and two donor targets. No mapper-only pre-run, alternate configuration,
+`-resume`, full-size data or additional pileup/CIGAR base counter.
+
+`accept_read_capstone.py` checks exact known interior counts, every coordinate,
+whole-row equality with the retained owning-frame table, full read preservation,
+native BAM/frame identity and M1 coexistence. It writes `acceptance.json` and
+`long-read-observations.tsv`: nominal traversals/origin segments, native mapped
+record counts, primary/secondary/supplementary counts, CIGARs and S/H clipping.
+Mapped records are not independent molecules or guaranteed traversals. Preserve
+`RUN.txt`, `nextflow.log`, `.nextflow.log`, `results/pipeline_info/trace.tsv`,
+`bam-checks/`, `acceptance.log/json`, `long-read-observations.tsv`, source snapshots,
+all outputs and `work/`.
+
+`inspect_reads.mjs` uses one pinned Chromium instance and only the default rotated-off
+bundles/presets, with network restricted to its local byte-range server. It checks
+linear coverage and the native UI log menu, closed BAM/composition defaults,
+on-demand fractions/depth, reference/own navigation, own-sample overlays and M1
+coexistence. Captures wait for all open track blocks and browser paint. Navigation
+awaits native `navToLocString` and checks the visible region before rendering checks.
+Failed requests remain recorded without overriding native blob URL behavior.
+Rotated on/off remains a Node file-contract check. Keep screenshots,
+console/network logs, `inspection.json` and `inspection.md`. Inspect the
+screenshots as well as the test result. The [2026-10-28 browser
+review](../docs/reviews/2026-10-28-milestone-2.md) records the original checks.
+For a browser-only follow-up, use retained analytical products and
+the production bundle builder, without remapping/recounting. Record analytical
+input SHA/path and builder SHA in the new results' `BUNDLE_PROVENANCE.txt`;
+`browser.sh` retains that file and its exact results path with browser provenance.
+
+## Read evidence checks
+
+These commands run a subset of the unit tests and the native tool checks.
+
+```bash
+export SCHAV_RUN_BASE="$HOME/schav-runs"
+tests/unit.sh 'test_read_*.py' test_validate_inputs.py test_group_products.py
+# Use a fresh evidence directory for the handcrafted native-tool batch:
+bash tests/read_native.sh
+```
+
+This is one 2-CPU/2-GiB container batch. `RUN.txt`, the dirty source snapshot,
+retained fixtures and `fast-checks.log` identify the exact tested tree. Read
+fixtures cover lengths 1, 2, 3, 10, 11 and 4096, full-context rotation, base identity,
+selection switches and read-only bundle eligibility. Group tests check the full
+group/sample/read-input/target product identity. Parser/count tests cover strands,
+indel markup, N/DEL/SKIP, fractions, missing values and malformed positions with
+locations. Synthetic frame tables check full-row ownership, fraction recomputation,
+zero filling, modular interval splitting and original REF identity.
+
+`read_native.sh` uses handcrafted SAM (no mapper), preserving complete source BAMs
+and asserting exact count/quality/flag/overlap expectations through pinned native
+tools. Native expectations are documented beside `make_native_fixture()` from
+mosdepth v0.3.14 and linked HTSlib 1.22.1 source, before observed results. All
+containers use 2 CPUs/2 GiB, caller UID/GID, no network, and `--rm`. The batch
+retains expected JSON, SAM/BAM/pileup/counts/coverage, stderr and
+`native-acceptance.json`; no second pileup/CIGAR counter or BigWig reader is added.
+Versioned source URLs/guard anchors remain beside the fixture. Established source
+snapshots retain their historical provenance; native runs need no source downloads.
+
+`tests/metadata/contracts.nf` also checks exact read/frame job keys, ordered mates
+with colliding basenames, reference sample identity, own targets, repeated groups,
+frame preparation reuse, the rotated display Boolean and absence of a pipeline
+log-scale option. Phase 2 adds exact mapper/pileup/coverage argv and product join
+checks, plus shell parsing of contextual error handling. `tests/metadata/check.sh` runs this metadata-only batch, previews
+the workflow and checks parser/config behavior; it schedules no processes.
+Use Nextflow 26.04.6 from an evidence directory initialized with
+`tests/lib/provenance.sh` and retain stdout/stderr as `fast-checks.log`.
+
+`make_read_fixtures.py --kind mapper --out <evidence>/mapper-fixture` prepares
+check 6 only: seed 20261028, two full-context circles, a linear target, isolated
+ONT boundary-neighbor substitutions in `ont_simple`, separate `ont_long` lengths
+3500/4096/5000/9000, and exact Illumina single/paired reads. Generation does not map
+or evaluate them. The synthetic demo records clipping and mapped passages
+from its retained alignments in `long-read-observations.tsv`.
 
 ## Scoped verification recipe for sequence-end companions
 
@@ -13,7 +146,7 @@ The capstone may pull the digest-pinned process images listed in
 set -euo pipefail
 worktree=$(git rev-parse --show-toplevel)
 cd "$worktree"
-export SCHAV_RUN_BASE="$HOME/qbk-code/tmp"
+export SCHAV_RUN_BASE="$HOME/schav-runs"
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 unit_dir="$SCHAV_RUN_BASE/schav-endfilter-$stamp-unit"
 node_dir="$SCHAV_RUN_BASE/schav-endfilter-$stamp-node"
@@ -33,7 +166,7 @@ engine and selected images in `conf/modules.config`, then use the exact
 ```bash
 set -euo pipefail
 worktree=$(git rev-parse --show-toplevel)
-export SCHAV_RUN_BASE="$HOME/qbk-code/tmp"
+export SCHAV_RUN_BASE="$HOME/schav-runs"
 cap_dir="<exact capstone directory printed above>"
 export SCHAV_RUN_DIR="$cap_dir"
 source "$worktree/tests/lib/provenance.sh"
@@ -71,133 +204,11 @@ its own run and records the ID as `utils_image_id` in
 `pipeline_info/software_versions.yml`. JBrowse bundles embed the checked-in
 file with static build tags and recipe paths.
 
-Stop after a failed pipeline launch, the second Docker failure or the third
-occurrence of the same failure. This checkpoint uses one launch without a
-retry, browser pass or full suite.
-
-## Current M2 phase 3 and phase 4 recipes
-
-Phase 3 affected fast checks are `tests/unit.sh test_group_products.py`,
-`tests/unit.sh test_read_selection.py` for prepared fixture/selection changes,
-`tests/bundle_contract.sh`, and the metadata-only helper when routing changes.
-Node contracts cover read ownership/defaults, composition order, rotated on/off,
-portable ownership/checksums, staged payload symlink resolution and rejection of
-invalid links. They launch no browser. Each fresh run requires its own
-`SCHAV_RUN_DIR`, `RUN.txt` and snapshot.
-Do not repeat successful scientific/native checks for documentation-only changes;
-keep their original commit/dirty provenance distinct from a later candidate.
-
-Only after explicit phase 4 continuation, run **one** small capstone and **one**
-default-bundle browser pass per round:
-
-```bash
-export SCHAV_RUN_BASE="$HOME/qbk-code/tmp"
-export SCHAV_RUN_DIR="$SCHAV_RUN_BASE/schav-m2-$(date -u +%Y%m%dT%H%M%SZ)-capstone"
-tests/capstone.sh
-# Substitute the exact capstone directory printed above:
-export SCHAV_RUN_DIR="$SCHAV_RUN_BASE/schav-m2-$(date -u +%Y%m%dT%H%M%SZ)-browser"
-tests/browser.sh /absolute/capstone-directory/results
-```
-
-M2 `capstone.sh` generates `--kind capstone`, launches installed Nextflow 26.04.6
-through `run.sh` from that evidence directory (all processes still run in Docker),
-and sets both per-task `--max_cpus 4 --max_memory '4 GB'` and run-local
-`executor { cpus = 4; memory = '4 GB' }`. Java/Nextflow scratch stays under its
-recorded `tmp/`; work storage is retained there. It uses all default analyses and
-`save_intermediates=true`. The four groups exercise shared reference/own circles,
-reference-only reads, two independent observed-only targets and M1 coexistence.
-There are 12 logical read jobs/21 frame mappings, two M1 comparisons (one identical,
-one known SNP) and two donor targets. No mapper-only pre-run, alternate configuration,
-`-resume`, full-size data or additional pileup/CIGAR base counter.
-
-`accept_read_capstone.py` checks exact known interior counts, every coordinate,
-whole-row equality with the retained owning-frame table, full read preservation,
-native BAM/frame identity and M1 coexistence. It writes `acceptance.json` and
-`long-read-observations.tsv`: nominal traversals/origin segments, native mapped
-record counts, primary/secondary/supplementary counts, CIGARs and S/H clipping.
-Mapped records are not independent molecules or guaranteed traversals. Preserve
-`RUN.txt`, `nextflow.log`, `.nextflow.log`, `results/pipeline_info/trace.tsv`,
-`bam-checks/`, `acceptance.log/json`, `long-read-observations.tsv`, source snapshots,
-all outputs and `work/`. Long-read observations are pending until that capstone.
-
-`inspect_reads.mjs` uses one pinned Chromium instance and only the default rotated-off
-bundles/presets, with network restricted to its local byte-range server. It checks
-linear coverage and the native UI log menu, closed BAM/composition defaults,
-on-demand fractions/depth, reference/own navigation, own-sample overlays and M1
-coexistence. Captures wait for all open track blocks and browser paint. Navigation
-awaits native `navToLocString` and checks the visible region before rendering checks.
-Failed requests remain recorded without overriding native blob URL behavior.
-Rotated on/off remains a Node file-contract check. Keep screenshots,
-console/network logs, `inspection.json` and `inspection.md`; the agent must inspect
-pixels and add observations before accepting the pass. This recipe is prepared,
-not executed, at phase 3.
-For an authorized browser-only follow-up, use retained analytical products and
-the production bundle builder, without remapping/recounting. Record analytical
-input SHA/path and builder SHA in the new results' `BUNDLE_PROVENANCE.txt`;
-`browser.sh` retains that file and its exact results path with browser provenance.
-
-A failed capstone gets at most one fix/rerun, then stop/report. Stop on Docker
-failure twice or the same failure three times. No automatic retries or real-data
-run. Independent review is coordinator-owned after phase 4.
-
-## Earlier phase 2 scientific checks
-
-At the M2 phase 2 checkpoint, run only the affected checks:
-
-```bash
-export SCHAV_RUN_BASE="$HOME/qbk-code/tmp"
-export SCHAV_RUN_DIR="$SCHAV_RUN_BASE/schav-m2-$(date -u +%Y%m%dT%H%M%SZ)-phase2-units"
-tests/unit.sh 'test_read_*.py' test_validate_inputs.py test_group_products.py
-# Use a fresh evidence directory for the handcrafted native-tool batch:
-export SCHAV_RUN_DIR="$SCHAV_RUN_BASE/schav-m2-$(date -u +%Y%m%dT%H%M%SZ)-phase2-native"
-bash tests/read_native.sh
-```
-
-This is one 2-CPU/2-GiB container batch. `RUN.txt`, the dirty source snapshot,
-retained fixtures and `fast-checks.log` identify the exact tested tree. Read
-fixtures cover lengths 1, 2, 3, 10, 11 and 4096, full-context rotation, base identity,
-selection switches and read-only bundle eligibility. Group tests check the full
-group/sample/read-input/target product identity. Parser/count tests cover strands,
-indel markup, N/DEL/SKIP, fractions, missing values and malformed positions with
-locations. Synthetic frame tables check full-row ownership, fraction recomputation,
-zero filling, modular interval splitting and original REF identity.
-
-`read_native.sh` uses handcrafted SAM (no mapper), preserving complete source BAMs
-and asserting exact count/quality/flag/overlap expectations through pinned native
-tools. Native expectations are documented beside `make_native_fixture()` from
-mosdepth v0.3.14 and linked HTSlib 1.22.1 source, before observed results. All
-containers use 2 CPUs/2 GiB, caller UID/GID, no network, and `--rm`. The batch
-retains expected JSON, SAM/BAM/pileup/counts/coverage, stderr and
-`native-acceptance.json`; no second pileup/CIGAR counter or BigWig reader is added.
-Versioned source URLs/guard anchors remain beside the fixture. Established source
-snapshots retain their historical provenance; native runs need no source downloads.
-
-`tests/metadata/contracts.nf` also checks exact read/frame job keys, ordered mates
-with colliding basenames, reference sample identity, own targets, repeated groups,
-frame preparation reuse, the rotated display Boolean and absence of a pipeline
-log-scale option. Phase 2 adds exact mapper/pileup/coverage argv and product join
-checks, plus shell parsing of contextual error handling. `tests/metadata/check.sh` runs this metadata-only batch, previews
-the workflow and checks parser/config behavior; it schedules no processes.
-On this host it can run with the existing per-user Nextflow 26.04.6 from an
-evidence directory initialized with `tests/lib/provenance.sh`; set `NXF_VER=26.04.6`
-and retain stdout/stderr as `fast-checks.log`. Python units remain in Docker.
-
-The older M1 capstone/browser recipes below are historical to that milestone.
-They are not M2 acceptance and must not be run at the phase 2 checkpoint. M2's
-single capstone and browser pass are reserved for phase 4 of the approved plan.
-
-`make_read_fixtures.py --kind mapper --out <evidence>/mapper-fixture` prepares
-check 6 only: seed 20261028, two full-context circles, a linear target, isolated
-ONT boundary-neighbor substitutions in `ont_simple`, separate `ont_long` lengths
-3500/4096/5000/9000, and exact Illumina single/paired reads. Generation does not map
-or evaluate them. Phase 4 evaluates these from its single capstone's retained
-frame tables/BAMs; long-read clipping/passage observations are still pending.
-
 ## Milestone 1 recipes (historical)
 
 The remainder describes the M1 implementation/acceptance record. Its old capstone
 and browser commands require the M1 source revision; current scripts now run the
-M2 recipes above. Historical M1 run allowances below do not authorize M2 runs.
+M2 recipes above.
 M1's `tests/integration/accept_capstone.py` expects four VCF variants per frame,
 and M1's `tests/browser/inspect.mjs` expects four query VCF tracks with complete
 review open. The current M2 wrappers use `accept_read_capstone.py` and
@@ -208,7 +219,7 @@ and Node bundle file checks provide fast feedback. The integrated fixture and
 browser recipes below are bounded task-7 acceptance, run only with authorization.
 
 ```bash
-export SCHAV_RUN_BASE="$HOME/qbk-code/tmp/schav-m1-checks"
+export SCHAV_RUN_BASE="$HOME/schav-runs/schav-m1-checks"
 tests/unit.sh
 # Optional filename patterns limit reruns to affected unit scripts:
 tests/unit.sh 'test_donor_reference.py'
@@ -250,7 +261,7 @@ run directory. Never reuse a result from another commit or dirty snapshot.
 ## Integrated fixture and browser recipes
 
 ```bash
-export SCHAV_RUN_BASE="$HOME/qbk-code/tmp/schav-m1-task7"
+export SCHAV_RUN_BASE="$HOME/schav-runs/schav-m1-task7"
 tests/capstone.sh
 # Use the actual capstone directory printed by the previous command:
 tests/browser.sh "$SCHAV_RUN_BASE/capstone-<timestamp>-<pid>/results"
@@ -289,7 +300,4 @@ records outcomes in `inspection.md`; JSON/HTTP success alone is insufficient.
 Native multisample synteny has a 60-minute bound; circular GFF a 30-minute bound
 within that same pass. Rendering failure retains combined BAM/per-pair fallback
 and unchanged external GFF; no custom renderer, coordinates or dependency changes.
-The capstone has no automatic retries. Follow the coordinator's run budget:
-at most two pre-review capstones, fast checks for fixes, stop on repeated failures.
-Independent review is coordinator-owned. Exact accepted SHA/state/evidence paths
-belong in the completion handoff; do not cite older outputs for a newer tree.
+The capstone has no automatic retries.

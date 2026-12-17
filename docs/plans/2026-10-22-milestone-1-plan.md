@@ -16,15 +16,13 @@ contract reuse from gcev `ff07be6`, and a concrete opt-in donor worktree split.
 
 Source baseline: SCHAV `4c6300cdbe29244e05ad4b55e446a0f8c940d172`, branch
 `docs/design-handoff-2026-10-12`. Revision 2 gcev reuse baseline is
-`ff07be697a62591c2368c833efcd3036fe28b955` (PR #1, branch
-`claude/ecstatic-thompson-w5cfoh`), verified in the clean read-only worktree
-`~/qbk-code/cc_gcev/.worktrees/qbk-polly/parser-v2/feature`. Revision 1 used
+`ff07be697a62591c2368c833efcd3036fe28b955` (cc_gcev PR #1). Revision 1 used
 gcev `002b0aa33199058f212de172afe1ae3855ae1049`; comparison confirms `bin/` is
 unchanged and the only changed modules are `build_report` and
 `finalize_donor_manifest`. Scientific-script reuse still holds. Infrastructure,
 config, options-passing subworkflows and test helpers now use `ff07be6`.
 The quickalign input-pattern baseline remains
-quickalign `7e66592af3f8e4d2b56799f0a3e3e93622888437` in `~/qbk-code/quickalign`.
+quickalign `7e66592af3f8e4d2b56799f0a3e3e93622888437`.
 No source checkout changes, pipeline runs, container operations or experiments
 were performed for this plan. Historical test results are not acceptance evidence.
 
@@ -898,7 +896,7 @@ decision; the accepted maximum is not reset by renaming a test or run directory.
 
 ### Evidence retention and completion
 
-Every run/probe directory goes under `~/qbk-code/tmp/<run>/`. Before its first
+Every run/probe directory goes under `$SCHAV_RUN_BASE/<run>/`. Before its first
 verification command, create `RUN.txt` with:
 
 ```text
@@ -908,8 +906,8 @@ purpose: <unit / capstone / negatives / probe>
 ```
 
 Adapt gcev's `provenance.sh` to initialize this record and retain `source.diff`
-including untracked source plus its checksum. Use `SCHAV_RUN_BASE` under
-`~/qbk-code/tmp/` and rename the helpers' `CC_GCEV_*`/`GCEV_*` prefixes; preserve
+including untracked source plus its checksum. Set `SCHAV_RUN_BASE` to an absolute path
+outside the checkout and rename the helpers' `CC_GCEV_*`/`GCEV_*` prefixes; preserve
 the outside-checkout and fresh-directory checks. Replace the upstream helper's
 mandatory full-resource-vector hash with hashes of the actually retained SCHAV
 plan, parameter/config sources and small fixture generator. Do not copy the large
@@ -927,7 +925,7 @@ without replacing the selected container test route with host installs. No test
 or browser setup work is authorized during plan revision.
 
 Implementation handoff must give the actual expanded absolute paths, for example
-`/home/qbk/qbk-code/tmp/schav-m1-<timestamp>/RUN.txt`, `unit.log`,
+`$SCHAV_RUN_BASE/schav-m1-<timestamp>/RUN.txt`, `unit.log`,
 `capstone/nextflow.log`, `capstone/results/pipeline_info/trace.tsv`,
 `capstone/results/summary/selection.tsv`, `acceptance.json`,
 `browser/inspection.md`, `browser/console.log`, `browser/network.log`, and named

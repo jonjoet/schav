@@ -36,17 +36,17 @@ Illumina mapper and adding circular topology/dual-frame behavior are separate ch
 Original BWA-MEM is a distinct implementation and did not show the BWA-MEM2 placement
 defect in the later comparator panel.
 
-Exact saved sources for this distinction:
+Historical quickalign notes (local research files outside Git) for this distinction
 
-- `/home/qbk/qbk-code/quickalign/.polly/mixed-population-handoff-2026-10-07.md`
+- `mixed-population-handoff-2026-10-07.md`
   — mechanism and initial raw-SAM reproduction.
-- `/home/qbk/qbk-code/quickalign/.polly/mapping-research-paused-handoff-2026-10-07.md`
+- `mapping-research-paused-handoff-2026-10-07.md`
   — minimap2 layout checks, including explicit `--frag=no` for declared single input.
-- `/home/qbk/qbk-code/quickalign/.polly/circular-mapping-round2-2026-10-08/REPORT.md`
+- `circular-mapping-round2-2026-10-08/REPORT.md`
   and `SOURCES.md` in the same directory — synthesis and exact evidence provenance.
-- `/home/qbk/qbk-code/quickalign/.polly/circle-only-test-handoff-2026-10-09.md`
+- `circle-only-test-handoff-2026-10-09.md`
   — prior decision to switch Illumina mapping.
-- `/home/qbk/qbk-code/quickalign/.polly/pr17-circular-implementation-handoff-2026-10-11.txt`
+- `pr17-circular-implementation-handoff-2026-10-11.txt`
   — selected `sr -B4` direction and implementation coupling.
 
 These are historical findings re-read on 2026-10-12, not fresh execution results.
@@ -119,26 +119,20 @@ The research handoff examined quickalign main
 The current documentation work did not rerun experiments or independently revalidate
 the raw artifacts; quantitative statements above are attributed to those saved reports.
 
-Exact local durable source paths, read during this discussion:
+Additional local quickalign notes consulted during this discussion
 
-- `/home/qbk/qbk-code/quickalign/.polly/pr17-circular-implementation-handoff-2026-10-11.txt`
-- `/home/qbk/qbk-code/quickalign/.polly/circle-detection-frequency-2026-10-10/REPORT.txt`
-- `/home/qbk/qbk-code/quickalign/.polly/circle-detection-frequency-2026-10-10/OPUS_FINAL_REVIEW.txt`
+- `pr17-circular-implementation-handoff-2026-10-11.txt`
+- `circle-detection-frequency-2026-10-10/REPORT.txt`
+- `circle-detection-frequency-2026-10-10/OPUS_FINAL_REVIEW.txt`
 
 The same local evidence directory contains `PROVENANCE.json`, `SHA256SUMS`,
 `calculate.py`, `supplement.py`, `verify_reconstruction.py` and compact supporting
-tables. These ignored `.polly` files are not shipped by Git. This tracked summary
+tables. These research files were outside Git. This tracked summary
 preserves the discussion-relevant findings, not the complete reproducibility packet.
 
-Original retained output locations named in the handoff:
-
-- `/home/qbk/qbk-code/tmp/quickalign/20261010T110629Z-circle-execution-readiness-2172049/tester/execution-01/`
-- `/home/qbk/qbk-code/tmp/quickalign/20261010T195042Z-detection-frequency/v2/`
-- `/home/qbk/qbk-code/tmp/quickalign/20261010T195042Z-detection-frequency/anchor10/`
-
-Before reusing raw outputs as verification evidence, check their enclosing `RUN.txt`,
-commit, dirty state and provenance. These paths may be swept or absent on another host.
-Do not mistake historical reports for acceptance of later pipeline changes.
+The original quickalign runs were the 2026-10-10 circle execution test
+and the `v2` and `anchor10` detection-frequency runs. Their output directories
+are unavailable here. These studies predate SCHAV acceptance tests.
 
 ## Ownership-boundary evidence audit — 2026-10-16
 
@@ -166,10 +160,10 @@ cluster, away from the ownership switches; it does not fill the indel-at-switch 
 
 Exact historical source anchors inspected by Opus:
 
-- `/home/qbk/qbk-code/tmp/quickalign/20261010T110629Z-circle-execution-readiness-2172049/plan-v5/METHOD_PACKET.md`: lines 42–55 (ownership and deliberate join pairs), line 260 (join windows); sibling `sites.tsv`: `join_pair_1023`, `join_pair_3071`.
-- `/home/qbk/qbk-code/quickalign/.polly/circle-detection-frequency-2026-10-10/calculate.py`: `owner()` near line 50, midpoint selection near line 110, cross-frame read-window comparison at lines 191–212. Reviewer reports identical hash to the saved v2 copy.
-- `/home/qbk/qbk-code/tmp/quickalign/20261010T195042Z-detection-frequency/v2/regions.tsv`: `r1022_1023`, `r3070_3071`; sibling `join_frame_agreement.tsv` and `site_alleles.tsv` hold the comparisons/counts.
-- `/home/qbk/qbk-code/quickalign/.polly/pr17-circular-implementation-handoff-2026-10-11.txt`: lines 127, 194 and 219 explicitly leave per-frame FreeBayes/VCF merging and spanning-event tests outstanding.
+- `plan-v5/METHOD_PACKET.md`: lines 42–55 (ownership and deliberate join pairs), line 260 (join windows); sibling `sites.tsv`: `join_pair_1023`, `join_pair_3071`.
+- `circle-detection-frequency-2026-10-10/calculate.py`: `owner()` near line 50, midpoint selection near line 110, cross-frame read-window comparison at lines 191–212. Reviewer reports identical hash to the saved v2 copy.
+- `detection-frequency/v2/regions.tsv`: `r1022_1023`, `r3070_3071`; sibling `join_frame_agreement.tsv` and `site_alleles.tsv` hold the comparisons/counts.
+- `pr17-circular-implementation-handoff-2026-10-11.txt`: lines 127, 194 and 219 explicitly leave per-frame FreeBayes/VCF merging and spanning-event tests outstanding.
 
 Suggested next empirical check (not authorized or run): call the saved original
 and rotated BAMs around the existing join pairs to inspect MNP/SNP representation.

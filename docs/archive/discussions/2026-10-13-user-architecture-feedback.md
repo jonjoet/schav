@@ -2,12 +2,12 @@
 
 Verbatim user message, including the exported Opus worksheet feedback and paper-informed
 comments. Preserved by GPT-6 Astra (`gpt-6-astra`). The concise interpretation and source
-connections are in [the review record](2026-10-13-architecture-record.md).
+connections are in [the review record](../../discussions/2026-10-13-architecture-record.md).
 
 ## Delegated requirements discussion handed back — 2026-10-21
 
 The complete facilitator report is preserved separately in
-[the requirements handback](2026-10-21-requirements-handback.md), with source
+[the requirements handback](../../discussions/2026-10-21-requirements-handback.md), with source
 agent/message IDs. It summarizes the whole conversation and records accepted
 answers, tentative choices and remaining questions; it is not a verbatim transcript.
 The coordinator reconciled the overview from that report at the user's request.

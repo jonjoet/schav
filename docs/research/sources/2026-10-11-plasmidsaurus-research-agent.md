@@ -1,7 +1,7 @@
 # Original Plasmidsaurus deliverables research response
 
-Research date: 2026-10-11. Author: GPT-6.1 Sol (`gpt-6.1-sol`, Fast/priority).
-Archived from Paseo agent `2910eab3-aa8c-4717-833b-7b7fcf926206` on 2026-10-12
+Research date: 2026-10-11. Author: GPT-6.1 Sol (`gpt-6.1-sol`).
+Archived on 2026-10-12
 by GPT-6 Astra (`gpt-6-astra`).
 
 This is the complete final research response retrieved during the handoff-context
