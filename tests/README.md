@@ -1,7 +1,7 @@
 # Testing SCHAV
 
 Run the commands from a Git checkout after [building the local utility
-image](../README.md#install-and-launch). Choose an absolute output directory
+image](../README.md#running-schav). Choose an absolute output directory
 outside the checkout and any main checkout associated with the worktree.
 Each wrapper creates a new run directory and prints its location. Leave
 `SCHAV_RUN_DIR` unset for automatic names, or set it to a new path inside
@@ -17,7 +17,7 @@ tests/unit.sh
 The wrapper runs Python in Docker with two CPUs, 2 GiB of memory, read-only
 source and no network. It generates a small fixture and saves `RUN.txt`,
 `source.diff`, checksums, `fast-checks.log` and `exit-code.txt`.
-The [verification record](../README.md#versions-limitations-and-checks)
+The [verification record](#verification-record)
 distinguishes unit, integration and browser results.
 
 ## Synthetic demo
@@ -38,7 +38,12 @@ are under `results/final_outputs/` in the printed run directory.
 
 ### Optional bundle and browser checks
 
-Build the browser-test image as shown in the [installation instructions](../README.md#install-and-launch).
+Build the browser-test image after the utility image:
+
+```bash
+docker build -t schav/browser-test:4.3.0 containers/schav-browser-test
+```
+
 Node contracts cover read ownership/defaults, composition order, rotated on/off,
 portable ownership/checksums, staged payload symlink resolution and rejection of
 invalid links. The Node checks launch no browser. For the browser test, use
@@ -88,6 +93,15 @@ For a browser-only follow-up, use retained analytical products and
 the production bundle builder, without remapping/recounting. Record analytical
 input SHA/path and builder SHA in the new results' `BUNDLE_PROVENANCE.txt`;
 `browser.sh` retains that file and its exact results path with browser provenance.
+
+## Verification record
+
+| Date | Revision | Verification |
+| --- | --- | --- |
+| 2026-12-14 | `b2db976` | 67 Docker unit tests passed. |
+| 2026-12-10 | `13e6b6d` (same tree as `b2db976`) | [PR #19](https://github.com/jonjoet/schav/pull/19) reports 10 Node checks passed and synthetic acceptance passed with 215 completed tasks and no failures. |
+| 2026-10-28 | `5f82e34` harness, `1215765` bundle builder, `29b2526` analysis | [Milestone 2 review](../docs/reviews/2026-10-28-milestone-2.md) records five passing browser scenarios and independent review. |
+| 2026-10-22 | `f39f9e3` | [Milestone 1 review](../docs/reviews/2026-10-22-milestone-1.md) records a passing 78-task synthetic run and ten passing Playwright scenarios. |
 
 ## Read evidence checks
 
