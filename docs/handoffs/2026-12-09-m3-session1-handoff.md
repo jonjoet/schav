@@ -6,7 +6,8 @@ at the user's request because this session is ending. A new agent continues
 This supersedes the [October 28 handoff](../archive/handoffs/2026-10-28-m2-complete-m3-handoff.md)
 where they conflict (branch, real-data timing); its settled-scope list otherwise
 stands. The Session 2 agent workflow and testing limits that handoff once held
-were trimmed from the public archive copy; the user holds them.
+were trimmed from the public archive copy; the original text is in git history at
+`b2db976:docs/handoffs/2026-10-28-m2-complete-m3-handoff.md` (lines 105–158).
 
 **Updated 2026-12-12** by Claude Opus 5.5, which resumed Session 1 on
 2026-12-10: corrected the worktree path, recorded two merges of
@@ -218,10 +219,10 @@ Session 1 is **discussion and documentation only**: no implementation,
 experiments (including the yeast model comparison until authorized), real-data
 runs launched by an agent, or M3 task plan. The commit and push of this handoff
 was authorized for that action only; it is not blanket push authorization. No PR,
-merge, branch deletion, force push or history rewriting. Keep SCHAV private.
+merge, branch deletion, force push or history rewriting.
 Session 2 (plan, review, approve, implement) starts only after the decision
 record is complete and the user authorizes it.
 
 ## Launch prompt
 
-> Work in the m3-callers worktree on branch m3-callers, using git -C (the main checkout is on main). Read docs/handoffs/2026-12-09-m3-session1-handoff.md first, then the decision record docs/discussions/2026-10-29-m3-caller-decisions.md and the research note it links. Verify the branch, sync with origin/m3-callers, status, and Paseo writer ownership. Merge origin/main into m3-callers with a normal merge commit and push (I authorize that merge and push), then review what issues #17, #18 and #20 changed and record any M3 effects. Continue M3 Session 1: help me answer the six pending questions, then work through questions 3–6 with me, recording decisions, leans and rationale durably in the decision record. Discussion and documentation only: no implementation, experiments, agent-launched real-data runs or task plan. The real-data run comes before M3. Keep SCHAV private; no push, PR, merge or branch deletion without my authorization.
+> Work in the m3-callers worktree on branch m3-callers, using git -C (the main checkout is on main). Read docs/handoffs/2026-12-09-m3-session1-handoff.md first, then the decision record docs/discussions/2026-10-29-m3-caller-decisions.md and the research note it links. Verify the branch, sync with origin/m3-callers, status, and Paseo writer ownership. Merge origin/main into m3-callers with a normal merge commit and push (I authorize that merge and push), then review what issues #17, #18 and #20 changed and record any M3 effects. Continue M3 Session 1: help me answer the six pending questions, then work through questions 3–6 with me, recording decisions, leans and rationale durably in the decision record. Discussion and documentation only: no implementation, experiments, agent-launched real-data runs or task plan. The real-data run comes before M3. No push, PR, merge or branch deletion without my authorization.
