@@ -1,7 +1,7 @@
 # SCHAV documentation
 
-For installation, input tables, output files and JBrowse instructions, see
-[Using SCHAV](../README.md). To try the pipeline with generated data, run the
+For setup and a first run, see the [README](../README.md). Input tables, options,
+output files and JBrowse behavior are covered in the [usage reference](usage.md). To try the pipeline with generated data, run the
 [synthetic demo](../tests/README.md#synthetic-demo).
 
 ## Reference
@@ -11,7 +11,7 @@ For installation, input tables, output files and JBrowse instructions, see
 - [Container versions](containers/README.md) and [resource limits](interfaces/cc-resource-v1.md)
   describe the runtime.
 - [Test recipes](../tests/README.md) explain how to run and inspect the checks.
-  The [dated results](../README.md#versions-limitations-and-checks) distinguish
+  The [dated results](../tests/README.md#verification-record) distinguish
   the December unit and synthetic runs from the [October browser review](reviews/2026-10-28-milestone-2.md).
 
 ## Design and review history
