@@ -1,28 +1,16 @@
 # SCHAV planning index
 
-Prepared by GPT-6 Astra (`gpt-6-astra`), 2026-10-13. The user accepted starting this
-discussion sequence ("Excellent! ... let's start on your plan!") and asked the
-assistant to manage cross-session coordination. Accepted requirements are identified
-in the latest checkpoint and linked records; unresolved recommendations remain
-proposals. No pipeline work is authorized.
+Prepared by GPT-6 Astra (`gpt-6-astra`), 2026-10-13. This index records
+the original discussion sequence and later revisions. For current usage and
+verification, see the [project README](../../README.md).
 
-## Resume
-
-**Coordinator restart, 2026-10-23:** the user asked for fresh agents for milestone 2,
-including a fresh coordinator. Start with
-[the coordinator handoff](../handoffs/2026-10-23-coordinator-handoff.md), which covers
-state, workflow, testing guardrails and lessons learned.
+## Design checkpoints
 
 **Checkpoint, 2026-10-22: milestone 1 implemented and accepted.**
-- **Authorization:** on 2026-10-22 the user authorized planning and implementation,
-  superseding the "no pipeline work" line above for milestone 1.
 - **Plan:** [the milestone 1 plan](../plans/2026-10-22-milestone-1-plan.md), Revision 4.
 - **Implementation:** branch `m1-assembly-donor`, accepted at `f2f9c5c`, with
   independent Opus 5.5 and Astra code reviews.
-- **Full record:** the workflow, reviewer roles, user rulings, evidence paths and
-  bounded outcomes are in
-  [the handoff's latest checkpoint](../handoffs/2026-10-12-design-continuation.md#latest-checkpoint-2026-10-22--milestone-1-implemented-and-accepted).
-- **Next:** milestone 2 planning. The user will run a real-data test after the push.
+- [Milestone 1 review and outcomes](../archive/handoffs/2026-10-12-design-continuation.md).
 
 **Checkpoint, 2026-10-21 — requirements discussion handed back and saved:**
 GPT-6 Astra (`gpt-6-astra`) preserved the complete facilitator report in
@@ -74,14 +62,7 @@ planning; raise actual new validation ambiguities only if encountered. The Illum
 caller/settings retain their later decision point. SV-specific representation is
 not settled by adding Sniffles2. Parked VCF design and deferrals #7/#8 stand.
 
-Facilitator: `8fe6aae5-ddd8-4d4f-a836-856251def395`. The two October 17 overview
-reviewers below remain reusable; their reviews predate these additional decisions.
-Checkpoint preparation began on `docs/design-handoff-2026-10-12` at
-`d35c2060d8dcf4affee9345a2b26ff72979d32d4`. The user authorized a local documentation
-commit titled `docs: record refined requirements and milestone planning handoff`;
-resolve its SHA from Git history when resuming. No push. The handback and overview
-are the primary current records; older sections
-below preserve history and must not override later explicit answers.
+The October 17 reviews predate the decisions in the October 21 handback.
 
 **Previous checkpoint, 2026-10-17 — overview reviewed and refined:** GPT-6 Astra
 (`gpt-6-astra`) incorporated the user's approved synthesis of two fresh independent
@@ -102,40 +83,10 @@ delivery boundaries, retained gcev outputs/JBrowse presentation, and remaining
 requirements across all three milestones before task derivation. Current request
 was to update the plan and report next steps; await further direction.
 
-Reviewers remain available for later reuse as context permits; full reports and
-the parent's synthesis are in the Paseo conversation, with no report files created:
+GPT-6.1 Sol and Claude Opus 5.5 reviewed the overview before the
+October 21 revisions.
 
-- GPT-6.1 Sol, extra high, Fast: `4fb1d950-fccb-4e47-9b1b-c03805fbe98e`.
-- Claude Opus 5.5, high: `7684975f-e6d3-4d1d-9a28-5c39376f739d`.
-
-The review follow-up modifies this index and the overview locally on top of
-`d35c2060d8dcf4affee9345a2b26ff72979d32d4`; no commit or push was requested.
-No review is pending. Earlier checkpoints and the handoff's overview checksum
-describe the pre-review snapshot; use current Git state before any later review.
-
-**Previous checkpoint, 2026-10-17 — paused at the user's request:** the
-[three-milestone overview](../plans/2026-10-17-milestone-overview.md) is written.
-Read it for the consolidated plan; accepted details and reasoning remain in the
-architecture record. It covers all three milestones and labels proposed completion
-checks and open decisions. Wait for further user instructions. Do not automatically
-continue requirements discussions, dispatch review, derive tasks or implement.
-Overall-plan review must precede task derivation. No review is pending.
-
-**Fresh-session preparation, 2026-10-17:** the user plans to open a new session,
-let it get acclimated, then request review of the current plan. See the
-[fresh-session handoff](../handoffs/2026-10-12-design-continuation.md#latest-checkpoint-2026-10-17)
-for reading order, exact checkpoint file list, source snapshots, reviewer background
-and a startup prompt. Orientation is read-first: briefly summarize the plan and
-open decisions, then await the user's review instruction. The user subsequently
-requested a local commit of this checkpoint, including the overview and discussion
-records; it has not been pushed. Use this branch/local checkout and preserve any
-later edits. Historical uncommitted-state warnings below describe earlier states.
-
-**Historical compaction checkpoint, 2026-10-16:** discussion/documentation only. Six modified
-docs remain uncommitted at `cd2c8bf92d5132c1f175345b22bd02a9e835a56d` on
-`docs/design-handoff-2026-10-12`; exact paths and reviewer state are in the
-[current handoff checkpoint](../handoffs/2026-10-12-design-continuation.md#current-compaction-checkpoint--2026-10-16).
-No worker is active. Subsequent decision: skip assembly query rotation/origin
+**October 16 decision.** Skip assembly query rotation/origin
 correction for now; revisit under [issue #8](https://github.com/jonjoet/schav/issues/8).
 No special donor-origin handling is needed for the user's expected inputs.
 Keep the full BAM as shared analysis input; no BAM filtering or modification to
@@ -221,9 +172,8 @@ judging differences as wanted/unwanted. Do not reopen this or the clarified
 coverage/composition/call defaults.
 
 Read this index, the [current architecture record](2026-10-13-architecture-record.md)
-and only the sources relevant to the topic. The [verbatim feedback](2026-10-13-user-architecture-feedback.md)
-includes the latest follow-up. The [handoff](../handoffs/2026-10-12-design-continuation.md)
-retains older provenance. Earlier aid layouts are not requirements.
+and only the sources relevant to the topic. The [verbatim feedback](../archive/discussions/2026-10-13-user-architecture-feedback.md)
+includes the latest follow-up. Earlier aid layouts are not requirements.
 
 **Earlier checkpoint (2026-10-13):** the user answered yes after compaction. They anticipate
 adding columns for one expected sequence per group later; that is an extension
@@ -442,23 +392,9 @@ and review await instructions; do not reopen the accepted stage order.
 - Add a focused topic note only when the current record becomes crowded. This
   index links to it; avoid proliferating empty documents or copying decisions into
   several competing summaries. Historical scope sections remain history.
-- Before compaction, update the current topic, the next question and exact file
-  paths. Resume from those files rather than relying on either agent's memory.
-- Prefer deliberate compaction/new sessions after a topic is recorded, after a
-  large research/review detour has been distilled, or before implementation of a
-  new milestone. Avoid resetting during an unresolved exchange until both sides
-  and the pending question are saved. No fixed turn count is proposed. The parent
-  will suggest checkpoints; the user controls clearing or starting a new session.
-  A fresh session needs the same checkout plus: `Read docs/discussions/planning-index.md
-  and resume the active discussion.` No additional downloaded skill is needed
-  for this project workflow; existing Paseo coordination and these records suffice.
-- Proposed Opus role: read-only review at consequential topic boundaries, checking
-  fidelity, missing cases and later-extension costs. Give it the specific question,
-  latest user text and relevant sources. No need for two agents to debate every
-  turn or for a fresh implementation worker yet. Opus completed the output-boundary
-  review on 2026-10-15 and ownership-evidence/POS-rule reviews on 2026-10-16;
-  summaries are in the architecture record and circular research note. No review
-  is pending; no new delegation is needed just to resume discussion.
+- Opus reviewed the output boundary on 2026-10-15 and the ownership evidence
+  and POS rule on 2026-10-16. The architecture record and circular research
+  note summarize the findings.
 - Before task derivation: consolidate requirements for all three milestones and
   obtain review of the overall plan, as explicitly requested on 2026-10-17. Only
   after that review derive detailed implementation tasks; implementation requires

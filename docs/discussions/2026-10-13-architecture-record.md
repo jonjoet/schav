@@ -30,7 +30,7 @@ The older record is retained intact as decision history, not a current checklist
 of unresolved questions. Quality/counting policy, the 16-case matrix, parked VCF
 design and deferrals #7/#8 remain in force. No task derivation or implementation.
 
-Recorded by GPT-6 Astra (`gpt-6-astra`) from [the user's full feedback](2026-10-13-user-architecture-feedback.md), including paper-informed comments. **For user review; discussion only, no pipeline implementation.** Explicit directions supersede conflicting earlier notes; tentative wording stays tentative. The same Opus 5.5 HTML author [reviewed the draft read-only](../reviews/2026-10-13-opus-record-review.md); its clarifications are incorporated. Sections 1–3 are the discussion record; section 4 supplies code/research references.
+Recorded by GPT-6 Astra (`gpt-6-astra`) from [the user's full feedback](../archive/discussions/2026-10-13-user-architecture-feedback.md), including paper-informed comments. **For user review; discussion only, no pipeline implementation.** Explicit directions supersede conflicting earlier notes; tentative wording stays tentative. The same Opus 5.5 HTML author [reviewed the draft read-only](../reviews/2026-10-13-opus-record-review.md); its clarifications are incorporated. Sections 1–3 are the discussion record; section 4 supplies code/research references.
 
 Updated after the user's follow-up review, also preserved verbatim. Opus's initial review
 predates that follow-up. See the [proposed discussion order](planning-index.md);
@@ -424,15 +424,15 @@ present. These are historical evidence, not acceptance of current SCHAV code.
 - Circular research used error-free Q40 reads apart from controls. Its K5 quality
   controls passed, showing thresholds/overlap adjustment affect composition while
   mosdepth stays unchanged. This checks mechanics, not optimal thresholds.
-  Method: `/home/qbk/qbk-code/tmp/quickalign/20261010T110629Z-circle-execution-readiness-2172049/plan-v5/METHOD_PACKET.md`
+  See the quickalign research notes for 2026-10-10, `plan-v5/METHOD_PACKET.md`
   (quality controls and mpileup policy); generator sets quality `I` (Q40).
 - One historical 20/20-versus-0/0 comparison exists:
-  `/home/qbk/qbk-code/tmp/quickalign/20261009T032003Z-rotation-stitch-composition/tester/execution-01/REPORT.v2.md`
+  quickalign research notes for 2026-10-09, `rotation-stitch-composition/tester/execution-01/REPORT.v2.md`
   (lines 57,81,357,1077–1078). Differences reflect MQ filtering and mate-overlap
   handling; Q40 planted-site observations do not evaluate BQ choice. BQ0 also
   retains the zero-quality mate observations normally suppressed, so this is
   not a clean quality-threshold comparison. No caller ran in that experiment.
-  Durable background: quickalign `.polly/rotation-stitch-results-2026-10-09.md`.
+  Historical quickalign note `rotation-stitch-results-2026-10-09.md`.
 - No real-data threshold comparison found; no evidence calibrates BQ20 for real
   ONT reads or establishes 20/20 as optimal. Coverage, composition depth and
   caller DP remain distinct quantities. Shared thresholds alone would not make
@@ -623,7 +623,7 @@ reads nor an observed assembly. Missing optional reads should skip read analyses
 rather than make an otherwise valid assembly input fail. This is about valid
 input combinations, not requiring every analysis or allowing malformed files.
 
-**Assembly-alone correction and full input matrix — discussion, 2026-10-17:**
+### Assembly-alone correction and full input matrix — discussion, 2026-10-17
 user challenged what SCHAV would do with only observed assemblies, since assemblies
 are independently aligned to an external reference. Parent withdrew the proposal
 to admit those inputs merely for sequence/annotation browsing. Revised proposal:
@@ -912,7 +912,7 @@ These are unresolved mechanics of existing scope, not new output requirements.
 - **Questions to unpack in plain language:** exact observed-only syntax and donor behavior; file-table machine-readable spelling/validation; which gcev outputs are retained. FASTQ aggregation, observed-assembly cardinality, read-target defaults and authoritative topology declarations are resolved above. Detailed circular/counting/caller rules and release milestones remain open. The user found the earlier combined “Resolve next” paragraph confusing; discuss these separately.
 - **Circular working direction:** user has strong confidence in minimap2 `-x sr -B4` and half rotation plus quarter ownership for v1, still open to discussion. Retain that confidence alongside the historical test limits in section 4. `sr -B4` concerns Illumina; the existing ONT direction is `map-ont`. General ownership, call/event handling and implementation acceptance still need planning.
 
-Private SCHAV, explicit-file Nextflow, external vendor/import automation, evidence before verdicts, and omission of IGV/general pipeline HTML reports remain unchanged.
+Explicit-file Nextflow, external vendor/import automation, evidence before verdicts, and omission of IGV/general pipeline HTML reports remain unchanged.
 
 ## 4. Existing work and gaps
 
@@ -932,7 +932,13 @@ The separate diagnosed BWA-MEM2 linear-placement defect led to the selected Illu
 
 ### Exact source anchors for later work
 
-- gcev: [README](/home/qbk/qbk-code/cc_gcev/README.md), [structural comparison](/home/qbk/qbk-code/cc_gcev/subworkflows/local/structural_comparison.nf), [read evidence](/home/qbk/qbk-code/cc_gcev/subworkflows/local/read_evidence.nf), [JBrowse history](/home/qbk/qbk-code/cc_gcev/docs/sessions/05-jbrowse2-bundle.md), [snpEff brief](/home/qbk/qbk-code/cc_gcev/docs/sessions/02-snpeff-annotation.md). Effect annotation must match the VCF's sequence and REF→ALT direction; the old brief itself flags this unresolved choice.
-- quickalign: [input example](/home/qbk/qbk-code/quickalign/assets/samplesheets/reads.csv), [display policy](/home/qbk/qbk-code/quickalign/README.md), [separate extraction handoff](/home/qbk/qbk-code/quickalign/docs/handoffs/2026-10-12-pr17-improvements.md).
-- **Read at the PR17 SHA above**, using `git -C /home/qbk/qbk-code/quickalign show <SHA>:<path>`: `docs/research/2026-10-06-mixed-population-callers.md`, `subworkflows/local/count_composition.nf`, `modules/local/samtools/composition_pileup/main.nf`, `modules/local/freebayes/call/main.nf`, `bin/qa_composition.py`. The research also retains safe caller read-group IDs, exact REF/FASTA validation for IUPAC ambiguities, supplementary/mate-overlap semantics, and the distinction between observed support and calibrated detection.
-- [Tracked circular findings](../research/2026-10-10-circular-reference-findings.md); original quickalign `.polly/circle-detection-frequency-2026-10-10/REPORT.txt` and `OPUS_FINAL_REVIEW.txt` were re-read. These are historical research, not current acceptance evidence; no tmp results are being reused as fresh tests.
+- In `cc_gcev` at `002b0aa33199058f212de172afe1ae3855ae1049`, see `README.md`,
+  `subworkflows/local/structural_comparison.nf` and `subworkflows/local/read_evidence.nf`.
+  The JBrowse history is in `docs/sessions/05-jbrowse2-bundle.md`.
+  The annotation brief in `docs/sessions/02-snpeff-annotation.md` leaves one
+  choice unresolved. Effect annotation must match the VCF's sequence and REF→ALT direction.
+- In `quickalign` at `7e66592af3f8e4d2b56799f0a3e3e93622888437`, see
+  `assets/samplesheets/reads.csv` for example inputs, `README.md` for display
+  policy and `docs/handoffs/2026-10-12-pr17-improvements.md` for the separate extraction.
+- **Read in quickalign at the PR17 SHA above**: `docs/research/2026-10-06-mixed-population-callers.md`, `subworkflows/local/count_composition.nf`, `modules/local/samtools/composition_pileup/main.nf`, `modules/local/freebayes/call/main.nf`, `bin/qa_composition.py`. The research also retains safe caller read-group IDs, exact REF/FASTA validation for IUPAC ambiguities, supplementary/mate-overlap semantics, and the distinction between observed support and calibrated detection.
+- [Tracked circular findings](../research/2026-10-10-circular-reference-findings.md); original quickalign `circle-detection-frequency-2026-10-10/REPORT.txt` and `OPUS_FINAL_REVIEW.txt` were re-read. These are historical research, not current acceptance evidence; no tmp results are being reused as fresh tests.

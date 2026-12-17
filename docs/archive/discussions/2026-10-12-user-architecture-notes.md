@@ -6,8 +6,7 @@ the initial handoff, with editorial section labels outside the quoted blocks.
 Trailing whitespace is normalized; wording and spelling are retained.
 They are not an assistant-generated requirements specification. Later messages
 can revise earlier preferences; the maintained interpretation and reasoning are in
-[the scope record](sequence-analysis-scope.md). See the
-[continuation handoff](../handoffs/2026-10-12-design-continuation.md) for current state.
+[the scope record](../../discussions/sequence-analysis-scope.md).
 
 ## Initial workflow and responses to the four architecture questions
 
@@ -47,9 +46,7 @@ notes, discussion statuses and JSON export/import. The user replied:
 let's try your way first and see how i do
 ```
 
-The worksheet was delivered, and the user asked for its exact path. The supplied path:
-
-`/home/qbk/qbk-code/schav/docs/worksheets/architecture.html`
+The user received the [worksheet](../worksheets/architecture.html).
 
 No edited worksheet was returned before this preservation step. This source file
 does not imply that the user approved every seeded proposal in the worksheet.

@@ -1,9 +1,7 @@
 # Requirements discussion handback — 2026-10-21
 
 Preserved by GPT-6 Astra (`gpt-6-astra`) from the completed report of the delegated
-GPT-6 Astra requirements facilitator, Paseo agent
-`8fe6aae5-ddd8-4d4f-a836-856251def395`, message
-`a9d4c598-af6a-4c73-b178-4b35ec4f0c1d`. This is the facilitator's report of the
+GPT-6 Astra requirements facilitator. This is the facilitator's report of the
 whole user discussion, not a verbatim user transcript. Quoted user wording below
 was supplied in that report. Accepted decisions supersede conflicting earlier
 proposals in the [architecture record](2026-10-13-architecture-record.md),
@@ -20,14 +18,10 @@ policy and explicit deferrals stand except where expressly refined below.
 
 ## Coordinator transcript check and stopping point — 2026-10-21
 
-At the user's request, the coordinator read all 203 activities returned by Paseo
-for the facilitator above (`get_agent_activity`, limit 500), checking the claimed
-remaining questions against original exchanges and later corrections. The
-facilitator's report was based on a compaction summary plus subsequent direct
-turns. Paseo's curated timeline exposes ordinary user/assistant text but abbreviates
-tool interactions: several late `request_user_input` answers appear only as tool
-markers followed by acceptance recaps, including completion checks and the yeast
-mitochondrial choice. This is not a lossless audit of every original answer.
+The coordinator checked the reported open questions against 203 recorded
+activities, including later corrections. The facilitator had worked from a
+summary and subsequent exchanges. Some answers, including the completion checks
+and yeast mitochondrial choice, were available only through recaps.
 
 The earlier blanket list of remaining questions was too broad:
 

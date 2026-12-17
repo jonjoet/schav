@@ -1,19 +1,13 @@
-# SCHAV — assembly, donor and read evidence
+# SCHAV
 
-SCHAV compares each observed assembly independently with its group reference,
-summarizes assembly alignments in a combined BAM, and places optional donor
-molecules independently on references and observed assemblies. It publishes
-reusable evidence and a portable JBrowse bundle per group. ONT and Illumina reads
-provide independent coverage and base composition on the group reference and
-each sample's own assembly.
-There are no automated biological validation verdicts.
+SCHAV (Sequence comparison, heterogeneity analysis, and validation) is a
+Nextflow pipeline that compares assemblies with a group reference, locates
+donor sequences and calculates coverage and base composition from Oxford
+Nanopore (ONT) or Illumina reads. It publishes alignment files, tables and a
+portable JBrowse bundle for each group.
 
-**Milestone 2 phase 3 candidate:** analytical products and browser integration are
-implemented. The single small-fixture capstone, browser inspection and independent
-review remain pending; long-read observations have not been made. The approved [M2
-plan](docs/plans/2026-10-28-milestone-2-plan.md), [M1
-plan](docs/plans/2026-10-22-milestone-1-plan.md) and [requirements
-handback](docs/discussions/2026-10-21-requirements-handback.md) govern scope.
+You can inspect reads against the reference or the sample's own assembly.
+SCHAV leaves interpretation to the reviewer. Read variant calling is deferred.
 
 ## Install and launch
 
@@ -34,8 +28,31 @@ Third-party process images use pinned digests. The launcher resolves
 with `--pull=never`. Leave `docker.registry` empty or unset so Nextflow can use
 the bare ID. Docker pulls public pinned images as needed. All images require bash.
 
+### Try it without your own data
+
+From the repository root, set an absolute output directory **outside the
+checkout**. The [unit tests](tests/README.md#unit-tests) need only Git, Docker
+and the utility image. The [synthetic demo](tests/README.md#synthetic-demo)
+also runs Nextflow and generates its own inputs.
+
+```bash
+export SCHAV_RUN_BASE="$HOME/schav-runs"
+tests/unit.sh
+tests/capstone.sh
+```
+
+Each command prints its own run directory. In the demo, open
+`results/final_outputs/coexist/coexist.jbrowse/` or inspect
+`coexist/comparisons/A/reference.full.vcf.gz` under `results/final_outputs/`.
+The [fixture](tests/fixtures/README.md) has a single-base change at reference
+position 6001. The [acceptance check](tests/integration/accept_read_capstone.py)
+verifies that position and writes `acceptance.json` in the run directory.
+
+### Run with your own data
+
 Copy [the example YAML](assets/params.example.yaml) and its three example tables,
-replace the illustrative `/data/` paths, then launch from a separate work directory:
+replace the illustrative `/data/` paths with your own files, then launch from
+a separate work directory. The example tables contain no sequence data.
 
 ```bash
 /absolute/path/schav/run.sh /absolute/path/run.yaml \
@@ -49,6 +66,22 @@ overrides config. Absolute table paths need no base. No glob expansion or
 download occurs.
 `outdir` defaults to `results` relative to launch. Populated `final_outputs/` is
 refused; choose a fresh destination. Failed-validation reports may be overwritten.
+
+**Before launching or resuming**
+
+- Use a local or shared work filesystem visible to Docker. Packaging follows
+  links through a read-only mount of the work directory. Avoid apostrophes in
+  that path. Batch, S3 and Fusion are unsupported by this setup
+  ([PR #19](https://github.com/jonjoet/schav/pull/19)).
+- After a code update, start a fresh run without `-resume`. Changes to scripts
+  in `bin/` may leave task hashes unchanged, so Nextflow can reuse stale results
+  ([#18](https://github.com/jonjoet/schav/issues/18)). Separately, unchanged
+  inputs can trigger redundant work ([#20](https://github.com/jonjoet/schav/issues/20)).
+- Check that each group has both its requested analysis files and its
+  `<group>.jbrowse/` directory when enabled. The two publishers write to
+  overlapping paths. Depending on their order, a fresh run may lose the bundle
+  or a resumed run may omit analysis files
+  ([#17](https://github.com/jonjoet/schav/issues/17#issuecomment-7595519344)).
 
 `max_cpus`, `max_memory`, `max_time` are per-task ceilings. Memory/time need units,
 e.g. `4 GB`, `30min`. Defaults are launch-host CPU/RAM minus two (minimum one),
@@ -252,8 +285,8 @@ Full BAMs keep native frame coordinates and may disagree with selected summary
 tracks near an origin. Ownership guarantees one row per coordinate, not one
 contribution per molecule. Long/short-circle and multi-lap placements can lose
 or duplicate query contributions. Reads are not trimmed, split, lap-normalized,
-corrected or rejected. Capstone-specific passage/clipping observations remain
-**pending phase 4**. See the [read interface](docs/interfaces/read-evidence.md).
+corrected or rejected. The synthetic demo records mapped alignments and
+clipping in `long-read-observations.tsv`. See the [read interface](docs/interfaces/read-evidence.md).
 
 ## View a portable bundle
 
@@ -298,7 +331,7 @@ Native multisample synteny renders using independent reference deltas; combined
 BAM and per-pair synteny remain available. Circular origin-crossing GFF features
 retain supplied coordinates and are searchable, but display only the segment up
 to the sequence end; the wrapped portion is not shown. No coordinate rewriting
-or custom renderer is applied. The verification handoff records exact evidence.
+or custom renderer is applied. See the [Milestone 1 browser review](docs/reviews/2026-10-22-milestone-1.md).
 
 ## Versions, limitations and checks
 
@@ -310,16 +343,19 @@ JBrowse bundles embed the checked-in [software_versions.yml](assets/software_ver
 which lists build tags and recipes for the two local images. The pipeline run
 adds the actual `utils_image_id` to `pipeline_info/software_versions.yml`.
 See the [container locks](docs/containers/README.md) and [test recipes](tests/README.md).
-Task-7 evidence is retained under
-`~/qbk-code/tmp/schav-m1-task7/`, with exact paths in the completion handoff and
-matching `RUN.txt` per run; historical Phase A/B evidence applies only to its SHA.
+
+| Date | Revision | Verification |
+| --- | --- | --- |
+| 2026-12-14 | `b2db976` | 67 Docker unit tests passed. |
+| 2026-12-10 | `13e6b6d` (same tree as `b2db976`) | [PR #19](https://github.com/jonjoet/schav/pull/19) reports 10 Node checks passed and synthetic acceptance passed with 215 completed tasks and no failures. |
+| 2026-10-28 | `5f82e34` harness, `1215765` bundle builder, `29b2526` analysis | [Milestone 2 review](docs/reviews/2026-10-28-milestone-2.md) records five passing browser scenarios and independent review. |
+| 2026-10-22 | `f39f9e3` | [Milestone 1 review](docs/reviews/2026-10-22-milestone-1.md) records a passing 78-task synthetic run and ten passing Playwright scenarios. |
 
 M2 excludes read callers, supplied per-base tracks, effect annotation,
 parent/expected verdicts, cross-target donor effects, reference review summaries,
 assembly rotation, joint MSA and sample-to-sample alignment. Supplied origins and
 ordinary NucDiff split labels remain visible. Preparation shares sources without
-cross-group mapping deduplication. Final integration/browser acceptance is pending.
-Real-data/full-size work is a separate user decision.
+cross-group mapping deduplication.
 
 See the [documentation index](docs/README.md), [read interface](docs/interfaces/read-evidence.md), [frozen donor interface](docs/interfaces/donor-evidence.md)
 and [third-party notices](THIRD_PARTY_LICENSES.txt).

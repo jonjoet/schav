@@ -1,10 +1,7 @@
 # Architecture sketch — simpler Opus attempt
 
-Open [architecture-opus.html](architecture-opus.html) directly in a browser
-(`/home/qbk/qbk-code/schav/docs/worksheets/architecture-opus.html`). It is one
-self-contained file: no server, installation or internet connection. If you are
-browsing a remote checkout, copy the HTML to the machine where your browser runs.
-Keep it private; nothing is hosted or uploaded.
+Open [architecture-opus.html](architecture-opus.html) directly in a browser.
+This self-contained file needs no server, installation or internet connection.
 
 Prepared 2026-10-12 by Opus 5.5 (`claude-opus-5-5`, high effort) from the SCHAV
 discussion records at `e1423848d1d68f0f43e4910c97d2addbbc329b51`. The user asked for
@@ -18,7 +15,7 @@ which are preserved unchanged.
 **This is a discussion aid, not pipeline implementation or a pipeline report.**
 Every box and line is a provisional drawing by the assistant. Nothing on the page
 is a decision, file format, schema, caller choice or required step. Maintained
-decisions stay in the [scope record](../discussions/sequence-analysis-scope.md).
+decisions stay in the [scope record](../../discussions/sequence-analysis-scope.md).
 
 ## What it shows
 
@@ -60,12 +57,10 @@ Marking is optional. Every box has a short ID so you can also just say it in cha
 - It needs JavaScript. It checks nothing about biological validity and does not
   simulate a Nextflow run.
 - The Plasmidsaurus rows restate the dated
-  [vendor research](../research/2026-10-11-plasmidsaurus-deliverables.md) and the
+  [vendor research](../../research/2026-10-11-plasmidsaurus-deliverables.md) and the
   user's reports; no real delivery was inspected for this page.
 
 ## Verification
 
 Checked once in headless Chromium with the host's existing `playwright-core`; no
-packages were installed. Evidence is listed in the
-[continuation handoff](../handoffs/2026-10-12-design-continuation.md). It covers
-this page's behaviour only, not any scientific design.
+packages were installed. This check covered only the behaviour of the page.

@@ -18,6 +18,5 @@ neighbor substitutions; `ont_long` separately contains 3500/4096/5000/9000-base 
 targets, reference-only reads, two observed-only coordinate targets and M1
 coexistence. Expected scheduling: 12 logical read jobs, 21 frame mappings and
 5 logical target preparations. Shared reference/own keeps its default-on identical
-M1 comparison; coexist retains the known M1 SNP. Only the authorized single phase 4
-capstone evaluates mapping and passage/clipping behavior using retained frame
+M1 comparison; coexist retains the known M1 SNP. The synthetic demo evaluates mapping and passage/clipping behavior using retained frame
 counts/BAMs. Native exact count truth remains independent through SAM.

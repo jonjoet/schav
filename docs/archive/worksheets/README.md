@@ -6,7 +6,7 @@ internet connection. If you are browsing a remote checkout, download/copy the HT
 to the machine where your browser runs. No hosting or public link is required.
 
 This is a discussion aid, not pipeline implementation or a proposed SCHAV report.
-The maintained decisions remain in the [scope record](../discussions/sequence-analysis-scope.md).
+The maintained decisions remain in the [scope record](../../discussions/sequence-analysis-scope.md).
 
 **Later, separate attempt (2026-10-12):** the user set this worksheet aside, then
 asked for an independent simpler try by Opus 5.5 as a model comparison:
@@ -61,15 +61,15 @@ relationships, excluded/deferred entries, literal handling of annotation text,
 storage-unavailable behavior, offline operation and responsive layout. It uses the
 already installed `playwright` or `playwright-core`; it does not install packages.
 
-Before running, create a **new** directory under `~/qbk-code/tmp` and write `RUN.txt`
+Before running, create a **new** directory under `$SCHAV_RUN_BASE` and write `RUN.txt`
 with the current commit, dirty state, ISO start time and purpose. Do not reuse a
 different commit's evidence directory. Then run from the repository root, replacing
 the paths with the actual retained directory and installed Chromium binary:
 
 ```bash
-TMPDIR="$HOME/qbk-code/tmp/<run>" \
-  node docs/worksheets/verify.cjs \
-  "$HOME/qbk-code/tmp/<run>" \
+TMPDIR="$SCHAV_RUN_BASE/<run>" \
+  node docs/archive/worksheets/verify.cjs \
+  "$SCHAV_RUN_BASE/<run>" \
   "$HOME/.cache/ms-playwright/chromium-<build>/chrome-linux64/chrome"
 ```
 

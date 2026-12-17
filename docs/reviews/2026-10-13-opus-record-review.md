@@ -1,8 +1,7 @@
 # Opus completeness review — 2026-10-13
 
 User-requested read-only review by the same HTML author, Opus 5.5
-(`claude-opus-5-5`, high), through Paseo agent
-`f2b6325d-0f14-4c76-8b69-bc3a4e83d80c`. Saved by GPT-6 Astra.
+(`claude-opus-5-5`). Saved by GPT-6 Astra.
 
 ## Disposition
 
@@ -63,4 +62,3 @@ I spot-checked the cited sources read-only and found them consistent with the re
 - **Circular `REPORT.txt`:** the linked insertion, shifted-base and deletion signal, and the 100% ACGT-denominator reference fraction at p2049.
 
 Not checked: any runtime behaviour, the quickalign extraction handoff, and the content of gcev's snpEff session brief.
-

@@ -5,8 +5,8 @@ Frozen at phase 1 by GPT-6.1 Sol (`gpt-6.1-sol`), following the approved
 checkpoint. Phase 2 implements mapping, native coverage/pileup, streaming count
 conversion/frame selection, indexing/BigWigs and full-key external publication.
 Phase 3 adds portable read inventory, tracks, native defaults and optional rotated
-coordinates. Integrated mapping/rendering remains unverified until phase 4;
-read bundles are no longer withheld.
+coordinates. The [2026-10-28 review](../reviews/2026-10-28-milestone-2.md)
+records separate mapping and browser checks.
 
 ## Selection and identity
 
@@ -145,7 +145,7 @@ require proper-pair eligibility: flags 99/147 give overlap depth 1, while otherw
 identical flags 97/145 give depth 2 in both consumers. Q30 A versus Q10 C keeps
 A at Q24 in eligible mpileup overlaps. Source URLs and exact fixtures live in
 `tests/fixtures/make_read_fixtures.py`. Long-read behavior is evaluated only from
-phase 4's single capstone retained frame tables; no standalone mapper run is used.
+the synthetic run’s retained frame tables and BAMs.
 
 ## Browser inventory and native controls
 
@@ -172,5 +172,5 @@ Donor BAM stays closed.
 Pinned Web 4.3.0 source-map entries `SharedWiggleConfigSchema` and
 `SharedWiggleMixin.scoreTrackMenuItems()` declare linear/log, the linear default
 and native Score → Scale type → Linear scale / Log scale controls. The multi-line
-model composes that mixin. Source support is confirmed; the phase 4 recipe still
-must click the native controls and inspect rendering.
+model composes that mixin. The [browser test](../../tests/browser/inspect_reads.mjs)
+exercises the native controls.
