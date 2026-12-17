@@ -31,6 +31,8 @@ export SCHAV_RUN_BASE="$HOME/schav-runs"
 tests/capstone.sh
 ```
 
+The warning `30 requested read operations unavailable` is expected. By default,
+the demo requests three read callers that this release does not provide.
 Check `acceptance.json` for `"passed": true`. The published group directories
 are under `results/final_outputs/` in the printed run directory.
 
@@ -94,7 +96,6 @@ These commands run a subset of the unit tests and the native tool checks.
 ```bash
 export SCHAV_RUN_BASE="$HOME/schav-runs"
 tests/unit.sh 'test_read_*.py' test_validate_inputs.py test_group_products.py
-# Use a fresh evidence directory for the handcrafted native-tool batch:
 bash tests/read_native.sh
 ```
 

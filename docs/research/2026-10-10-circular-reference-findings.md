@@ -36,7 +36,7 @@ Illumina mapper and adding circular topology/dual-frame behavior are separate ch
 Original BWA-MEM is a distinct implementation and did not show the BWA-MEM2 placement
 defect in the later comparator panel.
 
-Historical quickalign notes (local research files outside Git) for this distinction
+Historical quickalign notes (local research files outside Git) for this distinction:
 
 - `mixed-population-handoff-2026-10-07.md`
   — mechanism and initial raw-SAM reproduction.
@@ -119,7 +119,7 @@ The research handoff examined quickalign main
 The current documentation work did not rerun experiments or independently revalidate
 the raw artifacts; quantitative statements above are attributed to those saved reports.
 
-Additional local quickalign notes consulted during this discussion
+Additional local quickalign notes consulted during this discussion:
 
 - `pr17-circular-implementation-handoff-2026-10-11.txt`
 - `circle-detection-frequency-2026-10-10/REPORT.txt`

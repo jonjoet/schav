@@ -331,7 +331,7 @@ Native multisample synteny renders using independent reference deltas; combined
 BAM and per-pair synteny remain available. Circular origin-crossing GFF features
 retain supplied coordinates and are searchable, but display only the segment up
 to the sequence end; the wrapped portion is not shown. No coordinate rewriting
-or custom renderer is applied. See the [browser review](docs/reviews/2026-10-28-milestone-2.md).
+or custom renderer is applied. See the [Milestone 1 browser review](docs/reviews/2026-10-22-milestone-1.md).
 
 ## Versions, limitations and checks
 
@@ -349,6 +349,7 @@ See the [container locks](docs/containers/README.md) and [test recipes](tests/RE
 | 2026-12-14 | `b2db976` | 67 Docker unit tests passed. |
 | 2026-12-10 | `13e6b6d` (same tree as `b2db976`) | [PR #19](https://github.com/jonjoet/schav/pull/19) reports 10 Node checks passed and synthetic acceptance passed with 215 completed tasks and no failures. |
 | 2026-10-28 | `5f82e34` harness, `1215765` bundle builder, `29b2526` analysis | [Milestone 2 review](docs/reviews/2026-10-28-milestone-2.md) records five passing browser scenarios and independent review. |
+| 2026-10-22 | `f39f9e3` | [Milestone 1 review](docs/reviews/2026-10-22-milestone-1.md) records a passing 78-task synthetic run and ten passing Playwright scenarios. |
 
 M2 excludes read callers, supplied per-base tracks, effect annotation,
 parent/expected verdicts, cross-target donor effects, reference review summaries,
