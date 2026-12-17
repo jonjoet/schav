@@ -62,7 +62,8 @@ accepted [quality policy](2026-10-13-architecture-record.md) for the
 pooled-continuous FreeBayes run and composition is unchanged.
 
 **Independence.** M2's `samtools mpileup` composition tracks
-([README](../../README.md), read products and composition policy at `d46f2d9`)
+([read policies](../usage.md#read-policies-and-circular-coordinates); in the README
+at `d46f2d9`)
 are an independent check on clonal SNPs. Clonal indels have no independent check
 for now.
 
