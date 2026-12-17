@@ -1,31 +1,34 @@
 # M3 Session 1 handoff: caller decisions in progress
 
-Written 2026-12-09 by Claude Opus 5.5 (`claude-opus-5-5`), Paseo agent `85fc996`,
+Written 2026-12-09 by Claude Opus 5.5 (`claude-opus-5-5`)
 at the user's request because this session is ending. A new agent continues
 **M3 Session 1** (settling the remaining caller decisions) from the records below.
-This supersedes the [October 28 handoff](2026-10-28-m2-complete-m3-handoff.md)
-where they conflict (branch, real-data timing); its settled-scope list, Session 2
-workflow and testing limits otherwise stand.
+This supersedes the [October 28 handoff](../archive/handoffs/2026-10-28-m2-complete-m3-handoff.md)
+where they conflict (branch, real-data timing); its settled-scope list otherwise
+stands. The Session 2 agent workflow and testing limits that handoff once held
+were trimmed from the public archive copy; the user holds them.
 
-**Updated 2026-12-12** by Claude Opus 5.5, Paseo agent `da2ad1f`, which resumed
-Session 1 on 2026-12-10: corrected the worktree path, recorded two merges of
+**Updated 2026-12-12** by Claude Opus 5.5, which resumed Session 1 on
+2026-12-10: corrected the worktree path, recorded two merges of
 `main`, and added the [order of work](#order-of-work-agreed-2026-12-12) the user
-agreed. No pending question was answered in that session.
+agreed. No pending question was answered in that session. **Updated 2026-12-17**
+for the public repo: merged `main` (PR #21), moved the October 28 handoff link to
+`docs/archive/`, and removed local paths, run labels and session identifiers.
 
 ## Resume here
 
-- **Worktree:** `/home/qbk/.paseo/worktrees/3fz6p72h/m3-callers`. (The
-  earlier `…/m2-read-evidence` worktree was removed in a 2026-12-09 cleanup;
-  the branch moved here.)
+- **Worktree:** the m3-callers worktree. (The earlier m2-read-evidence
+  worktree was removed in a 2026-12-09 cleanup; the branch moved here.)
 - **Branch:** `m3-callers`, created from `origin/main` at `da67193` (M1 and M2
   merged as PRs #10 and #11), pushed with upstream `origin/m3-callers`. `main`
   was merged in twice with normal merge commits, each authorized by the user:
-  `522b16e` (MIT license, PRs #15 and #16) and `87ed05d` (PR #19). Merge `main`
+  `522b16e` (MIT license, PRs #15 and #16) and `87ed05d` (PR #19), then a third
+  time on 2026-12-17 (PR #21). Merge `main`
   again when resuming; the user authorizes each merge and push.
 - **Verify before editing:**
 
   ```bash
-  W=/home/qbk/.paseo/worktrees/3fz6p72h/m3-callers
+  W=<path to the m3-callers worktree>
   git -C "$W" branch --show-current        # m3-callers
   git -C "$W" fetch origin && git -C "$W" status -sb   # in sync with origin/m3-callers?
   git -C "$W" log --oneline -3             # top commit adds this handoff
@@ -35,7 +38,7 @@ agreed. No pending question was answered in that session.
   (`git -C "$W" log -1 --format=%H -- docs/handoffs/2026-12-09-m3-session1-handoff.md`);
   do not assume a SHA from this text. Check Paseo for other agents in the worktree
   (one writer per checkout) and preserve any intervening tracked or untracked edits.
-- The main checkout `~/qbk-code/schav` is on `main`; do M3 work in the worktree
+- The main checkout is on `main`; do M3 work in the worktree
   using `git -C`.
 
 Read, in order: this file; the
@@ -160,7 +163,7 @@ The user agreed this order on 2026-12-12. Session 1 pauses until steps 1–3 are
 done.
 
 0. **Real-data run.** It comes before M3 (below). Issues #17 and #20 refer to a
-   LEXseq444 run and its `-resume`; whether that run covers the representative
+   production run and its `-resume`; whether that run covers the representative
    scope, or another run is still due, is for the user to say.
 1. **[#20](https://github.com/jonjoet/schav/issues/20)**, `SELECT_READ_FRAMES`
    resume-cache misses from provenance arrival order. Separate session. Small;
@@ -200,13 +203,14 @@ the run is the user's call.
 
 ## Conversation record
 
-| Conversation | Identifiers | What it holds |
-| --- | --- | --- |
-| Main M3 Session 1 thread (this agent) | Paseo agent `85fc996`; Claude session `5b04c95f-0812-461d-b219-1427a3f7b7df` | Orientation, Q1 recording, Clair3 version/models/haploid/RefCall findings, leans, this handoff |
-| Clair3 model side chat | Paseo `df07fb4`; Claude session `b1b9da4c-59d0-4478-b0c8-c2cd76c19c2a` | Bacteria-finetuned model evidence and yeast question; findings in the [research note](../discussions/2026-10-29-m3-clair3-model-research.md) |
-| Illumina caller side chat | Paseo `6aef3af`; Claude session `86a49b11-a1f9-433f-8f35-b7233a05cd37` (restored from backup) | Q1 decisions (in the decision record); GATK reasoning (in [#12](https://github.com/jonjoet/schav/issues/12)) |
-| `2e8e1b7` | — | Trivial; transcript not kept |
-| Resumed Session 1 (2026-12-10 to 2026-12-12) | Paseo agent `da2ad1f` | Merged `main` twice, read PRs #15, #16 and #19 for M3 effects, offered recommendations on the six pending questions (not answered), filed #20, agreed the order of work |
+Session identifiers are kept outside the repository.
+
+| Conversation | What it holds |
+| --- | --- |
+| Main M3 Session 1 thread (wrote this handoff) | Orientation, Q1 recording, Clair3 version/models/haploid/RefCall findings, leans, this handoff |
+| Clair3 model side chat | Bacteria-finetuned model evidence and yeast question; findings in the [research note](../discussions/2026-10-29-m3-clair3-model-research.md) |
+| Illumina caller side chat | Q1 decisions (in the decision record); GATK reasoning (in [#12](https://github.com/jonjoet/schav/issues/12)) |
+| Resumed Session 1 (2026-12-10 to 2026-12-17) | Merged `main` three times, read PRs #15, #16 and #19 for M3 effects, offered recommendations on the six pending questions (not answered), filed #20, agreed the order of work |
 
 ## Authorization boundaries
 
@@ -220,4 +224,4 @@ record is complete and the user authorizes it.
 
 ## Launch prompt
 
-> Work in /home/qbk/.paseo/worktrees/3fz6p72h/m3-callers on branch m3-callers, using git -C (the main checkout ~/qbk-code/schav is on main). Read docs/handoffs/2026-12-09-m3-session1-handoff.md first, then the decision record docs/discussions/2026-10-29-m3-caller-decisions.md and the research note it links. Verify the branch, sync with origin/m3-callers, status, and Paseo writer ownership. Merge origin/main into m3-callers with a normal merge commit and push (I authorize that merge and push), then review what issues #17, #18 and #20 changed and record any M3 effects. Continue M3 Session 1: help me answer the six pending questions, then work through questions 3–6 with me, recording decisions, leans and rationale durably in the decision record. Discussion and documentation only: no implementation, experiments, agent-launched real-data runs or task plan. The real-data run comes before M3. Keep SCHAV private; no push, PR, merge or branch deletion without my authorization.
+> Work in the m3-callers worktree on branch m3-callers, using git -C (the main checkout is on main). Read docs/handoffs/2026-12-09-m3-session1-handoff.md first, then the decision record docs/discussions/2026-10-29-m3-caller-decisions.md and the research note it links. Verify the branch, sync with origin/m3-callers, status, and Paseo writer ownership. Merge origin/main into m3-callers with a normal merge commit and push (I authorize that merge and push), then review what issues #17, #18 and #20 changed and record any M3 effects. Continue M3 Session 1: help me answer the six pending questions, then work through questions 3–6 with me, recording decisions, leans and rationale durably in the decision record. Discussion and documentation only: no implementation, experiments, agent-launched real-data runs or task plan. The real-data run comes before M3. Keep SCHAV private; no push, PR, merge or branch deletion without my authorization.

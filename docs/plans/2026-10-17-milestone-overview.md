@@ -6,7 +6,7 @@ planning records. **Discussion and documentation only.**
 
 Updated 2026-10-17 by GPT-6 Astra (`gpt-6-astra`) after independent read-only
 reviews of checkpoint `d35c2060d8dcf4affee9345a2b26ff72979d32d4` by GPT-6.1 Sol
-(extra high, Fast) and Claude Opus 5.5 (high). Both found no blocking problem at
+and Claude Opus 5.5. Both found no blocking problem at
 overview level. The user approved the consolidated refinements. At that stage
 completion examples remained proposals; the later decisions below supersede that
 status only for the expressly accepted mandatory checks.
@@ -39,7 +39,7 @@ The first useful milestone requires neither read technology.
 
 ## Shared requirements
 
-SCHAV remains private and presents evidence rather than wanted/unwanted verdicts.
+SCHAV presents evidence and leaves interpretation to the reviewer.
 Nextflow operations consume and produce explicit files. Vendor import and external
 automation remain outside the core pipeline. Plasmidsaurus supplies examples of
 general input categories, not mandatory vendor-specific processing. ASAT FASTA/GFF
@@ -467,7 +467,7 @@ does not authorize implementation, experiments or another review dispatch.
 The [October 21 requirements handback](../discussions/2026-10-21-requirements-handback.md)
 preserves the latest accepted answers and supersedes conflicting older text.
 The [architecture record](../discussions/2026-10-13-architecture-record.md) preserves
-decisions and reasoning; [verbatim feedback](../discussions/2026-10-13-user-architecture-feedback.md)
+decisions and reasoning; [verbatim feedback](../archive/discussions/2026-10-13-user-architecture-feedback.md)
 preserves the user's wording. The [planning index](../discussions/planning-index.md)
 is the restart point. Reuse mappings refer to inspected snapshots: gcev
 `002b0aa33199058f212de172afe1ae3855ae1049`, quickalign

@@ -43,23 +43,18 @@ intermediate "only already in PR17" restriction.
    recombinant chimeras can be reported as ordinary alleles. It is now recorded
    as a dated finding, relevant only if that separate service is later supported.
 3. The full Sol research response existed only in the agent timeline. It is now in
-   [the source appendix](../research/sources/2026-10-11-plasmidsaurus-research-agent.md),
+   [the source appendix](../../research/sources/2026-10-11-plasmidsaurus-research-agent.md),
    preserving exact advertised file inventories, software descriptions, library
    distinctions and caveats that the concise synthesis omitted. Its early packaging
    recommendations are clearly historical and subordinate to the user's later scope.
 
 ## Materials compared and preservation checks
 
-- The complete available curated Paseo timeline of parent agent
-  `073bbd0e-32b9-4033-ad82-3b3ab4f791d2`, including pre-compaction discussion,
-  user corrections and later scope changes.
-- Original final Plasmidsaurus response from agent
-  `2910eab3-aa8c-4717-833b-7b7fcf926206`.
-- Side discussion responses `79495927-27cf-4ed4-b3a0-b269e41a5428` (software
-  disclosure/genotyping) and `2567f992-fcc2-4d00-bcf2-e0043660e3e1` (TSV/AB1 trust).
-- `/home/qbk/qbk-code/quickalign/.polly/pr17-circular-implementation-handoff-2026-10-11.txt`
-  and the report/review in
-  `/home/qbk/qbk-code/quickalign/.polly/circle-detection-frequency-2026-10-10/`.
+- Earlier discussion, user corrections and scope changes.
+- Original Plasmidsaurus research response and follow-up discussions of
+  software disclosure, genotyping and TSV/AB1 reliability.
+- Quickalign's local `pr17-circular-implementation-handoff-2026-10-11.txt`
+  and the report and review in `circle-detection-frequency-2026-10-10/`.
   The original instructions are superseded; bounded scientific findings remain.
 - Both research notes copied byte-for-byte from quickalign `79fc1bf` to SCHAV
   `1b1d1f8`. All four historical quickalign documents still retain their original

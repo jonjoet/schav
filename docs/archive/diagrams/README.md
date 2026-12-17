@@ -39,7 +39,7 @@ vendor files when used, rather than introducing side-by-side source branches.
 
 Prepared by GPT-6.1 Sol (`gpt-6.1-sol`) from the
 [user conversation excerpts](../discussions/2026-10-12-user-architecture-notes.md),
-[scope record](../discussions/sequence-analysis-scope.md) and
+[scope record](../../discussions/sequence-analysis-scope.md) and
 [continuation handoff](../handoffs/2026-10-12-design-continuation.md), starting at
 SCHAV `615ce3cf4f11f4e9d17638429405befe32fc56a7`. The user chose draw.io because the
 HTML worksheet impeded simplification. This starter was built from the discussion,
@@ -49,9 +49,4 @@ untouched; notation choices here add no scientific requirements.
 Reviewed by GPT-6 Astra (`gpt-6-astra`). XML structure, references and geometry
 were checked, and both pages were rendered using draw.io's renderer locally with
 browser network requests blocked. This checks the diagram, not pipeline behavior;
-the user's installed desktop app was not driven. Retained final preview evidence:
-
-- `/home/qbk/qbk-code/tmp/schav-drawio-final-20261012-01/RUN.txt`
-- `/home/qbk/qbk-code/tmp/schav-drawio-final-20261012-01/render-results.json`
-- `/home/qbk/qbk-code/tmp/schav-drawio-final-20261012-01/page-1.png`
-- `/home/qbk/qbk-code/tmp/schav-drawio-final-20261012-01/page-2.png`
+the user's installed desktop app was not driven.

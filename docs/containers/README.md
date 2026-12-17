@@ -49,15 +49,13 @@ cgroup capacity.
 
 The following full repository/tag/digest strings were confirmed from local Git
 objects on 2026-10-28. They are recorded under `read_tool_sources` in
-[software_versions.yml](../../assets/software_versions.yml). Phase 1 did not pull
-or execute these four images; runtime availability and linked library versions
-remain to be checked with the phase 2 mandatory native-tool tests. M1 pins above
+[software_versions.yml](../../assets/software_versions.yml). Phase 1 recorded the source versions. M1 pins above
 stay in use for M1 and original/rotated FASTA indexing.
 
 Phase 2's handcrafted-SAM native checks establish composition samtools **1.22.1
 linked to HTSlib 1.22.1**, and mosdepth **0.3.14**. This composition image's linked
-HTSlib differs from the M1 mapper image. The new read mapper remains source-pinned;
-no mapping is run before phase 4. Conversion/indexing tool checks use the existing
+HTSlib differs from the M1 mapper image. The [synthetic run](https://github.com/jonjoet/schav/pull/19)
+on 2026-12-10 exercised read mapping. Conversion/indexing tool checks use the existing
 HTSlib lock and UCSC pin below; they do not read BigWig values through another tool.
 
 | Work | Local source | Exact image |
@@ -80,5 +78,5 @@ and contained Web `version.txt=4.3.0`. `6514.48beaae4.chunk.js.map` retains orig
 options, native menu/actions and mixin inheritance. `MultiWiggleAdapter` retains
 source labels/colors. The menu button is defined in
 `plugins/linear-genome-view/src/LinearGenomeView/components/TrackLabelMenu.tsx`.
-Phase 3 inspected this local source without opening a browser. Loading, rendering
-and toggle acceptance remain phase 4 work.
+Phase 3 inspected this local source without opening a browser. The [2026-10-28
+review](../reviews/2026-10-28-milestone-2.md) covers the later browser pass.

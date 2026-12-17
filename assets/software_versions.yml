@@ -33,7 +33,7 @@ resource_contract:
   source: 'cc_gcev ff07be697a62591c2368c833efcd3036fe28b955'
   sha256: '2a00165b10f57ba9812aac12debb47abb35c2c716b10d48858ad4b3c194ff398'
 read_tool_sources:
-  status: 'source-confirmed; consumer versions verified in phase 2; integrated mapping acceptance pending phase 4'
+  status: 'source-confirmed; consumer versions verified in phase 2; synthetic mapping acceptance passed 2026-12-10 at 13e6b6d'
   mapping:
     minimap2: '2.31'
     samtools: '1.23.1'

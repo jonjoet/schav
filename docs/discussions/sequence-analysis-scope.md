@@ -12,7 +12,7 @@ and no further review is pending. Consult the latest [planning index](planning-i
 and await the user's next instruction. No tasks or implementation are authorized.
 
 **Earlier detail:** [2026-10-13 architecture record](2026-10-13-architecture-record.md),
-with [verbatim user feedback](2026-10-13-user-architecture-feedback.md), supersedes
+with [verbatim user feedback](../archive/discussions/2026-10-13-user-architecture-feedback.md), supersedes
 conflicting earlier continuation notes below. Those notes retain the discussion's
 history, not the current release scope. The new record separates directions,
 tentative input tables, deferrals and unresolved choices, with code/research anchors.
@@ -134,7 +134,7 @@ The full PR17 snapshot is preserved remotely in quickalign on
 `426a4fd8e8a72556868fd9bb67f3999ab9c55cdb`, in addition to the original feature
 branch. Keep this code for later SCHAV reuse. PR17 remains an open draft; its eventual
 closure/merge disposition has not been decided. The exact quickalign task is in
-`/home/qbk/qbk-code/quickalign/docs/handoffs/2026-10-12-pr17-improvements.md`.
+`docs/handoffs/2026-10-12-pr17-improvements.md` at quickalign `7e66592af3f8e4d2b56799f0a3e3e93622888437`.
 
 The [circular-reference research note](../research/2026-10-10-circular-reference-findings.md)
 preserves the important scientific findings and limits. Mapper/circular-coordinate
@@ -189,8 +189,7 @@ Assessment by GPT-6 Astra (`gpt-6-astra`), based on SCHAV documentation at
 the preserved vendor research response. This is a design interpretation of those
 records, not new vendor research or experimental validation.
 
-**User direction reaffirmed:** continue discussion and documentation one-to-one;
-Opus may join later. Keep SCHAV private, retain the explicit-file Nextflow boundary,
+**User direction reaffirmed.** Retain the explicit-file Nextflow boundary,
 independent vendor-TSV and calculated per-base options, and external automation
 separation. No implementation is authorized. The assessment below contains
 proposals and open choices; no new architecture decision has been made.
@@ -330,8 +329,8 @@ yet decide which exact outputs must be present in SCHAV's first useful subset.
 
 The user requested an annotatable mapping of inputs to operations and outputs, then
 authorized trying a local HTML worksheet. This authorizes the discussion aid, not
-pipeline implementation. The [worksheet](../worksheets/architecture.html) and
-[usage guide](../worksheets/README.md) preserve candidate mappings with discussion
+pipeline implementation. The [worksheet](../archive/worksheets/architecture.html) and
+[usage guide](../archive/worksheets/README.md) preserve candidate mappings with discussion
 statuses and original rationale. Editing a row does not automatically adopt it as
 a requirement; exported edits will be reconciled through the conversation.
 
@@ -382,7 +381,7 @@ quickalign `7e66592af3f8e4d2b56799f0a3e3e93622888437`, specifically
 - **2026-10-11:** user clarified splicemid's failed-attempt status and excluded its
   mixed structural-population goal while retaining potential code reuse.
 - **2026-10-11:** GPT-6.1 Sol (`gpt-6.1-sol`, Fast/priority) researched the five
-  Plasmidsaurus services through Paseo. Parent agent checked key official pages.
+  Plasmidsaurus services. A second reviewer checked key official pages.
 - **2026-10-12:** side discussions clarified vendor software disclosure and the
   preference for TSV evidence without mandatory independent recalculation.
 - **2026-10-12:** user reaffirmed Nextflow with explicit input files and placed
@@ -441,8 +440,8 @@ metadata containers and small junctions for operations that need multiple inputs
 the dots are connectors, not process boxes. Track data files remain separate
 from browser configuration.
 
-The [starter](../diagrams/architecture-start.drawio) and
-[guide](../diagrams/README.md) illustrate parent versus observed with donor
+The [starter](../archive/diagrams/architecture-start.drawio) and
+[guide](../archive/diagrams/README.md) illustrate parent versus observed with donor
 placements, synteny, native-frame differences and optional GFF association. The
 second page is optional and shows independent calculated/supplied per-base
 evidence plus a JBrowse grouping idea. Both donor alignments default on when

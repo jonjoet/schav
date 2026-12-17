@@ -6,7 +6,7 @@ Status: approved direction 2026-12-10 (user); plan by claude-opus-5-5. Branch
 **Decision.** The packaging steps (`READ_PRODUCTS`, `GROUP_PRODUCTS`, `JBROWSE_BUNDLE`)
 stop copying or hard-linking payloads into their work directories. They build real
 directories containing **file-level symlinks** to their staged inputs. `publishDir
-mode: 'copy'` writes real copies to the destination. **Why:** the LEXseq444
+mode: 'copy'` writes real copies to the destination. A production
 run was OOM-killed in `GROUP_PRODUCTS` because copying about 5 GiB per group filled
 its 2 GiB container with dirty page cache. The Docker probe reproduced `EXDEV`
 across its separate read-only work and writable task mounts. Where the old
@@ -17,17 +17,18 @@ and any change to published layout or content.
 
 ## Evidence
 
-Verified facts:
-- Probe `~/qbk-code/tmp/schav-publish-symlink-probe-20261210/` (`RUN.txt`, `probe.nf`,
-  `probe.config`, `results.txt`; Nextflow 26.04.6, docker, `writableInputMounts = false`):
+The [packaging review](https://github.com/jonjoet/schav/pull/19) summarizes
+the checks. The original local files are unavailable here.
+
+- Docker probe on Nextflow 26.04.6 with `writableInputMounts = false`
   - `publishDir mode: 'copy'` turns nested file links, relative links and directory
     links inside a published directory into real, independent, byte-identical files.
   - A downstream Docker task read through those links with the whole work dir
     mounted read-only in the probe.
   - `ln` from a staged input failed with `EXDEV` across the probe's read-only work
     mount and separate writable task mount.
-- History: `~/qbk-code/tmp/schav-copyA-history-20261210/findings.md`. No recorded
-  reason requires physical copies in work directories. The only recorded constraints
+- The history review found no recorded
+  reason to require physical copies in work directories. The only recorded constraints
   apply to *published* output.
 - The incident report gives exit 137, a `--memory 2048m` container, 1.92 GiB of dirty
   cache, and Python at about 10 MiB RSS.
@@ -125,8 +126,6 @@ Inferences:
 2. M2 plan `docs/plans/2026-10-28-milestone-2-plan.md:214-228`: mark the hard-link
    paragraph superseded by this plan, with a one-line reason (EXDEV under docker).
 3. `README.md:294-295`: describe work-only symlinks, with real copies on publish.
-4. Follow the doc-editing rule in `CLAUDE.md`: re-read immediately before each edit and
-   use targeted edits.
 
 ## Cloud executors (Batch)
 

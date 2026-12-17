@@ -4,9 +4,9 @@
 decision. The decision record is `2026-10-29-m3-caller-decisions.md`; this note does not
 change it.
 
-**Provenance:** written by claude-opus-5-5 as side chat `df07fb4` of main thread `85fc996`,
-Claude session `b1b9da4c-59d0-4478-b0c8-c2cd76c19c2a`. Research done 2026-10-29; note
-written 2026-12-09 in the `m3-callers` worktree at `da67193`. Only this file was written;
+**Provenance:** written by claude-opus-5-5 in a side chat of the main M3 Session 1 thread.
+Research done 2026-10-29; note written 2026-12-09 in the `m3-callers` worktree at
+`da67193`. Only this file was written;
 nothing was committed.
 
 ## The claim that was checked
@@ -160,8 +160,8 @@ Flags that bear on open main-thread questions:
   - sha256 of the copy fetched 2026-10-29:
     `fd37913757b15e41fe43025f3eedaa808f9c290eacd7339dcfd4e6078d9d10a2`. On 2026-12-09 the file
     at the pinned commit, streamed without saving, hashed to the same value.
-  - The 2026-10-29 tmp copy, its extracted text and the decoder script were in
-    `~/qbk-code/tmp/schav-clair3-finetune-note-20261029/`. **That directory no longer exists.**
+  - The 2026-10-29 temporary copy, its extracted text and the decoder script were kept in a
+    local scratch directory. **That directory no longer exists.**
     The text was extracted with a small ToUnicode-aware Python decoder, because `pdftotext`,
     poppler and Python PDF libraries were not installed on the host. Re-fetch from the pinned
     URL above if needed.

@@ -1,8 +1,8 @@
 # Milestone 2 plan: read coverage and composition
 
-Prepared 2026-10-28 by GPT-6 Astra (`gpt-6-astra`). **Approved by the user with
-the final contig-order correction; local plan commit authorized. Implementation
-is NOT yet authorized and remains paused pending explicit user approval.**
+Prepared 2026-10-28 by GPT-6 Astra (`gpt-6-astra`). The user approved the
+plan with the final contig-order correction. See the subsequent
+[implementation review](../reviews/2026-10-28-milestone-2.md).
 Examined clean SCHAV `24e13c3322b12c53553c47314632e93f3886c26b` on
 `m2-read-evidence`. No tests, experiments, builds or implementation were run.
 
@@ -12,12 +12,8 @@ approved the plan with the final contig-order correction below.
 
 ## 1. Scope and source decisions
 
-Follow the [coordinator handoff](../handoffs/2026-10-23-coordinator-handoff.md),
-the latest [design checkpoint](../handoffs/2026-10-12-design-continuation.md),
-the [overview](2026-10-17-milestone-overview.md) and
+The scope follows the [overview](2026-10-17-milestone-overview.md) and
 [requirements handback](../discussions/2026-10-21-requirements-handback.md).
-The current instruction supersedes the handoff's real-data dependency: the
-representative M1 run has **not happened** and is deferred until after M2.
 
 Deliver ONT and Illumina mapping, full indexed BAMs, coverage and composition on
 each enabled group reference and sample's own assembly. Keep sample/read-input/
@@ -36,8 +32,8 @@ Reuse inspected local sources, not historical results as acceptance evidence:
 | quickalign PR17 `426a4fd8e8a72556868fd9bb67f3999ab9c55cdb` via `git show` | `bin/qa_composition.py` byte parser, FAI cache, complete-position validation and bedGraph writer; composition pileup and BigWig modules. Replace 20/20 defaults with 1/1 and add accepted fractions. Do not import the mixed-population workflow or caller machinery. |
 | gcev `ff07be697a62591c2368c833efcd3036fe28b955` | Infrastructure baseline already adopted by M1, not gcev main. Keep parser v2 and pinned proposed `cc-resource-v1` behavior; adopt approved revisions only. |
 
-Local circular handoff and `circle-detection-frequency-2026-10-10/REPORT.txt`
-were consulted under quickalign's `.polly/`, as historical research only. They
+Historical quickalign notes, including `circle-detection-frequency-2026-10-10/REPORT.txt`,
+are summarized in the [circular-reference findings](../research/2026-10-10-circular-reference-findings.md). They
 describe complete-frame mapping/count selection and correlated multi-lap passages;
 they do not establish current-version accuracy for general lengths. No original
 raw run was revalidated. Fresh small fixtures below replace any dependency on
@@ -407,9 +403,8 @@ not another debugging loop. Coordinator/user may explicitly authorize a new roun
 No agent real-data/full-size runs. At M2 end request the user's representative run,
 including the deferred M1 exercise; it is not an automatic gate.
 
-All verification uses `~/qbk-code/tmp/schav-m2-<UTC>-<purpose>/`; obtain sandbox
-write authorization for that host path when necessary, never substitute host
-`/tmp`. Before the first run command write `RUN.txt` with actual commit, dirty
+Use `$SCHAV_RUN_BASE/schav-m2-<UTC>-<purpose>/` outside the checkout.
+Before the first run command write `RUN.txt` with actual commit, dirty
 yes/no, ISO start time and purpose. Preserve work, outputs and logs. Record dirty
 diff if applicable; final capstone follows docs and an authorized candidate commit
 so RUN.txt identifies the reviewed code. A later fix changes provenance and needs

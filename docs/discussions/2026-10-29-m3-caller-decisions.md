@@ -1,10 +1,10 @@
 # Milestone 3 caller decisions
 
-Session 1 of the [M2-complete/M3 handoff](../handoffs/2026-10-28-m2-complete-m3-handoff.md),
+Session 1 of the [M2-complete/M3 handoff](../archive/handoffs/2026-10-28-m2-complete-m3-handoff.md),
 started 2026-10-28 and recorded by Claude Opus 5.5 (`claude-opus-5-5`) against
 `m2-read-evidence` at `d46f2d9`; updated 2026-12-09 on `m3-callers` (created from
 `origin/main` at `da67193`, after M1/M2 merged as PRs #10 and #11); updated
-2026-12-12 by Paseo agent `da2ad1f` after merging `main` (PRs #15, #16, #19) into
+2026-12-12 after merging `main` (PRs #15, #16, #19) into
 `m3-callers`. Session 1 continues from the [M3 Session 1 handoff](../handoffs/2026-12-09-m3-session1-handoff.md).
 **Discussion and documentation only:** no
 implementation, experiments, real-data runs or M3 task plan. This record governs
@@ -146,8 +146,8 @@ so it must be downloaded at image build or at runtime).
 **Findings from the v2.0.3 README and source**, read 2026-10-29 at commit
 `81b680f43fd4c9f7ff158f90250d58df052ef53b` (`README.md`,
 `clair3/CallVariants.py`, `preprocess/MergeVcf.py`, `scripts/clair3.sh`). The
-tmp copies saved then (`~/qbk-code/tmp/schav-m3-clair3-docs-20261029/`) no longer
-exist as of 2026-12-09; re-read from the pinned commit if needed.
+temporary local copies saved then no longer exist as of 2026-12-09; re-read
+from the pinned commit if needed.
 
 - **Models.** v2 needs PyTorch models; v1 TensorFlow models, including ONT's
   Rerio originals, do not work. The Docker image bundles ONT-trained R10.4.1 E8.2
@@ -175,7 +175,7 @@ exist as of 2026-12-09; re-read from the pinned commit if needed.
   `--no_phasing_for_fa` and `--enable_variant_calling_at_sequence_head_and_tail`.
   Without the latter, the first and last 16 bp of each sequence are not called.
 
-**Research note.** A side chat (`df07fb4`) checked the bacteria-finetuned model
+**Research note.** A side chat checked the bacteria-finetuned model
 and its suitability for yeast:
 [Clair3 model research note](2026-10-29-m3-clair3-model-research.md). It is
 research input, not a decision. Checked against this session's own reading:
@@ -259,7 +259,7 @@ above (cite the note; no methylation claim).
 
 ### Recommendations offered 2026-12-10 (not answered)
 
-Offered by agent `da2ad1f` in conversation. The user said they would not simply
+Offered by the resumed Session 1 agent in conversation. The user said they would not simply
 accept them and has not answered. Where these differ from the leans above, both
 stand until the user decides.
 

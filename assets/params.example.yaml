@@ -4,7 +4,6 @@ assignments: assignments.example.tsv
 reads: reads.example.tsv
 outdir: results
 # Omit unused tables. Replace illustrative /data filenames in the tables.
-# M2 candidate: analytical/browser code implemented; integrated acceptance pending.
 assembly_comparison: true
 assembly_summary: true
 review_regions: true
@@ -23,6 +22,8 @@ reads_to_assembly: true
 read_coverage: true
 read_composition: true
 # Coverage only: read_composition: false. Own targets only: reads_to_reference: false.
+# These three future callers produce warnings and no calls in this release.
+# Set them to false to suppress the warnings.
 read_freebayes: true
 read_clonal: true
 read_sv: true
