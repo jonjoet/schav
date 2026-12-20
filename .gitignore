@@ -1,0 +1,13 @@
+# Nextflow runs launched from the checkout
+/work/
+/results/
+.nextflow/
+.nextflow.log*
+
+# Python and Node
+__pycache__/
+node_modules/
+
+# Local tool state
+.playwright-mcp/
+.claude/settings.local.json
